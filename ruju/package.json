@@ -1,5 +1,5 @@
 {
-  "name": "ruju-history-game",
+  "name": "unfold-history",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,5 +10,6 @@
     "build:standalone": "node build-film.mjs",
     "build:text": "node build-standalone.mjs",
     "build:film": "node build-film.mjs"
-  }
+  },
+  "description": "开卷 · unfold:history — 历史互动电影"
 }

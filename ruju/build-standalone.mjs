@@ -19,5 +19,7 @@ html = html
   .replace('<script type="module" src="./app.js"></script>', '')
   .replace(/^[ \t]+$/gm, '')
   .replace('</body>', () => '<script>\n(() => {\n' + script.replace(/<\/script/gi, '<\\/script') + '\n})();\n</script>\n</body>');
+await writeFile(join(root, '开卷-文字版.html'), html);
+// Preserve the old local entry point for existing bookmarks and browser saves.
 await writeFile(join(root, '入局-文字版.html'), html);
-console.log('已生成 入局-文字版.html：此前的文字游戏保留为独立版本。');
+console.log('已生成 开卷-文字版.html：unfold:history 的文字原型，旧入口保留兼容。');

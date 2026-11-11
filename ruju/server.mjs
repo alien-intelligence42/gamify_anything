@@ -11,4 +11,4 @@ http.createServer(async (req,res) => {
     const body = await readFile(file);
     res.writeHead(200, {'Content-Type': types[extname(file)] || 'application/octet-stream'}); res.end(body);
   } catch { res.writeHead(404); res.end('Not found'); }
-}).listen(Number(process.env.PORT || 4173), '127.0.0.1', () => console.log('入局 → http://localhost:' + (process.env.PORT || 4173)));
+}).listen(Number(process.env.PORT || 4173), '127.0.0.1', () => console.log('开卷 · unfold:history → http://localhost:' + (process.env.PORT || 4173)));
