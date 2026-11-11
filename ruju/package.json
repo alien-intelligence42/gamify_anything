@@ -1,0 +1,14 @@
+{
+  "name": "ruju-history-game",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build:standalone": "node build-film.mjs",
+    "build:text": "node build-standalone.mjs",
+    "build:film": "node build-film.mjs"
+  }
+}

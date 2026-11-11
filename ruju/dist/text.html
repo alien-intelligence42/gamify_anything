@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f3ed" />
+  <meta name="description" content="把文字里的故事，变成你亲历的世界。选择历史角色，在每一次抉择中写下自己的结局。" />
+  <title>入局 · 每一个故事，都可以亲历</title>
+  <link rel="icon" href="./assets/seal.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="入局首页"><span class="brand-seal">入</span><span>入局<small>RUJU</small></span></a>
+    <nav aria-label="主导航"><button class="nav-item active" data-view="explore">探索剧本</button><button class="nav-item" data-view="library">我的剧本</button><button class="nav-item" data-view="records">入局手记 <span id="record-count">0</span></button></nav>
+    <button class="button small dark" data-action="create"><span>＋</span> 创作新世界</button>
+  </header>
+  <main id="main"></main>
+  <footer class="site-footer"><a class="footer-brand" href="#">入局 <span>让故事发生在你身上。</span></a><span>历史为引，选择由你。<i></i> 互动情节为文学演绎</span><button class="text-button" data-action="about">关于入局 ↗</button></footer>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

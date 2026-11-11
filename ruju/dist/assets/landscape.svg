@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="660" viewBox="0 0 1440 660">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#344f48"/><stop offset="1" stop-color="#9aab8e"/></linearGradient>
+<linearGradient id="mist" x2="0" y2="1"><stop stop-color="#b9c3a4" stop-opacity="0"/><stop offset=".65" stop-color="#b9c3a4" stop-opacity=".45"/><stop offset="1" stop-color="#b9c3a4" stop-opacity="0"/></linearGradient>
+<linearGradient id="roof" x2="0" y2="1"><stop stop-color="#223d36"/><stop offset="1" stop-color="#132b27"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ffc975" stop-opacity=".8"/><stop offset="1" stop-color="#ffc975" stop-opacity="0"/></radialGradient>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".10"/></feComponentTransfer><feBlend in="SourceGraphic" mode="soft-light"/></filter>
+<pattern id="tiles" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0L16 8" fill="none" stroke="#8d9d7a" stroke-opacity=".2" stroke-width="1"/></pattern>
+</defs>
+<g filter="url(#grain)"><path fill="url(#sky)" d="M0 0h1440v660H0z"/>
+<circle cx="1140" cy="123" r="61" fill="#e5d9ac" opacity=".75"/>
+<path d="M200 370L425 109l94 111 62-63 124 144L829 137l83 80 108-184 74 109 46-37 169 228 131-144v471H200z" fill="#748f7c" opacity=".42"/>
+<path d="M470 391l166-158 89 81 138-130 125 171 103-91 146 118 203-161v439H470z" fill="#49685b" opacity=".65"/>
+<path d="M420 473l187-138 126 75 148-97 118 139 152-101 120 43 169-86v352H420z" fill="#304f43"/>
+<path fill="url(#mist)" d="M0 245h1440v230H0z"/>
+<path d="M562 549c177-63 299-51 441-8s248 20 437-9v128H470z" fill="#1f3b32"/>
+<path d="M695 660l239-134h139l291 134" fill="#718170" opacity=".7"/>
+<path d="M939 526L801 660m253-134 148 134M882 567h213M848 592h297M807 622h397" stroke="#aab395" stroke-opacity=".25" fill="none"/>
+<!-- The banquet pavilion, drawn as layered timber and curved tiled roofs. -->
+<path d="M791 508h439v18H791zM819 490h384v18H819z" fill="#72816b"/>
+<path d="M839 372h340v120H839z" fill="#142b26"/>
+<path d="M851 389h69v98h-69zM944 389h123v98H944zM1092 389h70v98h-70z" fill="#b59255" opacity=".6"/>
+<g stroke="#27372b" stroke-width="5"><path d="M865 389v98m18-98v98m18-98v98m58-98v98m21-98v98m22-98v98m22-98v98m22-98v98m58-98v98m18-98v98m18-98v98M851 423h311M851 454h311"/></g>
+<g fill="#542f22"><path d="M829 366h15v128h-15zM925 366h14v128h-14zM1076 366h14v128h-14zM1174 366h15v128h-15z"/></g>
+<path d="M759 374c61-8 98-47 129-67h240c31 22 67 60 133 67-130 20-370 20-502 0z" fill="url(#roof)"/>
+<path d="M759 374c61-8 98-47 129-67h240c31 22 67 60 133 67-130 20-370 20-502 0z" fill="url(#tiles)"/>
+<path d="M755 369q7 12 26 13 231 20 460 0 19-2 24-14M886 307h244" fill="none" stroke="#a4a889" stroke-width="4"/>
+<path d="M890 290h238v20H890z" fill="#603e2b"/>
+<path d="M851 292c60-9 108-53 153-96 48 42 95 87 162 96-96 16-218 16-315 0z" fill="url(#roof)"/>
+<path d="M851 292c60-9 108-53 153-96 48 42 95 87 162 96-96 16-218 16-315 0z" fill="url(#tiles)"/>
+<path d="M846 286q5 12 21 13 141 18 284 0 16-1 21-14M994 198h23" fill="none" stroke="#a4a889" stroke-width="4"/>
+<path d="M1005 192v-14" stroke="#a4a889" stroke-width="4"/>
+<g fill="url(#glow)"><ellipse cx="843" cy="416" rx="47" ry="59"/><ellipse cx="1181" cy="416" rx="47" ry="59"/></g>
+<g stroke="#baa06b" fill="#dda358"><path d="M844 389v13m337-13v13"/><rect x="835" y="402" width="18" height="25" rx="6"/><rect x="1172" y="402" width="18" height="25" rx="6"/></g>
+<!-- Wind-bent pine in foreground. -->
+<path d="M1360 660q-48-181-24-321 8-75-44-154m42 185q-67-73-147-76m150 56q37-82 103-100m-113 14q-74-58-117-55" stroke="#152e28" stroke-width="19" fill="none"/>
+<g fill="#18382e"><path d="M1132 288q33-28 64-11 15-39 45-9 50-21 73 23-100 26-182-3zM1201 200q27-43 65-21 18-42 51-9 35-21 69 32-91 14-185-2zM1330 246q32-36 57-21 24-39 53-17v53z"/></g>
+<path d="M0 605q257-83 493-8t379 63H0z" fill="#102d27"/>
+<g stroke="#d9d4b0" stroke-width="2" fill="none" opacity=".5"><path d="M789 126q10-8 20 0 10-8 19 0M828 109q7-6 14 0 7-6 14 0M753 139q6-5 12 0 6-5 12 0"/></g>
+</g></svg>

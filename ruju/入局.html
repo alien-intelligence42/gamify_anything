@@ -1,0 +1,327 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101210"><meta name="description" content="入局互动电影：观看剧情视频，在关键时刻选择，进入不同的后续镜头。"><title>入局 · 互动电影</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA2MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iOCIgZmlsbD0iI2EzNDQzMiIvPjxyZWN0IHg9IjYiIHk9IjYiIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgcng9IjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y3ZWJkMSIvPjxwYXRoIGQ9Ik0yMyAxNmM3IDE0IDEgMjYtOSAzMk0yNSAxNmMyIDEyIDEwIDI1IDIxIDMyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmN2ViZDEiIHN0cm9rZS13aWR0aD0iNCIvPjwvc3ZnPgo="><style>:root{color-scheme:dark;--bg:#101210;--paper:#e9e3d2;--dim:#9f9f90;--gold:#c8ad77;--line:#ffffff1c;--serif:'Noto Serif SC','Songti SC',serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--paper);font:14px -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}button,input,select{font:inherit}button{cursor:pointer;color:inherit}button:disabled{opacity:.38;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:5px}button{border:0}h1,h2,h3,p{margin:0}button,a{touch-action:manipulation}.film-home{min-height:100dvh;padding:32px 5vw 40px;max-width:1600px;margin:auto}.film-header{display:flex;justify-content:space-between;align-items:center;gap:20px}.film-brand{font:600 26px var(--serif);letter-spacing:7px}.film-brand small{font:9px sans-serif;letter-spacing:3px;color:var(--dim);margin-left:16px}.film-header button,.ghost{background:none;border:1px solid var(--line);border-radius:4px;padding:11px 17px;font-size:12px}.film-header span{color:var(--dim);font-size:11px}.film-hero{position:relative;min-height:490px;margin-top:30px;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;align-items:flex-end;background:linear-gradient(90deg,#101710f0,#10171065),url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDQwIiBoZWlnaHQ9IjY2MCIgdmlld0JveD0iMCAwIDE0NDAgNjYwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNDRmNDgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5YWFiOGUiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9Im1pc3QiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2I5YzNhNCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNjUiIHN0b3AtY29sb3I9IiNiOWMzYTQiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYjljM2E0IiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InJvb2YiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzIyM2QzNiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEzMmIyNyIvPjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0iZ2xvdyI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmYzk3NSIgc3RvcC1vcGFjaXR5PSIuOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmYzk3NSIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPGZpbHRlciBpZD0iZ3JhaW4iPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIuNjUiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48ZmVDb2xvck1hdHJpeCB0eXBlPSJzYXR1cmF0ZSIgdmFsdWVzPSIwIi8+PGZlQ29tcG9uZW50VHJhbnNmZXI+PGZlRnVuY0EgdHlwZT0ibGluZWFyIiBzbG9wZT0iLjEwIi8+PC9mZUNvbXBvbmVudFRyYW5zZmVyPjxmZUJsZW5kIGluPSJTb3VyY2VHcmFwaGljIiBtb2RlPSJzb2Z0LWxpZ2h0Ii8+PC9maWx0ZXI+CjxwYXR0ZXJuIGlkPSJ0aWxlcyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjgiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiPjxwYXRoIGQ9Ik0wIDhMOCAwTDE2IDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhkOWQ3YSIgc3Ryb2tlLW9wYWNpdHk9Ii4yIiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+CjwvZGVmcz4KPGcgZmlsdGVyPSJ1cmwoI2dyYWluKSI+PHBhdGggZmlsbD0idXJsKCNza3kpIiBkPSJNMCAwaDE0NDB2NjYwSDB6Ii8+CjxjaXJjbGUgY3g9IjExNDAiIGN5PSIxMjMiIHI9IjYxIiBmaWxsPSIjZTVkOWFjIiBvcGFjaXR5PSIuNzUiLz4KPHBhdGggZD0iTTIwMCAzNzBMNDI1IDEwOWw5NCAxMTEgNjItNjMgMTI0IDE0NEw4MjkgMTM3bDgzIDgwIDEwOC0xODQgNzQgMTA5IDQ2LTM3IDE2OSAyMjggMTMxLTE0NHY0NzFIMjAweiIgZmlsbD0iIzc0OGY3YyIgb3BhY2l0eT0iLjQyIi8+CjxwYXRoIGQ9Ik00NzAgMzkxbDE2Ni0xNTggODkgODEgMTM4LTEzMCAxMjUgMTcxIDEwMy05MSAxNDYgMTE4IDIwMy0xNjF2NDM5SDQ3MHoiIGZpbGw9IiM0OTY4NWIiIG9wYWNpdHk9Ii42NSIvPgo8cGF0aCBkPSJNNDIwIDQ3M2wxODctMTM4IDEyNiA3NSAxNDgtOTcgMTE4IDEzOSAxNTItMTAxIDEyMCA0MyAxNjktODZ2MzUySDQyMHoiIGZpbGw9IiMzMDRmNDMiLz4KPHBhdGggZmlsbD0idXJsKCNtaXN0KSIgZD0iTTAgMjQ1aDE0NDB2MjMwSDB6Ii8+CjxwYXRoIGQ9Ik01NjIgNTQ5YzE3Ny02MyAyOTktNTEgNDQxLThzMjQ4IDIwIDQzNy05djEyOEg0NzB6IiBmaWxsPSIjMWYzYjMyIi8+CjxwYXRoIGQ9Ik02OTUgNjYwbDIzOS0xMzRoMTM5bDI5MSAxMzQiIGZpbGw9IiM3MTgxNzAiIG9wYWNpdHk9Ii43Ii8+CjxwYXRoIGQ9Ik05MzkgNTI2TDgwMSA2NjBtMjUzLTEzNCAxNDggMTM0TTg4MiA1NjdoMjEzTTg0OCA1OTJoMjk3TTgwNyA2MjJoMzk3IiBzdHJva2U9IiNhYWIzOTUiIHN0cm9rZS1vcGFjaXR5PSIuMjUiIGZpbGw9Im5vbmUiLz4KPCEtLSBUaGUgYmFucXVldCBwYXZpbGlvbiwgZHJhd24gYXMgbGF5ZXJlZCB0aW1iZXIgYW5kIGN1cnZlZCB0aWxlZCByb29mcy4gLS0+CjxwYXRoIGQ9Ik03OTEgNTA4aDQzOXYxOEg3OTF6TTgxOSA0OTBoMzg0djE4SDgxOXoiIGZpbGw9IiM3MjgxNmIiLz4KPHBhdGggZD0iTTgzOSAzNzJoMzQwdjEyMEg4Mzl6IiBmaWxsPSIjMTQyYjI2Ii8+CjxwYXRoIGQ9Ik04NTEgMzg5aDY5djk4aC02OXpNOTQ0IDM4OWgxMjN2OThIOTQ0ek0xMDkyIDM4OWg3MHY5OGgtNzB6IiBmaWxsPSIjYjU5MjU1IiBvcGFjaXR5PSIuNiIvPgo8ZyBzdHJva2U9IiMyNzM3MmIiIHN0cm9rZS13aWR0aD0iNSI+PHBhdGggZD0iTTg2NSAzODl2OThtMTgtOTh2OThtMTgtOTh2OThtNTgtOTh2OThtMjEtOTh2OThtMjItOTh2OThtMjItOTh2OThtMjItOTh2OThtNTgtOTh2OThtMTgtOTh2OThtMTgtOTh2OThNODUxIDQyM2gzMTFNODUxIDQ1NGgzMTEiLz48L2c+CjxnIGZpbGw9IiM1NDJmMjIiPjxwYXRoIGQ9Ik04MjkgMzY2aDE1djEyOGgtMTV6TTkyNSAzNjZoMTR2MTI4aC0xNHpNMTA3NiAzNjZoMTR2MTI4aC0xNHpNMTE3NCAzNjZoMTV2MTI4aC0xNXoiLz48L2c+CjxwYXRoIGQ9Ik03NTkgMzc0YzYxLTggOTgtNDcgMTI5LTY3aDI0MGMzMSAyMiA2NyA2MCAxMzMgNjctMTMwIDIwLTM3MCAyMC01MDIgMHoiIGZpbGw9InVybCgjcm9vZikiLz4KPHBhdGggZD0iTTc1OSAzNzRjNjEtOCA5OC00NyAxMjktNjdoMjQwYzMxIDIyIDY3IDYwIDEzMyA2Ny0xMzAgMjAtMzcwIDIwLTUwMiAweiIgZmlsbD0idXJsKCN0aWxlcykiLz4KPHBhdGggZD0iTTc1NSAzNjlxNyAxMiAyNiAxMyAyMzEgMjAgNDYwIDAgMTktMiAyNC0xNE04ODYgMzA3aDI0NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTRhODg5IiBzdHJva2Utd2lkdGg9IjQiLz4KPHBhdGggZD0iTTg5MCAyOTBoMjM4djIwSDg5MHoiIGZpbGw9IiM2MDNlMmIiLz4KPHBhdGggZD0iTTg1MSAyOTJjNjAtOSAxMDgtNTMgMTUzLTk2IDQ4IDQyIDk1IDg3IDE2MiA5Ni05NiAxNi0yMTggMTYtMzE1IDB6IiBmaWxsPSJ1cmwoI3Jvb2YpIi8+CjxwYXRoIGQ9Ik04NTEgMjkyYzYwLTkgMTA4LTUzIDE1My05NiA0OCA0MiA5NSA4NyAxNjIgOTYtOTYgMTYtMjE4IDE2LTMxNSAweiIgZmlsbD0idXJsKCN0aWxlcykiLz4KPHBhdGggZD0iTTg0NiAyODZxNSAxMiAyMSAxMyAxNDEgMTggMjg0IDAgMTYtMSAyMS0xNE05OTQgMTk4aDIzIiBmaWxsPSJub25lIiBzdHJva2U9IiNhNGE4ODkiIHN0cm9rZS13aWR0aD0iNCIvPgo8cGF0aCBkPSJNMTAwNSAxOTJ2LTE0IiBzdHJva2U9IiNhNGE4ODkiIHN0cm9rZS13aWR0aD0iNCIvPgo8ZyBmaWxsPSJ1cmwoI2dsb3cpIj48ZWxsaXBzZSBjeD0iODQzIiBjeT0iNDE2IiByeD0iNDciIHJ5PSI1OSIvPjxlbGxpcHNlIGN4PSIxMTgxIiBjeT0iNDE2IiByeD0iNDciIHJ5PSI1OSIvPjwvZz4KPGcgc3Ryb2tlPSIjYmFhMDZiIiBmaWxsPSIjZGRhMzU4Ij48cGF0aCBkPSJNODQ0IDM4OXYxM20zMzctMTN2MTMiLz48cmVjdCB4PSI4MzUiIHk9IjQwMiIgd2lkdGg9IjE4IiBoZWlnaHQ9IjI1IiByeD0iNiIvPjxyZWN0IHg9IjExNzIiIHk9IjQwMiIgd2lkdGg9IjE4IiBoZWlnaHQ9IjI1IiByeD0iNiIvPjwvZz4KPCEtLSBXaW5kLWJlbnQgcGluZSBpbiBmb3JlZ3JvdW5kLiAtLT4KPHBhdGggZD0iTTEzNjAgNjYwcS00OC0xODEtMjQtMzIxIDgtNzUtNDQtMTU0bTQyIDE4NXEtNjctNzMtMTQ3LTc2bTE1MCA1NnEzNy04MiAxMDMtMTAwbS0xMTMgMTRxLTc0LTU4LTExNy01NSIgc3Ryb2tlPSIjMTUyZTI4IiBzdHJva2Utd2lkdGg9IjE5IiBmaWxsPSJub25lIi8+CjxnIGZpbGw9IiMxODM4MmUiPjxwYXRoIGQ9Ik0xMTMyIDI4OHEzMy0yOCA2NC0xMSAxNS0zOSA0NS05IDUwLTIxIDczIDIzLTEwMCAyNi0xODItM3pNMTIwMSAyMDBxMjctNDMgNjUtMjEgMTgtNDIgNTEtOSAzNS0yMSA2OSAzMi05MSAxNC0xODUtMnpNMTMzMCAyNDZxMzItMzYgNTctMjEgMjQtMzkgNTMtMTd2NTN6Ii8+PC9nPgo8cGF0aCBkPSJNMCA2MDVxMjU3LTgzIDQ5My04dDM3OSA2M0gweiIgZmlsbD0iIzEwMmQyNyIvPgo8ZyBzdHJva2U9IiNkOWQ0YjAiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjUiPjxwYXRoIGQ9Ik03ODkgMTI2cTEwLTggMjAgMCAxMC04IDE5IDBNODI4IDEwOXE3LTYgMTQgMCA3LTYgMTQgME03NTMgMTM5cTYtNSAxMiAwIDYtNSAxMiAwIi8+PC9nPgo8L2c+PC9zdmc+Cg==') center/cover}.film-hero:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#101710c9,transparent 65%);pointer-events:none}.hero-copy{position:relative;padding:45px;z-index:1;max-width:650px}.kicker{font-size:10px;color:var(--gold);letter-spacing:3px;text-transform:uppercase}.hero-copy h1{font:600 66px var(--serif);letter-spacing:14px;margin:22px 0 16px}.hero-copy p{font:18px/1.8 var(--serif);color:#d1d2c0}.film-meta{display:flex;gap:20px;color:#aeb5a4;font-size:11px;margin-top:22px}.hero-actions{display:flex;gap:13px;margin-top:28px;flex-wrap:wrap}.primary{background:var(--gold);color:#161b13;padding:14px 25px;border-radius:4px;font-weight:600}.quiet{background:#ffffff0c;border:1px solid #ffffff28;border-radius:4px;padding:14px 20px}.film-status{margin-top:22px;font:11px/1.9 sans-serif;color:#bcb7a8;max-width:480px}.film-list{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:26px}.film-card{padding:20px;background:#1c211a;border:1px solid var(--line);border-radius:5px;text-align:left}.film-card.selected{border-color:#c8ad7777;background:#25291e}.film-card small{font-size:10px;color:var(--dim)}.film-card h2{font:600 20px var(--serif);margin:12px 0}.film-card p{font-size:10px;color:var(--gold)}.film-footer{display:flex;justify-content:space-between;gap:20px;margin-top:27px;font-size:10px;color:#777e70;line-height:1.8}.stage{position:fixed;inset:0;background:#050605;display:flex;align-items:center;justify-content:center;isolation:isolate}.stage video{width:100%;height:100%;object-fit:contain}.stage-top{position:absolute;top:0;left:0;right:0;padding:24px 30px;background:linear-gradient(#000a,transparent);display:flex;justify-content:space-between;align-items:center;gap:20px;z-index:3}.stage-top button{background:#0005;border:1px solid #ffffff26;border-radius:4px;padding:9px 14px;font-size:11px}.stage-top h1{font:500 18px var(--serif);letter-spacing:3px}.stage-top small{font:10px sans-serif;color:#c5c2b4;letter-spacing:1px;margin-left:14px}.stage-tools{display:flex;gap:8px}.stage-bottom{position:absolute;bottom:0;left:0;right:0;padding:22px 30px;background:linear-gradient(transparent,#000c);z-index:2}.playback{display:flex;align-items:center;gap:17px}.playback button{background:transparent;border:0;font-size:13px;min-width:34px;color:#ddd9c9}.playback input{flex:1;accent-color:var(--gold);min-width:0}.playback time{font-size:10px;color:#b0b1a4;min-width:73px}.subtitle{position:absolute;left:15%;right:15%;bottom:110px;text-align:center;font:20px/1.7 var(--serif);text-shadow:0 2px 5px #000,0 0 8px #000;pointer-events:none}.subtitle span{background:#0007;box-decoration-break:clone;padding:4px 9px}.video-state{position:absolute;inset:70px 20px 80px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;pointer-events:none}.video-state>*{pointer-events:auto}.video-state:empty{display:none}.video-state h2{font:500 28px var(--serif);margin:15px 0}.video-state p{font-size:12px;line-height:2;color:var(--dim);max-width:440px}.video-state button{margin-top:20px}.decision{position:absolute;inset:0;background:linear-gradient(transparent 0%,#060905c9 40%,#060905f5);display:flex;flex-direction:column;justify-content:flex-end;padding:100px max(6vw,24px) 110px;z-index:2}.decision>p{text-align:center;font-size:11px;letter-spacing:3px;color:var(--gold);margin-bottom:15px}.decision h2{font:500 27px var(--serif);text-align:center;margin-bottom:30px}.film-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1200px;width:100%;margin:0 auto}.film-choice{display:flex;align-items:flex-start;gap:16px;text-align:left;padding:25px 20px;background:#c8ad770d;border:1px solid #c8ad7766;border-radius:5px;font:15px/1.8 var(--serif)}.film-choice:hover:not(:disabled){background:#c8ad7727;border-color:var(--gold)}.film-choice b{font:12px sans-serif;color:var(--gold);border:1px solid #c8ad7755;padding:4px 8px}.film-choice small{display:block;font:10px sans-serif;color:#bcae91;margin-top:9px}.ending-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.stage [hidden]{display:none!important}dialog{background:#191d17;border:1px solid #ffffff26;border-radius:8px;color:var(--paper);max-width:850px;width:calc(100vw - 32px);max-height:90dvh;padding:30px}dialog::backdrop{background:#000c;backdrop-filter:blur(6px)}.modal-head{display:flex;justify-content:space-between;gap:20px;margin-bottom:20px}.modal-head h2{font:600 26px var(--serif)}.modal-head p{font-size:12px;line-height:1.9;color:var(--dim);margin-top:12px}.modal-head button{align-self:flex-start;background:none;font-size:24px}.studio-note{background:#c8ad7710;border-left:2px solid var(--gold);padding:15px;font-size:12px;color:#c5b996;line-height:1.9;margin-bottom:20px}.studio-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.asset-row{display:grid;grid-template-columns:1fr auto;gap:15px;padding:17px 0;border-bottom:1px solid var(--line);align-items:center}.asset-row h3{font-size:12px;font-weight:400;line-height:1.7}.asset-row small{display:block;font-size:10px;margin-top:6px;color:var(--dim)}.asset-row .loaded{color:#9ebf8d}.asset-row button{padding:9px 13px;background:#ffffff0a;border:1px solid var(--line);border-radius:3px;font-size:11px}.journal-item{padding:18px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.9}.journal-item small{display:block;color:var(--gold);margin-bottom:8px}.journal-item p{color:var(--dim);margin-top:7px}.film-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#e1d0aa;color:#1a2115;box-shadow:0 6px 24px #0008;border-radius:4px;padding:13px 20px;font-size:12px;z-index:20;max-width:90vw;line-height:1.7}.film-toast:empty{display:none}.audio-level{width:68px!important;flex:none!important}.cinema-progress{height:2px;position:absolute;top:0;left:0;background:var(--gold);z-index:5;transition:width .1s linear}
+@media(max-width:700px){.film-home{padding:22px 20px}.film-brand small,.film-header>span{display:none}.film-brand{font-size:23px}.film-hero{min-height:460px;margin-top:24px;background-position:68% center}.hero-copy{padding:30px 24px}.hero-copy h1{font-size:48px;letter-spacing:7px}.hero-copy p{font-size:15px}.film-meta{gap:12px;font-size:10px;flex-wrap:wrap}.film-status{font-size:10px}.film-list{grid-template-columns:1fr 1fr;gap:11px}.film-card{padding:17px 13px}.film-card h2{font-size:18px}.film-card small{font-size:9px}.film-footer{display:block}.film-footer p+p{margin-top:8px}.stage-top{padding:15px;gap:10px}.stage-top h1{font-size:16px;letter-spacing:1px}.stage-top small{display:none}.stage-top button{padding:8px;font-size:10px}.stage-tools{gap:6px}.stage-bottom{padding:16px}.playback{gap:9px}.playback time{font-size:9px;min-width:60px}.subtitle{left:7%;right:7%;bottom:90px;font-size:16px}.decision{padding:90px 22px 80px;background:#050805dc}.decision h2{font-size:23px;margin-bottom:22px}.film-choices{grid-template-columns:1fr;gap:12px}.film-choice{padding:14px;font-size:13px;gap:13px}.decision>p{font-size:10px}.audio-level{display:none}.video-state h2{font-size:24px}.video-state p{font-size:11px}.video-state{inset:75px 25px 80px}dialog{padding:22px}.modal-head h2{font-size:23px}.studio-actions button{font-size:11px;padding:11px}.asset-row h3{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main id="film-app"></main><dialog id="film-dialog" aria-labelledby="modal-title"></dialog><div class="film-toast" role="status" aria-live="polite"></div><input id="video-input" type="file" accept="video/mp4,video/webm,video/quicktime" hidden><script>(()=>{
+const STAT_NAMES = ['洞察', '信任', '主动权'];
+function applyChoice(state, scene, index) {
+  const choice = scene.choices[index];
+  if (!choice || state.pending || state.finished) return null;
+  if (choice.requires && state.stats[choice.requires[0]] < choice.requires[1]) return null;
+  const stats = state.stats.map((value, i) => Math.max(0, Math.min(100, value + choice.effects[i])));
+  const entry = { chapter: scene.title, choice: choice.text, outcome: choice.outcome, effects: stats.map((value,i)=>value-state.stats[i]) };
+  return { ...state, stats, log: [...state.log, entry], pending: true };
+}
+function endingIndex(stats) {
+  const total = stats.reduce((a,b)=>a+b,0);
+  return total >= 215 && Math.min(...stats) >= 45 ? 0 : total >= 145 ? 1 : 2;
+}
+function createState(story, role = 0) {
+  return { id: globalThis.crypto?.randomUUID?.() || String(Date.now()), storyId: story.id, role, step: 0, stats: [...story.roles[role].stats], log: [], pending: false, finished: false };
+}
+function validState(state, story) {
+  return !!(state && story && typeof state.id === 'string' && Number.isInteger(state.role) && story.roles[state.role] && Number.isInteger(state.step) && state.step >= 0 && state.step < story.chapters.length && Array.isArray(state.stats) && state.stats.length === 3 && state.stats.every(v=>Number.isFinite(v) && v>=0 && v<=100) && Array.isArray(state.log) && state.log.length === state.step + (state.pending ? 1 : 0) && state.log.every(e=>e && typeof e.chapter==='string' && typeof e.choice==='string' && typeof e.outcome==='string' && Array.isArray(e.effects) && e.effects.length===3 && e.effects.every(Number.isFinite)) && typeof state.pending === 'boolean' && typeof state.finished === 'boolean' && (!state.finished || (state.pending && state.step===story.chapters.length-1)));
+}
+function buildCustomStory({title, text, character, goal}) {
+  text = text.trim(); title = title.trim(); character = character.trim(); goal = goal.trim();
+  if (text.length < 80 || text.length > 10000) throw new Error('请提供 80—10,000 字的文本，让故事有足够的情境。');
+  if (!title || title.length > 30 || !character || character.length > 16 || !goal || goal.length > 80) throw new Error('请填写剧本名称、角色和目标，并遵守字数限制。');
+  const sentences = text.match(/[^。！？!?\n]+[。！？!?]?/g)?.map(x=>x.trim()).filter(Boolean) || [text];
+  // Split long sentences as well, so every chapter has a distinct excerpt.
+  const units = sentences.flatMap(s=>s.length>180 ? s.match(/[\s\S]{1,180}/g) : [s]);
+  let excerpts;
+  if (units.length >= 4) excerpts = Array.from({length:4},(_,i)=>units.slice(Math.floor(i*units.length/4),Math.floor((i+1)*units.length/4)).join(''));
+  else excerpts = Array.from({length:4},(_,i)=>text.slice(Math.floor(i*text.length/4),Math.floor((i+1)*text.length/4)));
+  const titles = ['故事的入口','风向渐变','关键抉择','落笔之时'];
+  const prompts = [
+    `你以${character}的身份进入了这段故事。眼前的线索还不完整，想要「${goal}」，第一步从何处开始？`,
+    `事态向前推进，新的信息与你此前的判断发生碰撞。作为${character}，你需要决定如何回应。`,
+    `目标「${goal}」近在眼前，但代价开始显现。旁观的余地越来越小，你必须表明立场。`,
+    `故事走到最后一个关口。原文写下了它的走向，现在轮到${character}为自己的行动作出交代。`
+  ];
+  const optionSets = [
+    [['仔细观察，厘清人物与利害',[20,0,0],'你暂缓表态，理清了各方的利害。你对原文中的局势有了更完整的把握。'],['与身边的人交换看法',[5,20,-5],'你的坦诚换来回应，但公开意图也让其他人知道了你的方向。'],['立即行动，争取先机',[-10,-5,20],'你率先采取行动，取得了主动权；尚未核实的信息仍是隐患。']],
+    [['核对线索，再调整计划',[20,-5,5],'你把新线索与此前的判断对照，修正了一处疏漏。有人认为你过于谨慎。'],['说明目标，争取同行者',[0,20,5],'你明确说出了自己的目标。一位原本观望的人愿意暂时与你同行。'],['隐瞒顾虑，坚持原定计划',[-10,-10,20],'你推动计划继续前进，但未被讨论的顾虑留在了众人心中。']],
+    [['用掌握的线索说服对方',[5,15,15],'你把前后的线索连在一起。清晰的解释让局面重新出现转机。',[0,65]],['以退为进，保留余地',[10,10,-5],'你选择承担眼前的损失，换得重新商议的空间。'],['不惜代价，把握此刻的机会',[-15,-20,25],'你强行推动了自己的选择。进展加快了，信任却随之流失。']],
+    [['留下记录，公开你的判断',[10,10,5],'你将依据与选择一并留下。无论结果如何，他人都能理解你的来路。'],['与同行者共同承担结果',[0,20,0],'你没有独揽功劳，也没有推卸代价。彼此的承诺成为故事最后的落点。'],['把一切押在最后一次行动上',[-20,-15,25],'你押上了最后的筹码。局面被迅速推动，但许多关系已难以挽回。']]
+  ];
+  return {
+    id:'custom-'+(globalThis.crypto?.randomUUID?.() || Date.now()), title, custom:true, source:text,
+    era:'你的世界', year:'原创剧本', category:'自由叙事', tone:'ink', symbol:character.slice(0,1), difficulty:'自由',
+    subtitle:goal, description:text.slice(0,48)+(text.length>48?'…':''), location:title,
+    roles:[{name:character,title:'故事的亲历者',goal,stats:[50,50,50]}],
+    chapters:titles.map((name,i)=>({title:name,location:title,narrative:prompts[i],excerpt:excerpts[i],speaker:'你的心声',dialogue:`我的目标是${goal}。这一次，我愿意为怎样的选择负责？`,choices:optionSets[i].map(([label,effects,outcome,requires])=>({text:label,effects,outcome,requires}))})),
+    endings:[
+      {title:'自成一章',label:'从容破局',text:`你以${character}的身份走完了这段故事。在洞察、信任与行动之间，你找到了自己的平衡。关于「${goal}」，你留下了一条有准备、也有人同行的路径。`},
+      {title:'未完的余响',label:'得失之间',text:`你为「${goal}」作出了努力，也留下了代价。有些选择让你接近目标，有些让你重新理解它。这段故事的余响，仍将跟随${character}。`},
+      {title:'另一种领悟',label:'风雨之后',text:`局势没有完全朝你的预期发展。${character}在急切与迟疑之间错过了一些机会；重读原文，你也许会找到通往「${goal}」的另一种选择。`}
+    ], history:'本剧本根据你提供的原文分段，以本地规则生成通用决策与结局；不代表原文必然发生的事件。'
+  };
+}
+
+const c=(text,effects,outcome,requires)=>({text,effects,outcome,requires});
+const chapter=(title,location,narrative,speaker,dialogue,choices,alternate)=>({title,location,narrative,speaker,dialogue,choices,alternate});
+const stories = [
+  {
+    id:'hongmen',title:'鸿门宴',era:'秦末 · 楚汉风云',year:'公元前 206 年',category:'权谋博弈',tone:'ink',symbol:'宴',difficulty:'进阶',
+    subtitle:'一席酒宴，半步生死。',description:'杯盏之间暗藏杀机，你能否全身而退？',location:'新丰 · 鸿门军营',
+    roles:[{name:'刘邦',title:'赴宴之人',goal:'化解项羽的猜忌，活着离开鸿门。',stats:[45,45,50]},{name:'张良',title:'运筹之人',goal:'看破席间杀机，护送沛公安然离席。',stats:[65,45,30]}],
+    chapters:[
+      chapter('赴宴之前','鸿门 · 辕门外','晨雾尚未散尽，楚军的旗帜已经遮住了天光。你勒马停在辕门之外，甲士的目光如刀。\n项伯的斡旋为你换来了这场会面，但你知道，入席不等于脱险。','张良','今日不争一时之气。先让项王相信，我们并无与他为敌之意。',[
+        c('收起锋芒，准备向项羽解释来意',[10,15,0],'你命随从退后，以谦逊姿态入营。守卫收起长戟，项伯也稍稍松了口气。'),
+        c('观察营门，暗记撤离的道路',[20,0,5],'你记下营门与山道的位置。这条不起眼的小路，或许会成为日后的生门。'),
+        c('带兵近前，展露自己的实力',[-10,-15,20],'甲士立刻握紧兵器。你争得了声势，却让楚军更确信你心怀戒备。')
+      ],{narrative:'你陪沛公停在辕门外。项伯昨夜递来的消息仍在耳边：范增对沛公已有杀心。\n你必须把能用的人、能走的路，都想在前面。',speaker:'刘邦',dialogue:'子房，此行凶险。席间若有变故，还须你为我周旋。',choices:[c('与项伯再作约定，请他席间照应',[10,15,0],'项伯应允在必要时出面。你为席间的危局留下一条人情的退路。'),c('让樊哙留在营外，记住接应信号',[20,0,5],'樊哙领会了你的暗号，按剑守候。营门之外，有了一支可用的援手。'),c('劝沛公当众质问范增',[-10,-15,20],'沛公的气势让楚军侧目，席间的紧张却更难消解。')]}),
+      chapter('席间暗潮','鸿门 · 宴帐','酒香混着灯油的气味。项羽端坐上首，范增的目光始终没有离开你。\n当项羽问起关中之事，席间突然安静下来。','项羽','听闻沛公先入关中，似乎另有打算？',[
+        c('坦陈封存府库、等候项王之意',[10,20,5],'你把入关之事说得明白。项羽的神色渐缓，范增却攥紧了手中的玉玦。'),
+        c('举杯称颂项羽战功，避开争端',[0,15,0],'项羽接下了这杯酒。气氛暂时缓和，但真正的疑虑仍伏在席间。'),
+        c('提出先入关中者称王的约定',[-5,-20,15],'你说出了众人回避的约定。项羽放下酒杯，范增的眼神越发冷峻。')
+      ],{narrative:'你坐在沛公身侧，看见范增几次举起玉玦。项羽没有回应，但帐中侍从的脚步渐渐密集。\n你需要在不惊动主人的情况下，把危险传递出去。',speaker:'项伯',dialogue:'亚父今日的心思，你我都看得明白。',choices:[c('借斟酒之机提醒项伯',[10,20,5],'你压低声音，点出范增的示意。项伯心领神会，向沛公身旁挪近一步。'),c('以礼物与功劳转移席间话题',[0,15,0],'话题暂时转向旧日战事。沛公得以喘息，危险却没有消失。'),c('直接指出范增的杀意',[-5,-20,15],'你的话撕开了席间的体面。范增沉默不语，守卫却已靠近帐门。')]}),
+      chapter('剑影入席','鸿门 · 宴帐','项庄请命舞剑。寒光掠过酒案，每一次转身，都离你更近。\n项伯起身相和，用身体隔开剑锋。帐外似乎传来了争执声。','项庄','军中无以为乐，请以剑舞助兴。',[
+        c('顺着项伯掩护，向张良示意',[10,10,15],'你借席间转身与张良交换眼色。张良离帐寻找樊哙，局势终于有了新的变量。',[0,65]),
+        c('稳住神色，继续与项羽饮酒',[5,10,-5],'你强作镇定，让项羽不便纵容席间生变。项伯仍在为你挡住剑锋。'),
+        c('掀案起身，当面喝止舞剑',[-15,-20,20],'舞剑戛然而止，帐内刀兵声骤起。你夺得一瞬的主动，也逼得众人表态。')
+      ],{narrative:'项庄拔剑，舞步步步逼近沛公。项伯虽已起身遮护，却无法永远挡下锋刃。\n你退到帐边，必须决定是否动用留在营外的樊哙。',speaker:'樊哙',dialogue:'里面情形如何？若事急，我便进去！',choices:[c('召樊哙入帐，以忠勇之言破局',[10,10,15],'樊哙持盾入帐，直陈沛公之功。骤然闯入的勇士吸引了项羽的注意，剑舞随之停下。',[0,65]),c('请项伯继续遮护，等候机会',[5,10,-5],'项伯会意，始终不让剑锋近身。你保住了暂时的安宁，却还未找到出路。'),c('召集随从，准备强行夺门',[-15,-20,20],'你的随从在门口聚拢。楚军也开始布防，原本隐蔽的退路变得危险。')]}),
+      chapter('去留一念','鸿门 · 帐后小道','宴席终于出现了短暂的空隙。你借故来到帐外，夜色中的山道通向霸上。\n一步之外是生路，身后却还有礼数、人情与未尽的酒。','张良','此时离开，或许比辞行更妥当。',[
+        c('轻装离营，请张良留下善后',[10,10,20],'你弃车从小道离去，张良携礼回帐解释。马蹄声渐远，鸿门的灯火终于消失在身后。'),
+        c('托项伯转达辞意，等候回音',[5,15,-10],'你顾全了项伯的情面，却多耽搁了一段时间。能否离开，仍取决于帐中的风向。'),
+        c('回席当面告辞，争取体面',[-10,-10,-5],'你再度走入灯火之中。项羽抬头望来，范增的目光又一次锁住了你。')
+      ],{narrative:'沛公已来到帐外，小道通往霸上。礼物还未送出，主人也不知客人将走。\n你需要为这场仓促的离席留下一个交代。',speaker:'刘邦',dialogue:'我先行一步，席间之事便托付给你。',choices:[c('劝沛公轻装离去，独自携礼回帐',[10,10,20],'你目送沛公消失在山道，再整衣回帐。礼数由你补上，生路留给了他。'),c('请项伯出面，请求正式辞行',[5,15,-10],'项伯愿意代为周旋，但席间的答复迟迟未至。等待本身也成了风险。'),c('与沛公一同离去，不再回帐',[-10,-10,-5],'你与沛公一同离营，却无人向项羽交代。追问的使者很快赶到了辕门。')]})
+    ],
+    endings:[{title:'全身而退',label:'从容破局',text:'鸿门的灯火渐渐隐入夜色。你用克制换来喘息，以信任连接盟友，又在最关键的时刻抓住了离开的机会。今日退一步，来日的天下仍未落定。'},{title:'险过鸿门',label:'一线生机',text:'你终于离开了宴帐，却未能完全消解楚营的猜忌。山路上的每一声马蹄都像追兵。你赢得了继续走下去的机会，也带走了这场宴席留下的隐患。'},{title:'困于席间',label:'一步之差',text:'言语与动作层层累积，终于让席间的体面失去作用。营门收紧，原先能够援手的人也犹疑起来。你错过了离开的空隙，命运暂时握在他人手中。'}],
+    history:'历史背景取自《史记·项羽本纪》的鸿门宴记述。游戏对白、数值及不同结局均为文学演绎。',sourceUrl:'https://zh.wikipedia.org/wiki/%E9%B4%BB%E9%96%80%E5%AE%B4'
+  },
+  {
+    id:'xuanwu',title:'玄武门之变',era:'大唐 · 武德九年',year:'公元 626 年',category:'权谋博弈',tone:'warm',symbol:'门',difficulty:'困难',subtitle:'长安未醒，命运先行。',description:'宫门将开，手足与天下之间如何取舍？',location:'长安 · 玄武门',
+    roles:[{name:'李世民',title:'秦王',goal:'稳住麾下与宫门局势，决定如何面对皇权危机。',stats:[50,40,55]},{name:'长孙无忌',title:'秦府谋臣',goal:'为秦王协调部署，避免局势失控。',stats:[65,40,40]}],
+    chapters:[
+      chapter('长夜将明','长安 · 秦王府','灯芯烧到尽头，案上的长安图仍铺着。宫中消息接连传来，留给秦王府的选择越来越少。\n天亮之前，你需要给身边的人一个答案。','长孙无忌','每迟疑一刻，便多一分变数。可一旦迈出这一步，就不能回头。',[c('逐一核对消息，再与众人议定行动',[20,10,0],'你厘清了相互矛盾的消息，也让参与者理解行动的代价。'),c('先安抚部众，听取不同意见',[5,20,-5],'众人说出了各自的担忧。部署虽稍有推迟，彼此的信任却更牢固。'),c('立即下令，任何异议都不再听取',[-15,-15,25],'军令迅速传开，但未被说明的疑问留在了部众心中。')],{speaker:'李世民',dialogue:'无忌，宫门内外的消息，还要你替我核实。',narrative:'秦王府的灯仍亮着。作为长孙无忌，你掌握着来自各处的消息，也承担着把这些消息变成部署的责任。\n秦王正在等你的建议。'}),
+      chapter('宫门晨雾','长安 · 玄武门外','晨雾从城墙脚下漫起。每一道门都有守卫，每一名守卫都有自己的犹疑。\n你意识到，真正决定局势的，也许是那些未被写进计划的人。','尉迟敬德','门上门下都在等一个明白的号令。',[c('明确约束部众，避免波及无关之人',[10,20,0],'清晰的约束让守卫知道边界，混乱没有进一步蔓延。'),c('与守门者核对信号与退路',[20,0,10],'你将几个薄弱环节补上，各处终于能相互呼应。'),c('以强硬姿态要求所有人服从',[-10,-20,20],'命令被执行了，怨怼与恐惧也悄然累积。')]),
+      chapter('一门之隔','长安 · 玄武门内','远处马蹄渐近。你与众人的命运，都被收束在这座宫门之下。\n此前的部署即将接受检验，而下一道命令会让所有人看清你的立场。','长孙无忌','此刻最要紧的，是别让所有人各行其是。',[c('凭事先约定，统一各处行动',[5,15,15],'清楚的约定压住了惊慌。各处回应一致，局势暂时处于掌握之中。',[0,65]),c('暂停前进，派人确认门内消息',[10,5,-10],'你避免了一次误判，但也让对方多得了片刻准备。'),c('越过众人建议，仓促发出新令',[-20,-15,20],'临时命令打乱了原有约定。一些人行动，另一些人却仍在等待。')],{speaker:'尉迟敬德',dialogue:'无忌，秦王的号令究竟如何？众人不能各自揣测。'}),
+      chapter('城门之后','长安 · 宫城','宫门下的冲突终将过去，长安城中的人却还在等待新的秩序。\n争得眼前的主动，并不意味着可以不问此后的代价。','宫中来使','陛下与百官，都在等一个交代。',[c('尽快上报局势，安定宫中与城内',[10,20,10],'你把局势与责任一并说明，部署安定城内。惊惧的人们开始重新找到秩序。'),c('先守住宫门，等形势明朗',[5,0,5],'你守住了眼前，却将解释权留给了流言。'),c('借势清算所有反对者',[-15,-25,15],'短暂的优势被化作新的冲突。服从的表象之下，裂痕不断扩大。')])
+    ],endings:[{title:'风定长安',label:'局势初定',text:'宫门之后，你把掌控局势与约束力量放在了一起。众人有了共同的方向，长安恢复了秩序。然而手足间的裂痕不会消失，权力的代价仍需用漫长岁月承担。'},{title:'未平的风',label:'得失之间',text:'眼前的局面得到控制，城中的疑虑却没有随之散去。你握住了一部分主动权，也发现命令能够关闭宫门，却未必能够消除人心里的隔阂。'},{title:'失序之晨',label:'风雨未歇',text:'仓促的命令与积累的猜疑，让各处无法彼此呼应。你争取的主动权转眼变成了更大的失序。宫门之内，每个人都开始为自己寻找出路。'}],history:'以唐初皇位冲突为背景。游戏中的节制、协调等路线为架空推演，并非对真实事件的复原。',sourceUrl:'https://chiculture.org.hk/sites/mainsite/files/2021-07/0108_tangtaizong_yuanwen_cn.pdf'
+  },
+  {
+    id:'ganlu',title:'甘露之变',era:'晚唐 · 太和九年',year:'公元 835 年',category:'危局求生',tone:'cold',symbol:'露',difficulty:'困难',subtitle:'露落之前，暗流已起。',description:'一场祥瑞背后，是谁在掌控这座宫城？',location:'长安 · 宫城',
+    roles:[{name:'唐文宗',title:'深宫天子',goal:'识别计划破绽，在宫廷危局中保全朝局。',stats:[50,40,40]},{name:'李训',title:'入局之臣',goal:'审视行动时机，避免谋划演变为失控的灾难。',stats:[60,35,35]}],
+    chapters:[
+      chapter('祥瑞之报','长安 · 朝堂','一份关于甘露的奏报被呈到案前。殿上的赞颂声中，你听见的是另一重含义。\n计划已经铺开，但每一环都比预想的脆弱。','李训','借观露之机，或可改变眼前的局面。',[c('追问部署细节，找出不一致之处',[20,5,0],'你发现传令与行动的时机并未完全对齐，及时记下了破绽。'),c('询问可信之臣，听取风险判断',[10,15,-5],'不同的意见提醒你：身边并非每个人都准备好了。'),c('不再核实，照计划立即行事',[-15,-10,20],'计划开始运转，但几处尚未弥合的裂缝也被一同带入了局中。')],{narrative:'甘露的奏报已经递出。作为李训，你知道这场祥瑞背后藏着怎样的计划。\n然而部署的细节仍有缺口，你必须决定是否向天子说明。',speaker:'唐文宗',dialogue:'此事果然已准备周全？不可徒凭一腔急切。'}),
+      chapter('风动帷幕','长安 · 宫苑','风忽然掀起帷幕。守卫不合时宜的举动，让气氛一瞬间变了。\n仇士良停下脚步，回头打量身后的人。','宫中侍从','来人似乎已有疑心，还要继续吗？',[c('承认时机已失，及时叫停',[15,15,-5],'你没有让一个破绽牵动所有人。局面仍危险，但尚有回转的余地。'),c('分散注意，重新核实各方动向',[20,0,0],'你争取了短暂间隙，看清了退路正在收紧。'),c('加紧催促，企图强行推进',[-15,-15,20],'焦急的催促加重了疑心。对方开始绕过原定路线，直接控制局面。')]),
+      chapter('宫门骤闭','长安 · 殿前','消息越传越乱，宫门的开合已不由你决定。有人急着自保，有人仍在等待命令。\n你能做的，不再是实现全部计划，而是阻止局势滑向更深处。','朝中老臣','眼下须先保住无辜之人，莫让牵连扩大。',[c('辨明传令来源，阻止错误命令扩散',[15,15,5],'你凭此前掌握的细节识别了混乱中的假传令，为一些人争取到撤出的时间。',[0,65]),c('劝众人停止冒进，避免更多冲突',[5,15,-5],'一部分人听从劝告退出险地，另一些人仍困在互相矛盾的消息中。'),c('继续许诺援手，要求众人死守',[-20,-25,15],'并不存在的援手迟迟未到。信任迅速瓦解，许多人失去了最后的退路。')]),
+      chapter('余烬之下','长安 · 深宫','宫外的声响渐渐远去。你望着曾经承载谋划的文书，才明白一场行动的代价并不只落在策划者身上。\n此刻尚能保住什么？','你的心声','若还有转圜，就不该再拿别人的命运作赌注。',[c('说明责任，尽力阻止株连',[10,20,5],'你把可核实的经过留下，竭力为未参与的人作证。局面艰难，仍有人因此得到保全。'),c('保存真实记录，等待日后澄清',[20,5,-5],'你留住了事件的线索。这无法立刻改变困境，却使真相不至于完全被掩埋。'),c('销毁记录，将责任推向他人',[-20,-25,10],'你试图摆脱责任，却也切断了他人为你作证的可能。最后的信任消失了。')])
+    ],endings:[{title:'危局留灯',label:'保全一线',text:'你没能一举改变深宫中的权力结构，却在关键时刻识别破绽、叫停冒进，为一些人留下了生路。所谓破局，有时是承认边界，在不可挽回之前收住手。'},{title:'深宫余声',label:'艰难转圜',text:'你保住了部分线索与关系，却无法阻止局势收紧。此后的日子里，你必须与这次行动的代价共处；那些未被淹没的声音，仍提醒着你谨慎判断。'},{title:'露尽风寒',label:'失控之局',text:'急切的谋划、互相矛盾的消息和不断流失的信任，最终把局面推向失控。你在最后时刻发现，真正的主动权从未像想象中那样牢固。'}],history:'本剧本对应唐文宗时期的“甘露之变”（通常不称“甘露寺之变”）。可玩路线为架空演绎，不代表历史事件中的实际结果。',sourceUrl:'https://zh.wikipedia.org/wiki/%E7%94%98%E9%9C%B2%E4%B9%8B%E8%AE%8A'
+  },
+  {
+    id:'baidi',title:'白帝城托孤',era:'三国 · 章武三年',year:'公元 223 年',category:'君臣抉择',tone:'sage',symbol:'托',difficulty:'入门',subtitle:'一盏残灯，托付半生。',description:'山河与故人，哪一种承诺更重？',location:'永安 · 白帝城',
+    roles:[{name:'诸葛亮',title:'托孤之臣',goal:'接住君主的托付，为蜀汉安排可行的未来。',stats:[60,60,35]},{name:'李严',title:'受命之臣',goal:'明确辅政职责，与诸葛亮共同稳定朝局。',stats:[50,50,55]}],
+    chapters:[
+      chapter('江声入夜','永安 · 行宫外','江水拍打城下的岩壁。你从成都赶来，宫门里的药香比灯火先一步迎接了你。\n夷陵之后，众人都在等待一句能够安定人心的话。','宫中内侍','陛下一直在等。两位大人，请进。',[c('先了解病情与朝局，再入殿觐见',[20,5,0],'你听明了宫中与朝中的忧虑，知道今夜必须回答的远不止一个问题。'),c('立即入殿，以陪伴安定君心',[0,20,0],'你在榻前俯身，熟悉的声音让刘备稍稍安心。'),c('先询问辅政权力如何分配',[5,-15,15],'你的问题切中实际，却让殿中的温度骤然冷了几分。')]),
+      chapter('临榻之言','永安 · 寝殿','病榻前的声音很轻，每个字却都压在众人心上。刘备谈到继任者，也谈到未竟的事业。\n此刻的回答，需要比忠诚的表态更长远。','刘备','身后之事，还望诸位同心。',[c('郑重承诺辅政，同时说明眼下困难',[10,20,5],'你既没有回避托付，也没有掩饰困难。刘备听罢，缓缓点头。'),c('以终身之诺回应，不谈现实难处',[0,15,0],'殿内众人动容，但许多具体问题仍等待明日解决。'),c('只谈北伐与功业，回避休养之需',[-15,-5,15],'壮志让人振奋，疲敝的国力却不会因承诺而恢复。')],{speaker:'刘备',dialogue:'正方，今后还须你与丞相相互扶持。',narrative:'你与诸葛亮一同立在榻前。作为李严，你知道此后的辅政需要明确职责，更需要彼此信任。\n刘备看向你，等待你对这份托付作出回答。'}),
+      chapter('托付的分量','永安 · 殿侧','走出寝殿，灯火将你与另一位辅臣的影子投在墙上。\n君主的信任不会自动化为稳固的制度。要让明日可以继续，就必须把今夜的承诺写成可行的安排。','辅政同僚','职责若不说清，往后难免彼此猜疑。',[c('共同商定职责与议事办法',[10,20,10],'你们厘清了需要协作与各自承担的事务。今夜的承诺终于有了可以落实的形状。',[0,65]),c('先以信任相托，日后再议细节',[0,10,-5],'温和的态度保住了关系，一些模糊之处却留待以后面对。'),c('争取独自决定所有重要事务',[-10,-20,20],'你获得更多处置空间，也让同僚感到被排除在托付之外。')]),
+      chapter('天明之后','永安 · 临江长廊','长廊尽头，江面泛起天光。远处的山河没有改变，承担它的人却必须准备好新的生活。\n回到成都之后，你将用什么兑现今夜的承诺？','你的心声','承诺的分量，终要落在一件件做得到的事情上。',[c('以休养、整顿与协作为先',[15,15,10],'你列下具体的安排，先让百姓与军队得到喘息。未竟的事业因此有了可持续的根基。'),c('先安定继任者，再逐步推动安排',[5,20,0],'你把信任带回成都，让年轻的继任者有了依靠。计划会慢一些，却有人同行。'),c('立即许诺大举出兵，振奋人心',[-15,-15,20],'激昂的话语很快传开，筹措粮草与人力的难题却更早地回到了案上。')])
+    ],endings:[{title:'一诺山河',label:'托付有归',text:'你把重如山河的托付，化成了可以逐一践行的安排。君臣间的信任、同僚间的协作与对现实的清醒，成为蜀汉继续前行的支撑。江流不息，你已知道下一步该走向哪里。'},{title:'长路未央',label:'守诺而行',text:'你的承诺留住了人心，一些未被厘清的职责与现实困难却仍在前方。今夜只是开始；此后的每一天，你都需要重新证明，这份托付不会落空。'},{title:'孤灯难继',label:'诺重于行',text:'许诺比落实更容易，争取权力也比维系协作更快。等到天明，你发现眼前仍是疲敝的山河与渐生的隔阂。若重来一次，也许该先听懂托付背后的忧虑。'}],history:'取材于《三国志》关于永安托孤的记载，以诸葛亮、李严共同受托为背景。场景与对白为文学演绎。',sourceUrl:'https://www.gushiwen.cn/shiwenv_bb85a0f9ed02.aspx'
+  }
+];
+function getScene(story, step, role) {
+  const original = story.chapters[step];
+  return role === 1 && original.alternate ? {...original,...original.alternate} : original;
+}
+
+
+
+function filmClips(story) {
+  return [
+    ...story.chapters.flatMap((scene, step) => [
+      {id:`scene-${step}`, label:`第 ${step+1} 幕 · ${scene.title}`, kind:'scene', step, text:scene.narrative, dialogue:scene.dialogue},
+      ...scene.choices.map((choice,index)=>({id:`outcome-${step}-${index}`,label:`${step+1}.${index+1} · ${choice.text}`,kind:'outcome',step,choice:index,text:choice.outcome}))
+    ]),
+    ...story.endings.map((ending,index)=>({id:`ending-${index}`,label:`结局 · ${ending.title}`,kind:'ending',ending:index,text:ending.text}))
+  ];
+}
+function startFilm(story) {
+  return {game:createState(story,0),phase:'scene',choice:null,decision:false,time:0,complete:false};
+}
+function filmClipId(film) {
+  if(film.phase==='ending')return `ending-${endingIndex(film.game.stats)}`;
+  if(film.phase==='outcome')return `outcome-${film.game.step}-${film.choice}`;
+  return `scene-${film.game.step}`;
+}
+function finishClip(film,story) {
+  if(film.phase==='scene')return {...film,decision:true,time:0};
+  if(film.phase==='ending')return {...film,complete:true,time:0};
+  if(film.game.step===story.chapters.length-1)return {...film,phase:'ending',game:{...film.game,finished:true},time:0};
+  return {...film,phase:'scene',choice:null,decision:false,time:0,game:{...film.game,step:film.game.step+1,pending:false}};
+}
+function decideFilm(film,story,index) {
+  if(film.phase!=='scene'||!film.decision||film.complete)return null;
+  const game=applyChoice(film.game,getScene(story,film.game.step,0),index);
+  return game?{...film,game,choice:index,phase:'outcome',decision:false,time:0}:null;
+}
+function validFilm(film,story) {
+  if(!film||!story||!film.game||!['scene','outcome','ending'].includes(film.phase))return false;
+  const game=film.game;
+  if(game.storyId!==story.id||game.role!==0||!Number.isInteger(game.step)||game.step<0||game.step>=story.chapters.length)return false;
+  if(!Array.isArray(game.stats)||game.stats.length!==3||!game.stats.every(n=>Number.isFinite(n)&&n>=0&&n<=100))return false;
+  if(!Array.isArray(game.log)||game.log.length!==(game.step+(film.phase==='scene'?0:1)))return false;
+  if(film.phase==='outcome'&&(!Number.isInteger(film.choice)||film.choice<0||film.choice>2))return false;
+  return Number.isFinite(film.time)&&film.time>=0&&typeof film.decision==='boolean'&&typeof film.complete==='boolean';
+}
+
+const filmMemory = new Map();
+let filmDB;
+async function openFilmDB() {
+  if(filmDB)return filmDB;
+  filmDB=new Promise((resolve,reject)=>{
+    const request=indexedDB.open('ruju-film-assets',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('clips');
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+  return filmDB;
+}
+async function getFilmAsset(key) {
+  if(filmMemory.has(key))return filmMemory.get(key);
+  try {
+    const db=await openFilmDB();
+    return await new Promise((resolve,reject)=>{const request=db.transaction('clips').objectStore('clips').get(key);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
+  } catch{return undefined;}
+}
+async function putFilmAsset(key,asset) {
+  filmMemory.set(key,asset);
+  try {
+    const db=await openFilmDB();
+    await new Promise((resolve,reject)=>{const tx=db.transaction('clips','readwrite');tx.objectStore('clips').put(asset,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});
+    return true;
+  }catch{return false;}
+}
+
+
+
+
+
+const film$ = selector => document.querySelector(selector);
+const filmEscape = text => String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let selectedFilm=stories[0];
+let session=null;
+let screen='home';
+let viewEpoch=0;
+let activeURL=null;
+let importingClip=null;
+let subtitles=true;
+let volume=.7;
+let toastTimeout;
+let lastSaveSecond=-1;
+const readyClips=new Map();
+try { const saved=JSON.parse(localStorage.getItem('ruju-film-save')); const s=stories.find(s=>s.id===saved?.game?.storyId); if(validFilm(saved,s)){session=saved;selectedFilm=s;} }catch{}
+function saveFilm() {try{localStorage.setItem('ruju-film-save',JSON.stringify(session));}catch{}}
+function filmToast(text) {film$('.film-toast').textContent=text;clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>film$('.film-toast').textContent='',4500);}
+function assetKey(story,id){return story.id+'/'+id;}
+async function scanAssets(story){const result=await Promise.all(filmClips(story).map(async c=>[c.id,!!(await getFilmAsset(assetKey(story,c.id)))]));readyClips.set(story.id,new Set(result.filter(([,ready])=>ready).map(([id])=>id)));}
+function stopFilm(){viewEpoch++;const v=film$('#scene-video');if(v){v.pause();v.removeAttribute('src');v.load();}if(activeURL){URL.revokeObjectURL(activeURL);activeURL=null;}}
+function leaveFilm(){if(session&&!session.decision&&!session.complete){const v=film$('#scene-video');if(v&&!v.ended&&Number.isFinite(v.currentTime))session.time=v.currentTime;saveFilm();}stopFilm();screen='home';renderFilmHome();}
+function renderFilmHome(){
+  screen='home';
+  const s=selectedFilm, clips=filmClips(s), ready=readyClips.get(s.id)||new Set(), canStart=ready.has('scene-0');
+  film$('#film-app').innerHTML=`<div class="film-home"><header class="film-header"><div class="film-brand">入局<small>INTERACTIVE CINEMA</small></div><span>看见故事 · 决定下一幕</span><button data-film-action="studio">制作工作台 ↗</button></header><section class="film-hero"><div class="hero-copy"><div class="kicker">互动电影 · ${filmEscape(s.era)}</div><h1>${filmEscape(s.title)}</h1><p>${filmEscape(s.subtitle)}</p><div class="film-meta"><span>扮演 ${filmEscape(s.roles[0].name)}</span><span>4 幕剧情</span><span>3 种结局</span><span>视频分支叙事</span></div><div class="hero-actions"><button class="primary" data-film-action="start" ${canStart?'':'disabled'}>▶ 开始电影</button>${session?.game.storyId===s.id&&!session.complete?'<button class="quiet" data-film-action="resume">继续上次观看 →</button>':''}<button class="quiet" data-film-action="studio">${canStart?'管理影片':'准备影片素材'} ↗</button></div><div class="film-status">${ready.size===clips.length?'全部镜头已就绪。视频将在关键时刻暂停，由你决定故事的走向。':`影片制作中 · ${ready.size} / ${clips.length} 段视频已就绪。${canStart?'可预览已有镜头；遇到缺失的后续影片会暂停。':'当前还没有开场视频，尚不能开始观看。'}<br>制作工作台支持导入视频与导出分镜单；这里不会把静态图片当作视频播放。`}</div></div></section><div class="film-list">${stories.map(story=>`<button class="film-card ${story.id===s.id?'selected':''}" data-film-action="select" data-id="${story.id}" aria-pressed="${story.id===s.id}"><small>${filmEscape(story.era)}</small><h2>${filmEscape(story.title)}</h2><p>${readyClips.get(story.id)?.size||0} / ${filmClips(story).length} 段视频 · ${(readyClips.get(story.id)?.size||0)===filmClips(story).length?'影片就绪':'待制作'}</p></button>`).join('')}</div><footer class="film-footer"><p>视频播放 → 关键抉择 → 分支影片 → 你的结局</p><p>无需登录 · 素材仅存于此浏览器 · 历史背景，虚构演绎</p></footer></div>`;
+}
+function modalHeader(title,description){return `<div class="modal-head"><div><h2 id="modal-title">${title}</h2><p>${description}</p></div><button data-film-action="close" aria-label="关闭">×</button></div>`;}
+function showFilmModal(html){const d=film$('#film-dialog');d.innerHTML=html;if(!d.open)d.showModal();}
+async function openStudio(){
+  film$('#scene-video')?.pause();
+  const s=selectedFilm;await scanAssets(s);const ready=readyClips.get(s.id);
+  showFilmModal(`${modalHeader(`${filmEscape(s.title)} · 制作工作台`,'把生成或拍摄好的视频放进对应镜头。播放器会按你的选择切换片段。')}<p class="studio-note">还未接入视频生成服务，当前项目没有附带历史剧情视频。<br>可安装并连接 Runway 后制作；也可以导入已有的 MP4 / WebM。生成服务仅用于制作，玩家无需登录。</p><div class="studio-actions"><button class="primary" data-film-action="export-plan">下载视频制作分镜单 ↓</button><button class="quiet" data-film-action="preview" ${ready.has('scene-0')?'':'disabled'}>预览已导入影片</button></div>${filmClips(s).map(c=>`<div class="asset-row"><div><h3>${filmEscape(c.label)}</h3><small class="${ready.has(c.id)?'loaded':''}">${ready.has(c.id)?'● 已导入':'○ 待制作'} · ${c.id}.mp4</small></div><button data-film-action="import" data-clip="${c.id}">${ready.has(c.id)?'替换视频':'导入视频'}</button></div>`).join('')}`);
+}
+function exportFilmPlan(){
+  const s=selectedFilm;
+  const plan={title:s.title,format:'16:9, 1920×1080, MP4 H.264 + AAC',status:'awaiting_video_generation',role:s.roles[0].name,visualDirection:'写实古装互动电影，保持人物容貌、服饰、年代、营帐或宫殿空间一致。实景质感，有人物表演、自然动作与镜头调度。避免文字、水印、现代物件。对白与字幕分轨制作。',clips:filmClips(s).map(c=>({id:c.id,filename:c.id+'.mp4',label:c.label,durationSeconds:c.kind==='scene'?15:c.kind==='ending'?12:8,prompt:`${s.era}，${s.location}。玩家扮演${s.roles[0].name}。${c.text}${c.dialogue?' 对白内容：'+c.dialogue:''}。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。`,next:c.kind==='scene'?s.chapters[c.step].choices.map((choice,i)=>({choice:choice.text,clip:`outcome-${c.step}-${i}`,effects:choice.effects,requires:choice.requires||null})):c.kind==='outcome'?(c.step===3?'按局势数值选择 ending-0 / ending-1 / ending-2':`scene-${c.step+1}`):null}))};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)],{type:'application/json;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=s.id+'-video-production.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function beginFilm(){session=startFilm(selectedFilm);saveFilm();film$('#film-dialog').close();renderFilmPlayer();}
+async function renderFilmPlayer(){
+  stopFilm();screen='player';const epoch=viewEpoch;
+  if(!validFilm(session,selectedFilm)){leaveFilm();filmToast('观看进度无效，请重新开始。');return;}
+  const s=selectedFilm, id=filmClipId(session), clip=filmClips(s).find(c=>c.id===id);
+  film$('#film-app').innerHTML=`<section class="stage"><video id="scene-video" playsinline preload="auto" aria-label="${filmEscape(clip.label)}"></video><div class="cinema-progress"></div><header class="stage-top"><button data-film-action="home">← 返回</button><h1>${filmEscape(s.title)}<small>${filmEscape(clip.label)}</small></h1><div class="stage-tools"><button data-film-action="subtitles" aria-pressed="${subtitles}">字幕 ${subtitles?'开':'关'}</button><button data-film-action="journal">手记</button></div></header><div class="subtitle" aria-live="off"></div><div class="video-state" role="status"><p>正在读取影片…</p></div><div class="decision" hidden></div><footer class="stage-bottom"><div class="playback"><button data-film-action="play" disabled aria-label="播放或暂停">▶</button><time id="video-time">00:00 / 00:00</time><input id="video-seek" type="range" min="0" max="1000" value="0" aria-label="视频播放进度"><button data-film-action="mute" aria-label="静音或恢复声音">声音</button><input id="video-volume" class="audio-level" type="range" min="0" max="1" step="0.05" value="${volume}" aria-label="音量"><button data-film-action="skip" disabled aria-label="跳过当前片段">跳过</button><button data-film-action="fullscreen" aria-label="全屏播放">全屏</button></div></footer></section>`;
+  const video=film$('#scene-video');video.volume=volume;
+  video.addEventListener('loadedmetadata',()=>{
+    if(epoch!==viewEpoch)return;
+    film$('[data-film-action="play"]').disabled=false;
+    film$('[data-film-action="skip"]').disabled=false;
+    if(session.time>0&&!session.decision&&!session.complete)video.currentTime=Math.min(session.time,Math.max(0,video.duration-.1));
+    if(session.decision||session.complete){video.currentTime=Math.max(0,video.duration-.05);showFilmDecision();}
+    else {film$('.video-state').innerHTML='';requestFilmPlayback();}
+  });
+  video.addEventListener('timeupdate',()=>{
+    if(epoch!==viewEpoch)return;
+    const duration=Number.isFinite(video.duration)?video.duration:0;
+    film$('#video-time').textContent=filmTime(video.currentTime)+' / '+filmTime(duration);
+    film$('#video-seek').value=duration?Math.round(video.currentTime/duration*1000):0;
+    film$('.cinema-progress').style.width=(duration?video.currentTime/duration*100:0)+'%';
+    const cues=clip.kind==='scene'?[...clip.text.split(/[。\n]+/).filter(Boolean),clip.dialogue]:clip.text.split(/[。\n]+/).filter(Boolean);
+    const cue=cues[Math.min(cues.length-1,Math.floor(video.currentTime/(duration||1)*cues.length))];
+    film$('.subtitle').innerHTML=subtitles&&!session.decision&&!session.complete&&cue?`<span>${filmEscape(cue)}</span>`:'';
+    if(!session.decision&&!session.complete){session.time=video.currentTime;const second=Math.floor(video.currentTime);if(second!==lastSaveSecond){lastSaveSecond=second;saveFilm();}}
+  });
+  video.addEventListener('play',()=>{if(epoch!==viewEpoch)return;film$('[data-film-action="play"]').textContent='Ⅱ';film$('.video-state').innerHTML='';});
+  video.addEventListener('pause',()=>{if(epoch!==viewEpoch)return;film$('[data-film-action="play"]').textContent='▶';});
+  video.addEventListener('ended',()=>{if(epoch===viewEpoch)advanceFilm();});
+  video.addEventListener('error',()=>{if(epoch===viewEpoch)showMissingFilm(clip,'这段视频无法解码。请换用浏览器支持的 MP4（H.264）或 WebM。');});
+  const asset=await getFilmAsset(assetKey(s,id));
+  if(epoch!==viewEpoch)return;
+  if(!asset?.blob){showMissingFilm(clip,'对应的剧情视频还未制作或导入。');return;}
+  activeURL=URL.createObjectURL(asset.blob);video.src=activeURL;video.load();
+}
+function showMissingFilm(clip,message){film$('.video-state').innerHTML=`<span class="kicker">视频素材未就绪</span><h2>${filmEscape(clip.label)}</h2><p>${filmEscape(message)}<br>进度已保留，导入对应镜头后可以继续。</p><button class="primary" data-film-action="studio">前往制作工作台</button>`;film$('[data-film-action="skip"]').disabled=true;film$('[data-film-action="play"]').disabled=true;}
+async function requestFilmPlayback(){const video=film$('#scene-video');if(!video?.src||session?.decision||session?.complete)return;try{await video.play();}catch{if(video===film$('#scene-video'))film$('.video-state').innerHTML='<button class="primary" data-film-action="play">▶ 点击播放影片</button>';}}
+function advanceFilm(){
+  if(session.decision||session.complete)return;
+  const previousPhase=session.phase;
+  session=finishClip(session,selectedFilm);saveFilm();
+  if(previousPhase==='scene'||previousPhase==='ending')showFilmDecision();else renderFilmPlayer();
+}
+function showFilmDecision(){
+  film$('.video-state').innerHTML='';film$('.subtitle').innerHTML='';const decision=film$('.decision');decision.hidden=false;
+  film$('[data-film-action="skip"]').disabled=true;film$('[data-film-action="play"]').disabled=true;
+  if(session.complete){const ending=selectedFilm.endings[endingIndex(session.game.stats)];decision.innerHTML=`<p>故事落幕 · 你的结局</p><h2>${filmEscape(ending.title)}</h2><div class="ending-buttons"><button class="primary" data-film-action="journal">回看选择</button><button class="quiet" data-film-action="start">重新开始</button><button class="quiet" data-film-action="home">返回片库</button></div>`;return;}
+  const scene=getScene(selectedFilm,session.game.step,0);
+  decision.innerHTML=`<p>第 ${session.game.step+1} 幕 · 命运的分岔</p><h2>此刻，你会如何选择？</h2><div class="film-choices">${scene.choices.map((choice,i)=>{const locked=choice.requires&&session.game.stats[choice.requires[0]]<choice.requires[1];return `<button class="film-choice" data-film-action="choose" data-choice="${i}" ${locked?'disabled':''}><b>${i+1}</b><span>${filmEscape(choice.text)}<small>${locked?`需要${STAT_NAMES[choice.requires[0]]} ${choice.requires[1]}，当前 ${session.game.stats[choice.requires[0]]}`:'选择后播放对应后续'}</small></span></button>`}).join('')}</div>`;
+  decision.querySelector('button:not(:disabled)')?.focus();
+}
+function filmTime(value){if(!Number.isFinite(value))return '00:00';return String(Math.floor(value/60)).padStart(2,'0')+':'+String(Math.floor(value%60)).padStart(2,'0');}
+function chooseFilm(index){const next=decideFilm(session,selectedFilm,index);if(!next)return;session=next;saveFilm();renderFilmPlayer();}
+function openFilmJournal(){film$('#scene-video')?.pause();showFilmModal(`${modalHeader('你走过的镜头','每一个选择都会切换到对应的后续影片。')}${session?.game.log.length?session.game.log.map((e,i)=>`<article class="journal-item"><small>第 ${i+1} 幕 · ${filmEscape(e.chapter)}</small><strong>${filmEscape(e.choice)}</strong><p>${filmEscape(e.outcome)}</p></article>`).join(''):'<p class="studio-note">还未做出第一个选择。</p>'}`);}
+async function validateVideo(file){
+  if(file.size>500*1024*1024)throw new Error('单个片段请控制在 500 MB 以内。');
+  if(!/\.(mp4|webm|mov)$/i.test(file.name))throw new Error('请选择 MP4、WebM 或 MOV 视频文件。');
+  const url=URL.createObjectURL(file), video=document.createElement('video');
+  try{return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('无法读取视频，请检查文件格式。')),12000);video.onloadedmetadata=()=>{clearTimeout(timer);Number.isFinite(video.duration)&&video.duration>0&&video.videoWidth>0?resolve(video.duration):reject(new Error('文件中没有有效的视频画面。'));};video.onerror=()=>{clearTimeout(timer);reject(new Error('此浏览器无法解码该视频，请转为 H.264 MP4 或 WebM。'));};video.preload='metadata';video.src=url;});}finally{video.removeAttribute('src');video.load();URL.revokeObjectURL(url);}
+}
+film$('#video-input').addEventListener('change',async e=>{
+  const file=e.target.files[0], target=importingClip;e.target.value='';if(!file||!target)return;
+  try{const duration=await validateVideo(file);const persisted=await putFilmAsset(target.story.id+'/'+target.id,{blob:file,name:file.name,duration});await scanAssets(target.story);filmToast(persisted?'视频已保存到此浏览器。':'浏览器存储不可用，视频仅在本次页面会话中保留。');if(screen==='home')renderFilmHome();await openStudio();}catch(error){filmToast(error.message);}
+});
+document.addEventListener('click',async e=>{
+  const button=e.target.closest('[data-film-action]');if(!button||button.disabled)return;const action=button.dataset.filmAction;
+  if(action==='select'){selectedFilm=stories.find(s=>s.id===button.dataset.id);renderFilmHome();}
+  else if(action==='studio')openStudio();
+  else if(action==='close'){film$('#film-dialog').close();if(screen==='player'){if(!film$('#scene-video')?.src)renderFilmPlayer();else requestFilmPlayback();}}
+  else if(action==='start'||action==='preview'){if(session&&!session.complete&&session.game.storyId===selectedFilm.id&&action==='preview'){film$('#film-dialog').close();renderFilmPlayer();}else beginFilm();}
+  else if(action==='resume')renderFilmPlayer();
+  else if(action==='home')leaveFilm();
+  else if(action==='export-plan')exportFilmPlan();
+  else if(action==='import'){importingClip={story:selectedFilm,id:button.dataset.clip};film$('#video-input').click();}
+  else if(action==='choose')chooseFilm(Number(button.dataset.choice));
+  else if(action==='play'){const video=film$('#scene-video');video?.paused?requestFilmPlayback():video?.pause();}
+  else if(action==='skip'){film$('#scene-video').pause();advanceFilm();}
+  else if(action==='subtitles'){subtitles=!subtitles;button.textContent='字幕 '+(subtitles?'开':'关');button.setAttribute('aria-pressed',subtitles);if(!subtitles)film$('.subtitle').innerHTML='';}
+  else if(action==='mute'){const video=film$('#scene-video');video.muted=!video.muted;button.textContent=video.muted?'静音':'声音';}
+  else if(action==='fullscreen'){try{if(document.fullscreenElement)await document.exitFullscreen();else await film$('.stage').requestFullscreen();}catch{filmToast('当前浏览器不支持页面全屏。');}}
+  else if(action==='journal')openFilmJournal();
+});
+document.addEventListener('input',e=>{const video=film$('#scene-video');if(e.target.id==='video-seek'&&Number.isFinite(video?.duration)&&!session.decision&&!session.complete)video.currentTime=Number(e.target.value)/1000*video.duration;else if(e.target.id==='video-volume'&&video){volume=Number(e.target.value);video.volume=volume;}});
+document.addEventListener('keydown',e=>{if(screen!=='player'||film$('#film-dialog').open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;if(/^[123]$/.test(e.key)&&session.decision&&!session.complete){e.preventDefault();chooseFilm(Number(e.key)-1);}else if(e.code==='Space'&&!session.decision&&!session.complete){e.preventDefault();film$('[data-film-action="play"]')?.click();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){film$('#scene-video')?.pause();saveFilm();}});
+window.addEventListener('pagehide',saveFilm);
+Promise.all(stories.map(scanAssets)).then(()=>{if(screen==='home')renderFilmHome();});
+renderFilmHome();
+
+})();</script></body></html>
