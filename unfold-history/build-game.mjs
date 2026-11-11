@@ -1,10 +1,12 @@
 import { build } from 'esbuild';
+import { buildEyes } from './build-eyes.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const root=fileURLToPath(new URL('.',import.meta.url));
 await mkdir(root+'dist',{recursive:true});
-await build({entryPoints:[root+'game/main.js'],outfile:root+'dist/game.js',bundle:true,format:'iife',minify:true,target:['es2020'],legalComments:'inline'});
-const html=await readFile(root+'game/index.html','utf8'),css=await readFile(root+'game/style.css','utf8'),js=(await readFile(root+'dist/game.js','utf8')).replace(/[ \t]+$/gm,'').replace(/^ +(?=\t)/gm,'');
+await buildEyes(root);
+await build({entryPoints:[root+'game/main.js'],outfile:root+'dist/game.js',bundle:true,format:'iife',minify:true,target:['es2020'],legalComments:'inline',loader:{'.glb':'binary','.jpg':'dataurl'}});
+const html=await readFile(root+'game/index.html','utf8'),css=(await readFile(root+'game/style.css','utf8'))+'\n'+(await readFile(root+'game/cinematic.css','utf8')),js=(await readFile(root+'dist/game.js','utf8')).replace(/[ \t]+$/gm,'').replace(/^ +(?=\t)/gm,'');
 // Three.js embeds GLSL source; normalize its line whitespace in generated artifacts.
 await writeFile(root+'dist/game.js',js);
 await writeFile(root+'dist/index.html',html);await writeFile(root+'dist/game.css',css);

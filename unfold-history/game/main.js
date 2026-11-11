@@ -1,3 +1,4 @@
+import { preparePortrait } from './portrait.js';
 import { createWorld } from './scene.js';
 import { SAVE_KEY, chapters, clues, freshState, collect, choose, ending, validState } from './state.js';
 const $=id=>document.getElementById(id);
@@ -56,4 +57,7 @@ function bind(){
 function markers(){const nodes=new Map();for(const h of world.hotspots){const btn=document.createElement('button');btn.className='marker';btn.setAttribute('aria-label',h.label);btn.innerHTML=`<span class="diamond">◇</span><span class="marker-text">${h.label}</span>`;btn.onclick=()=>visit(h.id);$('markers').append(btn);nodes.set(h.id,btn);}
  world.onFrame=()=>{const active=playing&&!busy&&!state.complete&&$('dialogue').hidden&&!modalOpen();const target=chapters[state.chapter]?.target;for(const h of world.hotspots){const btn=nodes.get(h.id),p=world.project(h);const shown=active&&p.visible&&(h.id!=='dancer'||state.chapter===2);btn.hidden=!shown;if(!shown)continue;btn.style.left=p.x+'px';btn.style.top=p.y+'px';btn.classList.toggle('target',h.id===target);btn.classList.toggle('visited',!!h.clue&&state.clues.includes(h.clue));btn.classList.toggle('far',p.distance>8);btn.querySelector('.diamond').textContent=h.id===target?'◆':h.clue&&state.clues.includes(h.clue)?'✓':'◇';}};
 }
-try{world=createWorld($('world'));bind();markers();refreshCover();$('loading').hidden=true;document.documentElement.dataset.ready='true';}catch(error){console.error('Unable to initialize 3D scene',error);$('loading').hidden=true;$('unsupported').hidden=false;}
+async function boot(){try{await preparePortrait();world=createWorld($('world'));bind();markers();refreshCover();$('loading').hidden=true;document.documentElement.dataset.ready='true';}catch(error){console.error('Unable to initialize 3D scene',error);$('loading').hidden=true;$('unsupported').hidden=false;}
+
+}
+boot();
