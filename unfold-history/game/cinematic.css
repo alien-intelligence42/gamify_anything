@@ -1,16 +1,76 @@
-/* Weathered bronze, soot, linen and restrained vermilion. */
-:root{color-scheme:dark;--paper:#ded3b9;--muted:#9e9e8d;--gold:#b69b6b;--ink:#111613;--line:rgba(181,155,107,.25)}
-body{background:#101714;color:#ded3b9}.vignette{background:radial-gradient(ellipse at 56% 46%,transparent 30%,#03090855 100%)}.grain{opacity:.028}
-header{background:linear-gradient(#080e0c99,transparent)}.brand{color:#d8cdb3;font-weight:400}.brand small{color:#8c9686;letter-spacing:.2em}.seal{border-color:#956951;outline-color:#95695155;color:#c4a181;background:#49312633;font-family:'STKaiti','KaiTi',serif}.location{color:#b4b7a3}.location span{color:#7e8b7e}
-.icon-btn{padding:0;white-space:nowrap;background:#0e191377;border-color:#9b8e6c44;color:#c7bda3}.icon-btn span{color:#8b9582}
-.cover{background:linear-gradient(90deg,#070e0df5 0%,#070e0de0 20%,#070e0d88 37%,#070e0d10 62%,transparent 85%)}.cover-copy{top:24%;left:9%}.cover .eyebrow{font-size:10px;color:#a48d60;letter-spacing:.32em}.cover .line{width:32px;background:#9b5c3e}
-h1{font-family:'STKaiti','KaiTi','Kaiti SC','Songti SC',serif;font-size:clamp(75px,8vw,116px);font-weight:400;letter-spacing:.1em;color:#e2d8c1;text-shadow:0 3px 25px #0009}h1>span{font-family:'Songti SC','STSong',serif;font-size:clamp(23px,2.2vw,31px);line-height:1.85;letter-spacing:.2em;color:#b7b69e;margin-top:26px}.intro{color:#969f8c;font-size:12px;line-height:2.25;letter-spacing:.1em;margin-top:22px}
-.primary{background:#b7a17b;border:1px solid #c4af8a;color:#20251e;box-shadow:0 5px 40px #0003;letter-spacing:.2em;padding:16px 21px}.primary:hover{background:#cfb991;border-color:#d6bf92}.cover-meta{color:#788775;font-size:9px}.cover-meta i{background:#8f987c}.text-btn{color:#a1a68f}.text-btn:hover{color:#ccb18a}.cover-bottom{color:#8c9781;font-size:10px}.render-label{font-size:9px}.render-label b{background:#a16643;box-shadow:0 0 8px #be865c55}.vertical-verse{color:#b6a17c88;letter-spacing:.85em;top:33%}
-.cover-copy::after{content:'鸿门';position:absolute;top:100px;left:100%;margin-left:12px;color:#ac7054;border:1px solid #92583c;outline:1px solid #92583c44;outline-offset:3px;writing-mode:vertical-rl;padding:8px 4px;font-size:11px;letter-spacing:.2em}
-.chapter-hud{text-shadow:0 2px 8px #000,0 0 25px #000}.chapter-hud h2{font-family:'STKaiti','KaiTi','Songti SC',serif;font-size:38px}.chapter-hud p{color:#b6bdab}.chapter-hud .eyebrow{font-size:10px;color:#b99d6e}.status{color:#b3b8a3}.status strong{color:#bca16c}.risk-bar i{background:#ac784f}.act-progress i.done{background:#b79a65}
-.controls-hint{color:#a1ad97}kbd{background:#0e171277;border-color:#8a977444}.ghost{background:#111b15cc;border-color:#9c9e7444;color:#c0c3a6;font-size:11px}.ghost:hover{background:#273022dd;border-color:#a99c73}.ghost span{color:#af9769}.marker{background:#101a14cb;border-color:#9d977048;color:#d5ceb4;font-size:10px;letter-spacing:.13em}.marker .diamond{color:#b7a47a;border-right-color:#9d977044}.marker.target{background:#272718e6;border-color:#b49860}.marker:hover{background:#46442add}.marker.visited .diamond{color:#82977c}
-.dialogue{background:linear-gradient(#0d1714f0,#0d1714 80%);border-top-color:#9a8e6255;box-shadow:0 -20px 70px #0004}.dialogue h3{font-family:'STKaiti','KaiTi','Songti SC',serif;font-size:27px}.dialogue .eyebrow{color:#af8d5b;font-size:10px}.dialogue p{color:#c0c8b4;letter-spacing:.04em}.choice{background:#222b2144;border-color:#888d6144}.choice:hover:not(:disabled){background:#44492b55;border-color:#b19d68}.choice strong{font-size:13px}.choice small{font-size:10px;line-height:1.8;color:#95a48b}.choice .number{color:#b79a6c}.choice:disabled small{color:#a89473}
-.end-screen{background:linear-gradient(90deg,#09120ff5,#09120fdf 45%,#09120f55)}.end-inner h2{font-family:'STKaiti','KaiTi','Songti SC',serif;color:#dacfb4}.end-inner>p{color:#b1bda6}.end-seal{color:#a37356;border-color:#a3735666}.end-inner .historical-note{color:#7f9079}
-dialog{background:#131e17;border-color:#7e875c55;box-shadow:0 30px 150px #000c}.modal-top h2{font-family:'STKaiti','KaiTi','Songti SC',serif}.note h3{color:#b5ad82}.note p{color:#98a78b}.note.undiscovered h3{color:#73836c}.historical-note a{color:#acaa83;text-decoration:underline;text-underline-offset:3px}#toast{background:#1c2a1fed;color:#c8c6a3;border-color:#8d936044}#loading,#unsupported{background:#101714}#loading p{color:#c3b792}#loading small{color:#87957c}
-@media(max-height:750px) and (min-width:761px){.cover-copy{top:19%}h1{font-size:77px}h1>span{font-size:24px;margin-top:16px}.intro{font-size:11px;margin:14px 0 20px}}
-@media(max-width:760px){.cover{background:linear-gradient(90deg,#08120de8,#08120d99 65%,#08120d44)}.cover-copy{left:8%;top:24%}h1{font-size:72px}h1>span{font-size:25px;margin-top:23px}.cover-copy::after{top:70px;font-size:9px;margin-left:3px;padding:6px 3px}.intro{font-size:11px}.vertical-verse{right:23px;top:30%;font-size:10px}.chapter-hud h2{font-size:30px}.chapter-hud .eyebrow{font-size:8px}.dialogue h3{font-size:23px}.dialogue p{font-size:12px}.choice strong{font-size:12px}.choice small{font-size:10px}.end-inner h2{font-size:43px}}
+/* Ink-black, burnished gold and a single vermilion seal: a dark-fantasy wuxia theme. */
+:root{color-scheme:dark;--paper:#e9dfc8;--muted:#8f887a;--gold:#c9a45c;--gold-hi:#ecd29a;--cinnabar:#9b2f1f;--ink:#090807;--line:rgba(201,164,92,.28)}
+body{background:#070605;color:var(--paper)}
+.vignette{background:radial-gradient(ellipse at 56% 46%,transparent 38%,#000000a8 100%)}.grain{opacity:.05;mix-blend-mode:overlay}
+header{background:linear-gradient(#000000b0,transparent)}.brand{color:#e4d6b4;font-weight:400}.brand small{color:#8a8070;letter-spacing:.24em}
+.seal{border-color:#a8382299;outline-color:#a8382244;color:#e8c8a8;background:linear-gradient(#8e2a1ccc,#5e1a10cc);font-family:'STKaiti','KaiTi',serif;box-shadow:0 0 18px #9b2f1f33}
+.location{color:#c2b394}.location span{color:#7b7262}
+.icon-btn{padding:0;white-space:nowrap;background:#0a0908aa;border-color:#c9a45c3d;color:#d8c69c;transition:border-color .25s,box-shadow .25s}.icon-btn:hover{border-color:#c9a45caa;box-shadow:0 0 16px #c9a45c33}.icon-btn span{color:#8f8470}
+
+/* Cover */
+.cover{background:linear-gradient(90deg,#040302f7 0%,#040302e0 22%,#04030280 40%,#04030200 66%),linear-gradient(0deg,#040302cc,transparent 30%)}
+.cover-copy{top:22%;left:9%}.cover .eyebrow{font-size:10px;color:#b59152;letter-spacing:.42em}.cover .line{width:44px;background:linear-gradient(90deg,transparent,var(--gold))}
+h1{font-family:'STKaiti','KaiTi','Kaiti SC','Songti SC',serif;font-size:clamp(78px,8.4vw,122px);font-weight:400;letter-spacing:.1em;
+  background:linear-gradient(178deg,#fff3d6 0%,#ecd29a 34%,#b88a46 66%,#6e4b22 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 22px #000) drop-shadow(0 0 30px #c9a45c22)}
+h1>span{font-family:'Songti SC','STSong',serif;font-size:clamp(22px,2.1vw,30px);line-height:1.9;letter-spacing:.26em;margin-top:28px;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#cdbf9f;-webkit-text-fill-color:#cdbf9f}
+.intro{color:#968c78;font-size:12px;line-height:2.3;letter-spacing:.12em;margin-top:24px}
+.primary{position:relative;background:linear-gradient(180deg,#1b150dcc,#0b0907e6);border:1px solid #c9a45c88;color:var(--gold-hi);box-shadow:inset 0 0 0 3px #0a0806,inset 0 0 0 4px #c9a45c2a,0 10px 40px #000a;letter-spacing:.3em;padding:17px 24px;transition:border-color .25s,box-shadow .25s,transform .25s,color .25s}
+.primary::before,.primary::after{content:'';position:absolute;width:7px;height:7px;border:1px solid var(--gold-hi);transform:rotate(45deg);top:50%;margin-top:-4px;background:#0b0907}.primary::before{left:-4px}.primary::after{right:-4px}
+.primary:hover{background:linear-gradient(180deg,#2a1f10e6,#120d08f0);border-color:var(--gold-hi);color:#fff1cf;transform:translateY(-1px);box-shadow:inset 0 0 0 3px #0a0806,inset 0 0 0 4px #c9a45c55,0 0 34px #c9a45c38,0 10px 40px #000a}
+.primary span{color:var(--gold)}
+.cover-meta{color:#776d5c;font-size:9px;letter-spacing:.24em}.cover-meta i{background:var(--gold);transform:rotate(45deg)}.text-btn{color:#9a8f7a}.text-btn:hover{color:var(--gold-hi)}
+.cover-bottom{color:#7f7564;font-size:10px;letter-spacing:.3em}.render-label{font-size:9px}.render-label b{background:#d4692e;box-shadow:0 0 10px #ff8a3c}
+.vertical-verse{color:#c9a45c77;letter-spacing:.9em;top:31%;font-family:'STKaiti','KaiTi',serif;font-size:14px}
+.cover-copy::after{content:'鸿门';position:absolute;top:100px;left:100%;margin-left:12px;color:#f2d9c2;background:linear-gradient(#a13322,#6d1d12);border:1px solid #c0503a;outline:1px solid #9b2f1f55;outline-offset:3px;writing-mode:vertical-rl;padding:9px 5px;font-size:11px;letter-spacing:.24em;font-family:'STKaiti','KaiTi',serif;box-shadow:0 0 20px #9b2f1f44}
+
+/* In-game HUD */
+.chapter-hud{text-shadow:0 2px 10px #000,0 0 30px #000}.chapter-hud h2{font-family:'STKaiti','KaiTi','Songti SC',serif;font-size:42px;color:var(--gold-hi);letter-spacing:.24em}.chapter-hud p{color:#bfb39b}.chapter-hud .eyebrow{font-size:10px;color:#a8874c;letter-spacing:.32em}
+.act-progress i{background:#c9a45c26}.act-progress i.done{background:linear-gradient(90deg,#c9a45c,#ecd29a);box-shadow:0 0 6px #c9a45c88}
+.status{color:#a59a84}.status strong{color:#d86a45;text-shadow:0 0 10px #9b2f1f}.risk-bar{background:#c9a45c22}.risk-bar i{background:linear-gradient(90deg,#6e1c10,#c24a2a);box-shadow:0 0 10px #c24a2a99}
+.controls-hint{color:#8c8371}kbd{background:#0a0908aa;border-color:#c9a45c38;color:#cdbb94}
+.ghost{background:linear-gradient(#14100bd0,#090706e0);border-color:#c9a45c44;color:#d8c69c;font-size:11px;letter-spacing:.18em;transition:border-color .25s,box-shadow .25s}.ghost:hover{background:linear-gradient(#22190fe0,#0e0b08f0);border-color:#c9a45cbb;box-shadow:0 0 18px #c9a45c2a}.ghost span{color:var(--gold)}
+.marker{background:linear-gradient(90deg,#0b0907e6,#0b0907b3);border-color:#c9a45c48;color:#e6d7b5;font-size:10px;letter-spacing:.18em;backdrop-filter:blur(4px);box-shadow:0 4px 20px #0008}
+.marker .diamond{color:var(--gold);border-right-color:#c9a45c38;text-shadow:0 0 8px #c9a45c88}
+.marker.target{background:linear-gradient(90deg,#24190ce8,#0b0907cc);border-color:var(--gold-hi);box-shadow:0 0 22px #c9a45c40,0 4px 20px #0008}.marker.target .diamond{color:var(--gold-hi)}
+.marker:hover{background:linear-gradient(90deg,#3a2812ee,#140e08dd)}.marker.visited .diamond{color:#7c7464;text-shadow:none}
+#crosshair{color:#ecd29a99;text-shadow:0 0 6px #c9a45c}
+#subtitle{background:none;font-family:'STKaiti','KaiTi','Songti SC',serif;font-size:21px;letter-spacing:.14em;color:#f1e4c4;text-shadow:0 0 4px #000,0 2px 14px #000,0 0 40px #000;bottom:calc(9vh + 30px)}
+#subtitle::before{content:'';display:block;width:140px;height:1px;margin:0 auto 18px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+/* Letterbox during cinematic beats. */
+body::before,body::after{content:'';position:fixed;left:0;right:0;height:0;background:#000;z-index:21;pointer-events:none;transition:height .9s cubic-bezier(.6,0,.2,1)}
+body::before{top:0}body::after{bottom:0}body.cinematic::before,body.cinematic::after{height:9vh}
+
+/* Dialogue: no slab, the scene fades into ink beneath the words. */
+.dialogue{background:linear-gradient(180deg,transparent 0,#000000a8 26%,#050403f2 62%,#030202 100%);border-top:0;box-shadow:none;padding-top:70px}
+.dialogue::before{content:'';position:absolute;left:max(40px,calc((100vw - 1080px)/2));right:max(40px,calc((100vw - 1080px)/2));top:52px;height:1px;background:linear-gradient(90deg,var(--gold) 0,#c9a45c55 30%,transparent 80%)}
+.dialogue h3{font-family:'STKaiti','KaiTi','Songti SC',serif;font-size:32px;color:var(--gold-hi);letter-spacing:.28em;text-shadow:0 0 24px #c9a45c33}
+.dialogue h3::before{content:'';display:inline-block;width:8px;height:8px;border:1px solid var(--gold);transform:rotate(45deg);margin:0 16px 6px 2px;background:var(--cinnabar);box-shadow:0 0 10px #9b2f1f}
+.dialogue .eyebrow{color:#a8874c;font-size:10px;letter-spacing:.34em}.dialogue p{color:#ddd1b7;letter-spacing:.08em;font-size:16px;line-height:2}
+.close{color:#9c8f74}.close:hover{color:var(--gold-hi)}
+.choice{background:linear-gradient(90deg,#16110ab8,#0a0806a0);border:1px solid #c9a45c2e;border-left:2px solid #c9a45c66;transition:background .25s,border-color .25s,box-shadow .25s,transform .25s}
+.choice:hover:not(:disabled){background:linear-gradient(90deg,#33230fd0,#120d08b8);border-color:#c9a45c88;border-left-color:var(--gold-hi);box-shadow:0 0 26px #c9a45c22,inset 0 0 30px #c9a45c10;transform:translateY(-2px)}
+.choice strong{font-size:14px;color:#efe0bd;letter-spacing:.16em}.choice small{font-size:10px;line-height:1.8;color:#8f8573}.choice .number{color:var(--gold);border-color:#c9a45c44;background:#0008}.choice:disabled small{color:#c27a52}
+
+/* Ending */
+.end-screen{background:linear-gradient(90deg,#030202f7,#030202e0 45%,#03020255)}
+.end-inner h2{font-family:'STKaiti','KaiTi','Songti SC',serif;background:linear-gradient(178deg,#fff3d6,#ecd29a 40%,#a87c3e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 18px #000)}
+.end-inner>p{color:#bfb39b}.end-seal{color:#f2d9c2;background:linear-gradient(#a13322,#6d1d12);border-color:#c0503a;box-shadow:0 0 22px #9b2f1f55}.end-inner .historical-note{color:#7b7262}#end-path{color:#b7ab92}#end-path span{color:var(--gold)}
+
+/* Panels */
+dialog{background:linear-gradient(#100c08,#070605);border-color:#c9a45c44;box-shadow:0 0 0 1px #000,0 0 0 5px #0b0907,0 0 0 6px #c9a45c22,0 30px 150px #000e}
+dialog::backdrop{background:#000000c4;backdrop-filter:blur(6px)}
+.modal-top h2{font-family:'STKaiti','KaiTi','Songti SC',serif;color:var(--gold-hi)}.muted{color:#857c6b}.note h3{color:#dcc492}.note p{color:#a1967f}.note.undiscovered h3{color:#6f6758}
+.historical-note{color:#7b7262}.historical-note a{color:#b9a374;text-decoration:underline;text-underline-offset:3px}
+select{background:#0f0c09;border-color:var(--line);color:var(--paper)}#preferences>p{color:#9a8f7a}
+#toast{background:linear-gradient(90deg,transparent,#0b0907f0 18%,#0b0907f0 82%,transparent);color:#e6d3a6;border:0;border-top:1px solid #c9a45c44;border-bottom:1px solid #c9a45c44;letter-spacing:.16em;padding:14px 60px}
+#loading,#unsupported{background:radial-gradient(ellipse at 50% 45%,#1a120a,#050403 70%)}#loading p{color:var(--gold-hi);font-family:'STKaiti','KaiTi',serif;letter-spacing:.5em}#loading small{color:#7b7262}
+#loading .seal{animation:seal-breathe 2.4s ease-in-out infinite}@keyframes seal-breathe{50%{box-shadow:0 0 34px #c24a2a88}}
+#touch-controls button{background:#0b0907bb;border-color:#c9a45c44;color:#d8c69c}
+
+@media(max-height:750px) and (min-width:761px){.cover-copy{top:18%}h1{font-size:80px}h1>span{font-size:23px;margin-top:16px}.intro{font-size:11px;margin:14px 0 20px}}
+@media(max-width:760px){.cover{background:linear-gradient(90deg,#040302ea,#04030299 65%,#04030244),linear-gradient(0deg,#040302cc,transparent 35%)}.cover-copy{left:8%;top:24%}h1{font-size:72px}h1>span{font-size:24px;margin-top:22px}.cover-copy::after{top:70px;font-size:9px;margin-left:3px;padding:6px 3px}.intro{font-size:11px}.vertical-verse{right:23px;top:30%;font-size:11px}.chapter-hud h2{font-size:30px}.chapter-hud .eyebrow{font-size:8px}.dialogue{padding-top:46px}.dialogue::before{left:22px;right:22px;top:32px}.dialogue h3{font-size:24px}.dialogue p{font-size:13px}.choice strong{font-size:12px}.choice small{font-size:10px}.end-inner h2{font-size:43px}#subtitle{font-size:16px}body.cinematic::before,body.cinematic::after{height:6vh}}
+@media(prefers-reduced-motion:reduce){#loading .seal{animation:none}}
+/* Keep the result subtitle visible while the rest of the HUD steps aside for the cinematic. */
+.cinematic #hud{opacity:1;pointer-events:none}.cinematic #hud>:not(#subtitle){opacity:0;pointer-events:none}#subtitle{z-index:23}

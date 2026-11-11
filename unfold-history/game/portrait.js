@@ -17,7 +17,7 @@ export async function preparePortrait(){
 }
 export function portrait(old,armored){
  const g=geometry.clone();g.scale(armored?1.04:old?.95:1,old?1.035:1,1);
- const material=new THREE.MeshPhysicalMaterial({color:old?0xc9b89e:0xdbbfa5,map:colorMap,normalMap,normalScale:new THREE.Vector2(.65,.65),roughness:old?.76:.66,metalness:0,clearcoat:.025,clearcoatRoughness:.8});
+ const material=new THREE.MeshPhysicalMaterial({color:old?0xb59a80:0xc29a7c,map:colorMap,normalMap,normalScale:new THREE.Vector2(.9,.9),roughness:old?.7:.58,metalness:0,clearcoat:.08,clearcoatRoughness:.6,sheen:.5,sheenRoughness:.5,sheenColor:new THREE.Color(0x9a4a30)});
  const mesh=new THREE.Mesh(g,material);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
 }
 

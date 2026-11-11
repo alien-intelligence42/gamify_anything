@@ -3,11 +3,12 @@ import { surface } from './surfaces.js';
 import { portrait, makeEyes } from './portrait.js';
 const v=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const ink=new THREE.MeshStandardMaterial({color:0x171b18,roughness:.92});
-const skin=new THREE.MeshStandardMaterial({color:0xb1977e,roughness:.8});
-const collar=new THREE.MeshStandardMaterial({color:0x9c9279,roughness:.96});
+const skin=new THREE.MeshPhysicalMaterial({color:0x9c7458,roughness:.6,sheen:.6,sheenRoughness:.5,sheenColor:new THREE.Color(0x8a3a24)});
+const collar=new THREE.MeshStandardMaterial({color:0x8f7a52,roughness:.7,metalness:.15});
 function add(geo,material,parent,x=0,y=0,z=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
 function stroke(parent,points,width,material=ink){return add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>v(...p))),24,width,5,false),material,parent);}
-function clothMaterial(color){const {map,height}=surface('cloth');return new THREE.MeshStandardMaterial({color,map,bumpMap:height,bumpScale:.003,roughness:.95,side:THREE.DoubleSide});}
+function clothMaterial(color){const {map,height}=surface('cloth');// Silk/hemp sheen gives the backlit fabric a soft rim like heavy brocade.
+ return new THREE.MeshPhysicalMaterial({color,map,bumpMap:height,bumpScale:.004,roughness:.85,sheen:1,sheenRoughness:.45,sheenColor:new THREE.Color(color).lerp(new THREE.Color(0xd8b07a),.45),side:THREE.DoubleSide});}
 // Cross-sections are one continuous garment, with an asymmetric overlapping hem.
 function garment(rings,folds=11){
  const profile=new THREE.CatmullRomCurve3(rings.map(([y,rx,rz])=>v(rx,y,rz)),false,'catmullrom',.18);rings=profile.getPoints(36).map(p=>[p.y,p.x,p.z]);
@@ -18,7 +19,7 @@ function garment(rings,folds=11){
 export function makeActor({name,robeColor=0x78897a,seated=false,beard=true,armor=false,old=false}){
  const root=new THREE.Group();root.name=name;
  const body=new THREE.Group();root.add(body);
- const fabric=clothMaterial(robeColor),lining=clothMaterial(0x766953),dark=clothMaterial(armor?0x30342e:0x363b32);
+ const fabric=clothMaterial(robeColor),lining=clothMaterial(0x6b5434),dark=clothMaterial(armor?0x16140f:0x1d1b16);
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;const shadowContext=shadowCanvas.getContext('2d'),shadowGradient=shadowContext.createRadialGradient(64,64,6,64,64,62);shadowGradient.addColorStop(0,'rgba(0,0,0,.48)');shadowGradient.addColorStop(.5,'rgba(0,0,0,.23)');shadowGradient.addColorStop(1,'rgba(0,0,0,0)');shadowContext.fillStyle=shadowGradient;shadowContext.fillRect(0,0,128,128);
  const contact=new THREE.Mesh(new THREE.PlaneGeometry(seated?1.25:.95,seated?.85:.65),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=.012;root.add(contact);
  for(const side of [-1,1]){const shoe=add(new THREE.CapsuleGeometry(.052,.13,6,14),ink,body,side*.13,.055,.15);shoe.rotation.x=Math.PI/2;shoe.scale.x=1.15;}
@@ -51,7 +52,7 @@ export function makeActor({name,robeColor=0x78897a,seated=false,beard=true,armor
  const headPivot=new THREE.Group();headPivot.position.y=head;const portraitParts=body.children.slice(portraitStart);for(const part of portraitParts){part.position.y-=head;headPivot.add(part);}body.add(headPivot);
  if(armor){
   add(garment([[waist+.07,.225,.16],[waist+.28,.25,.16],[waist+.43,.27,.145]],12),dark,body);
-  const {map,height}=surface('bronze');const plateMat=new THREE.MeshStandardMaterial({color:0x70634c,map,bumpMap:height,bumpScale:.0015,metalness:.78,roughness:.52});
+  const {map,height}=surface('bronze');const plateMat=new THREE.MeshStandardMaterial({color:0x6b5534,map,bumpMap:height,bumpScale:.002,metalness:.88,roughness:.38});
   const shape=new THREE.Shape();shape.moveTo(-.024,-.03);shape.lineTo(.024,-.03);shape.lineTo(.028,.027);shape.lineTo(-.028,.027);shape.closePath();
   const plateGeo=new THREE.ExtrudeGeometry(shape,{depth:.005,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.002,bevelThickness:.002});
   const plates=new THREE.InstancedMesh(plateGeo,plateMat,56),dummy=new THREE.Object3D();let n=0;
