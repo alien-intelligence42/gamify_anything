@@ -7,3 +7,6 @@ node_modules/
 .sites-runtime/
 .sites-checkout/
 .sites-checkout-*/
+.venv/
+__pycache__/
+*.py[cod]

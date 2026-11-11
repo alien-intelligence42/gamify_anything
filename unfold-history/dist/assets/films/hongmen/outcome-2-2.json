@@ -1,0 +1,19 @@
+{
+  "url": "./assets/films/hongmen/outcome-2-2.mp4",
+  "duration": 7,
+  "source": "procedural-animation",
+  "captions": [
+    {
+      "start": 0.4,
+      "end": 2.73,
+      "text": "你骤然起身，推开面前的酒案。"
+    },
+    {
+      "start": 2.73,
+      "end": 5.56,
+      "text": "项庄收剑后退，帐外的守卫闻声围来。"
+    }
+  ],
+  "choreography": "upend",
+  "narration": true
+}

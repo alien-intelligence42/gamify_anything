@@ -1,0 +1,19 @@
+{
+  "url": "./assets/films/hongmen/outcome-0-0.mp4",
+  "duration": 7,
+  "source": "procedural-animation",
+  "captions": [
+    {
+      "start": 0.4,
+      "end": 2.99,
+      "text": "你让随从退后，向守卫低首致意。"
+    },
+    {
+      "start": 2.99,
+      "end": 5.59,
+      "text": "长戟缓缓让开，项伯在帐前接应。"
+    }
+  ],
+  "choreography": "bow",
+  "narration": true
+}

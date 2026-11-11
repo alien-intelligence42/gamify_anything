@@ -1,0 +1,19 @@
+{
+  "url": "./assets/films/hongmen/scene-0.mp4",
+  "duration": 7,
+  "source": "procedural-animation",
+  "captions": [
+    {
+      "start": 0.4,
+      "end": 2.1,
+      "text": "晨雾里，刘邦来到鸿门。"
+    },
+    {
+      "start": 2.1,
+      "end": 5.19,
+      "text": "营门后的楚军，正等着这位先入关中的客人。"
+    }
+  ],
+  "choreography": "arrive",
+  "narration": true
+}

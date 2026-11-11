@@ -1,3 +1,5 @@
+import { BUNDLED_FILMS } from './film-media.js';
+
 const filmMemory = new Map();
 let filmDB;
 export async function openFilmDB() {
@@ -14,8 +16,9 @@ export async function getFilmAsset(key) {
   if(filmMemory.has(key))return filmMemory.get(key);
   try {
     const db=await openFilmDB();
-    return await new Promise((resolve,reject)=>{const request=db.transaction('clips').objectStore('clips').get(key);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
-  } catch{return undefined;}
+    const uploaded = await new Promise((resolve,reject)=>{const request=db.transaction('clips').objectStore('clips').get(key);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
+    return uploaded || BUNDLED_FILMS[key];
+  } catch{return BUNDLED_FILMS[key];}
 }
 export async function putFilmAsset(key,asset) {
   filmMemory.set(key,asset);

@@ -1,0 +1,24 @@
+{
+  "url": "./assets/films/hongmen/ending-2.mp4",
+  "duration": 7.49,
+  "source": "procedural-animation",
+  "captions": [
+    {
+      "start": 0.4,
+      "end": 1.82,
+      "text": "营门在你眼前合拢。"
+    },
+    {
+      "start": 1.82,
+      "end": 4.99,
+      "text": "猜忌与仓促的行动，让你错过了离开的时机。"
+    },
+    {
+      "start": 4.99,
+      "end": 6.89,
+      "text": "此刻，命运落在他人手中。"
+    }
+  ],
+  "choreography": "trapped",
+  "narration": true
+}

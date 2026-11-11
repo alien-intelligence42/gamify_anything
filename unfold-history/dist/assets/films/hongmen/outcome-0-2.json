@@ -1,0 +1,19 @@
+{
+  "url": "./assets/films/hongmen/outcome-0-2.mp4",
+  "duration": 7,
+  "source": "procedural-animation",
+  "captions": [
+    {
+      "start": 0.4,
+      "end": 1.87,
+      "text": "你招手让随从上前。"
+    },
+    {
+      "start": 1.87,
+      "end": 5.13,
+      "text": "楚军立刻横起长戟，营门前的气氛骤然紧张。"
+    }
+  ],
+  "choreography": "confront",
+  "narration": true
+}

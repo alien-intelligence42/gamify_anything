@@ -2,17 +2,17 @@
   "brand": "开卷",
   "product": "unfold:history",
   "title": "鸿门宴",
-  "format": "16:9, 1920×1080, MP4 H.264 + AAC",
-  "status": "awaiting_video_generation",
+  "format": "16:9, 1280×720, 24 fps, MP4 H.264 + AAC",
+  "status": "procedural_animation_ready",
   "role": "刘邦",
-  "visualDirection": "写实古装互动电影，保持人物容貌、服饰、年代、营帐或宫殿空间一致。实景质感，有人物表演、自然动作与镜头调度。避免文字、水印、现代物件。对白与字幕分轨制作。",
+  "visualDirection": "剪纸／皮影风格程序动画。场景、人物动作、镜头与光影由 Python 逐帧绘制，本地合成旁白与环境音，无需外部生成服务。",
   "clips": [
     {
       "id": "scene-0",
       "filename": "scene-0.mp4",
       "label": "第 1 幕 · 赴宴之前",
-      "durationSeconds": 15,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。晨雾尚未散尽，楚军的旗帜已经遮住了天光。你勒马停在辕门之外，甲士的目光如刀。\n项伯的斡旋为你换来了这场会面，但你知道，入席不等于脱险。 对白内容：今日不争一时之气。先让项王相信，我们并无与他为敌之意。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。晨雾尚未散尽，楚军的旗帜已经遮住了天光。你勒马停在辕门之外，甲士的目光如刀。\n项伯的斡旋为你换来了这场会面，但你知道，入席不等于脱险。 对白内容：今日不争一时之气。先让项王相信，我们并无与他为敌之意。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
       "next": [
         {
           "choice": "收起锋芒，准备向项羽解释来意",
@@ -44,38 +44,50 @@
           ],
           "requires": null
         }
-      ]
+      ],
+      "asset": "./assets/films/hongmen/scene-0.mp4",
+      "choreography": "arrive",
+      "renderCommand": "python3 render-film.py --clip scene-0"
     },
     {
       "id": "outcome-0-0",
       "filename": "outcome-0-0.mp4",
       "label": "1.1 · 收起锋芒，准备向项羽解释来意",
-      "durationSeconds": 8,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你命随从退后，以谦逊姿态入营。守卫收起长戟，项伯也稍稍松了口气。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": "scene-1"
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你命随从退后，以谦逊姿态入营。守卫收起长戟，项伯也稍稍松了口气。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": "scene-1",
+      "asset": "./assets/films/hongmen/outcome-0-0.mp4",
+      "choreography": "bow",
+      "renderCommand": "python3 render-film.py --clip outcome-0-0"
     },
     {
       "id": "outcome-0-1",
       "filename": "outcome-0-1.mp4",
       "label": "1.2 · 观察营门，暗记撤离的道路",
-      "durationSeconds": 8,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你记下营门与山道的位置。这条不起眼的小路，或许会成为日后的生门。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": "scene-1"
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你记下营门与山道的位置。这条不起眼的小路，或许会成为日后的生门。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": "scene-1",
+      "asset": "./assets/films/hongmen/outcome-0-1.mp4",
+      "choreography": "scout",
+      "renderCommand": "python3 render-film.py --clip outcome-0-1"
     },
     {
       "id": "outcome-0-2",
       "filename": "outcome-0-2.mp4",
       "label": "1.3 · 带兵近前，展露自己的实力",
-      "durationSeconds": 8,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。甲士立刻握紧兵器。你争得了声势，却让楚军更确信你心怀戒备。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": "scene-1"
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。甲士立刻握紧兵器。你争得了声势，却让楚军更确信你心怀戒备。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": "scene-1",
+      "asset": "./assets/films/hongmen/outcome-0-2.mp4",
+      "choreography": "confront",
+      "renderCommand": "python3 render-film.py --clip outcome-0-2"
     },
     {
       "id": "scene-1",
       "filename": "scene-1.mp4",
       "label": "第 2 幕 · 席间暗潮",
-      "durationSeconds": 15,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。酒香混着灯油的气味。项羽端坐上首，范增的目光始终没有离开你。\n当项羽问起关中之事，席间突然安静下来。 对白内容：听闻沛公先入关中，似乎另有打算？。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。酒香混着灯油的气味。项羽端坐上首，范增的目光始终没有离开你。\n当项羽问起关中之事，席间突然安静下来。 对白内容：听闻沛公先入关中，似乎另有打算？。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
       "next": [
         {
           "choice": "坦陈封存府库、等候项王之意",
@@ -107,38 +119,50 @@
           ],
           "requires": null
         }
-      ]
+      ],
+      "asset": "./assets/films/hongmen/scene-1.mp4",
+      "choreography": "question",
+      "renderCommand": "python3 render-film.py --clip scene-1"
     },
     {
       "id": "outcome-1-0",
       "filename": "outcome-1-0.mp4",
       "label": "2.1 · 坦陈封存府库、等候项王之意",
-      "durationSeconds": 8,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你把入关之事说得明白。项羽的神色渐缓，范增却攥紧了手中的玉玦。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": "scene-2"
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你把入关之事说得明白。项羽的神色渐缓，范增却攥紧了手中的玉玦。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": "scene-2",
+      "asset": "./assets/films/hongmen/outcome-1-0.mp4",
+      "choreography": "explain",
+      "renderCommand": "python3 render-film.py --clip outcome-1-0"
     },
     {
       "id": "outcome-1-1",
       "filename": "outcome-1-1.mp4",
       "label": "2.2 · 举杯称颂项羽战功，避开争端",
-      "durationSeconds": 8,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。项羽接下了这杯酒。气氛暂时缓和，但真正的疑虑仍伏在席间。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": "scene-2"
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。项羽接下了这杯酒。气氛暂时缓和，但真正的疑虑仍伏在席间。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": "scene-2",
+      "asset": "./assets/films/hongmen/outcome-1-1.mp4",
+      "choreography": "toast",
+      "renderCommand": "python3 render-film.py --clip outcome-1-1"
     },
     {
       "id": "outcome-1-2",
       "filename": "outcome-1-2.mp4",
       "label": "2.3 · 提出先入关中者称王的约定",
-      "durationSeconds": 8,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你说出了众人回避的约定。项羽放下酒杯，范增的眼神越发冷峻。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": "scene-2"
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你说出了众人回避的约定。项羽放下酒杯，范增的眼神越发冷峻。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": "scene-2",
+      "asset": "./assets/films/hongmen/outcome-1-2.mp4",
+      "choreography": "dispute",
+      "renderCommand": "python3 render-film.py --clip outcome-1-2"
     },
     {
       "id": "scene-2",
       "filename": "scene-2.mp4",
       "label": "第 3 幕 · 剑影入席",
-      "durationSeconds": 15,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。项庄请命舞剑。寒光掠过酒案，每一次转身，都离你更近。\n项伯起身相和，用身体隔开剑锋。帐外似乎传来了争执声。 对白内容：军中无以为乐，请以剑舞助兴。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。项庄请命舞剑。寒光掠过酒案，每一次转身，都离你更近。\n项伯起身相和，用身体隔开剑锋。帐外似乎传来了争执声。 对白内容：军中无以为乐，请以剑舞助兴。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
       "next": [
         {
           "choice": "顺着项伯掩护，向张良示意",
@@ -173,38 +197,50 @@
           ],
           "requires": null
         }
-      ]
+      ],
+      "asset": "./assets/films/hongmen/scene-2.mp4",
+      "choreography": "dance",
+      "renderCommand": "python3 render-film.py --clip scene-2"
     },
     {
       "id": "outcome-2-0",
       "filename": "outcome-2-0.mp4",
       "label": "3.1 · 顺着项伯掩护，向张良示意",
-      "durationSeconds": 8,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你借席间转身与张良交换眼色。张良离帐寻找樊哙，局势终于有了新的变量。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": "scene-3"
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你借席间转身与张良交换眼色。张良离帐寻找樊哙，局势终于有了新的变量。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": "scene-3",
+      "asset": "./assets/films/hongmen/outcome-2-0.mp4",
+      "choreography": "rescue",
+      "renderCommand": "python3 render-film.py --clip outcome-2-0"
     },
     {
       "id": "outcome-2-1",
       "filename": "outcome-2-1.mp4",
       "label": "3.2 · 稳住神色，继续与项羽饮酒",
-      "durationSeconds": 8,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你强作镇定，让项羽不便纵容席间生变。项伯仍在为你挡住剑锋。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": "scene-3"
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你强作镇定，让项羽不便纵容席间生变。项伯仍在为你挡住剑锋。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": "scene-3",
+      "asset": "./assets/films/hongmen/outcome-2-1.mp4",
+      "choreography": "calm",
+      "renderCommand": "python3 render-film.py --clip outcome-2-1"
     },
     {
       "id": "outcome-2-2",
       "filename": "outcome-2-2.mp4",
       "label": "3.3 · 掀案起身，当面喝止舞剑",
-      "durationSeconds": 8,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。舞剑戛然而止，帐内刀兵声骤起。你夺得一瞬的主动，也逼得众人表态。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": "scene-3"
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。舞剑戛然而止，帐内刀兵声骤起。你夺得一瞬的主动，也逼得众人表态。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": "scene-3",
+      "asset": "./assets/films/hongmen/outcome-2-2.mp4",
+      "choreography": "upend",
+      "renderCommand": "python3 render-film.py --clip outcome-2-2"
     },
     {
       "id": "scene-3",
       "filename": "scene-3.mp4",
       "label": "第 4 幕 · 去留一念",
-      "durationSeconds": 15,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。宴席终于出现了短暂的空隙。你借故来到帐外，夜色中的山道通向霸上。\n一步之外是生路，身后却还有礼数、人情与未尽的酒。 对白内容：此时离开，或许比辞行更妥当。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。宴席终于出现了短暂的空隙。你借故来到帐外，夜色中的山道通向霸上。\n一步之外是生路，身后却还有礼数、人情与未尽的酒。 对白内容：此时离开，或许比辞行更妥当。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
       "next": [
         {
           "choice": "轻装离营，请张良留下善后",
@@ -236,55 +272,76 @@
           ],
           "requires": null
         }
-      ]
+      ],
+      "asset": "./assets/films/hongmen/scene-3.mp4",
+      "choreography": "pause",
+      "renderCommand": "python3 render-film.py --clip scene-3"
     },
     {
       "id": "outcome-3-0",
       "filename": "outcome-3-0.mp4",
       "label": "4.1 · 轻装离营，请张良留下善后",
-      "durationSeconds": 8,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你弃车从小道离去，张良携礼回帐解释。马蹄声渐远，鸿门的灯火终于消失在身后。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": "按局势数值选择 ending-0 / ending-1 / ending-2"
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你弃车从小道离去，张良携礼回帐解释。马蹄声渐远，鸿门的灯火终于消失在身后。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": "按局势数值选择 ending-0 / ending-1 / ending-2",
+      "asset": "./assets/films/hongmen/outcome-3-0.mp4",
+      "choreography": "escape",
+      "renderCommand": "python3 render-film.py --clip outcome-3-0"
     },
     {
       "id": "outcome-3-1",
       "filename": "outcome-3-1.mp4",
       "label": "4.2 · 托项伯转达辞意，等候回音",
-      "durationSeconds": 8,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你顾全了项伯的情面，却多耽搁了一段时间。能否离开，仍取决于帐中的风向。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": "按局势数值选择 ending-0 / ending-1 / ending-2"
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你顾全了项伯的情面，却多耽搁了一段时间。能否离开，仍取决于帐中的风向。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": "按局势数值选择 ending-0 / ending-1 / ending-2",
+      "asset": "./assets/films/hongmen/outcome-3-1.mp4",
+      "choreography": "wait",
+      "renderCommand": "python3 render-film.py --clip outcome-3-1"
     },
     {
       "id": "outcome-3-2",
       "filename": "outcome-3-2.mp4",
       "label": "4.3 · 回席当面告辞，争取体面",
-      "durationSeconds": 8,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你再度走入灯火之中。项羽抬头望来，范增的目光又一次锁住了你。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": "按局势数值选择 ending-0 / ending-1 / ending-2"
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你再度走入灯火之中。项羽抬头望来，范增的目光又一次锁住了你。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": "按局势数值选择 ending-0 / ending-1 / ending-2",
+      "asset": "./assets/films/hongmen/outcome-3-2.mp4",
+      "choreography": "return",
+      "renderCommand": "python3 render-film.py --clip outcome-3-2"
     },
     {
       "id": "ending-0",
       "filename": "ending-0.mp4",
       "label": "结局 · 全身而退",
-      "durationSeconds": 12,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。鸿门的灯火渐渐隐入夜色。你用克制换来喘息，以信任连接盟友，又在最关键的时刻抓住了离开的机会。今日退一步，来日的天下仍未落定。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": null
+      "durationSeconds": 7,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。鸿门的灯火渐渐隐入夜色。你用克制换来喘息，以信任连接盟友，又在最关键的时刻抓住了离开的机会。今日退一步，来日的天下仍未落定。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": null,
+      "asset": "./assets/films/hongmen/ending-0.mp4",
+      "choreography": "freedom",
+      "renderCommand": "python3 render-film.py --clip ending-0"
     },
     {
       "id": "ending-1",
       "filename": "ending-1.mp4",
       "label": "结局 · 险过鸿门",
-      "durationSeconds": 12,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你终于离开了宴帐，却未能完全消解楚营的猜忌。山路上的每一声马蹄都像追兵。你赢得了继续走下去的机会，也带走了这场宴席留下的隐患。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": null
+      "durationSeconds": 7.05,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。你终于离开了宴帐，却未能完全消解楚营的猜忌。山路上的每一声马蹄都像追兵。你赢得了继续走下去的机会，也带走了这场宴席留下的隐患。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": null,
+      "asset": "./assets/films/hongmen/ending-1.mp4",
+      "choreography": "pursuit",
+      "renderCommand": "python3 render-film.py --clip ending-1"
     },
     {
       "id": "ending-2",
       "filename": "ending-2.mp4",
       "label": "结局 · 困于席间",
-      "durationSeconds": 12,
-      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。言语与动作层层累积，终于让席间的体面失去作用。营门收紧，原先能够援手的人也犹疑起来。你错过了离开的空隙，命运暂时握在他人手中。。以真实连续动作和电影镜头表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
-      "next": null
+      "durationSeconds": 7.49,
+      "prompt": "秦末 · 楚汉风云，新丰 · 鸿门军营。玩家扮演刘邦。言语与动作层层累积，终于让席间的体面失去作用。营门收紧，原先能够援手的人也犹疑起来。你错过了离开的空隙，命运暂时握在他人手中。。以角色关节动画和镜头移动表现事件，有明确起承转合，最后保留一秒稳定镜头便于分支切换。",
+      "next": null,
+      "asset": "./assets/films/hongmen/ending-2.mp4",
+      "choreography": "trapped",
+      "renderCommand": "python3 render-film.py --clip ending-2"
     }
   ]
 }

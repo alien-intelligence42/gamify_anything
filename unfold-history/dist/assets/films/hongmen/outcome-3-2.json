@@ -1,0 +1,19 @@
+{
+  "url": "./assets/films/hongmen/outcome-3-2.mp4",
+  "duration": 7,
+  "source": "procedural-animation",
+  "captions": [
+    {
+      "start": 0.4,
+      "end": 2.85,
+      "text": "你转身回到帐中，准备当面告辞。"
+    },
+    {
+      "start": 2.85,
+      "end": 6.11,
+      "text": "身后的山道渐远，门口的守卫再次握紧兵器。"
+    }
+  ],
+  "choreography": "return",
+  "narration": true
+}
