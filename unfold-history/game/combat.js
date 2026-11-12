@@ -278,19 +278,20 @@ export function createCombat({ scene, collision, obstacles, events = () => {} })
 
   function pose(f, dt) {
     const a = f.actor, d = a.userData, sword = d.arms[1], off = d.arms[0];
-    let p = READY, lean = 0, drop = 0, twist = 0;
+    let p = READY, lean = 0, crouch = .18, lunge = 0, twist = 0;
     if (f.state === 'attack') {
       const m = f.move, P = POSES[m.pose];
       if (f.t < m.wind) p = mixPose(READY, P.wind, ease(f.t / m.wind));
       else if (f.t < m.wind + m.strike) p = mixPose(P.wind, P.hit, ease((f.t - m.wind) / m.strike));
       else p = mixPose(P.hit, READY, ease(clamp((f.t - m.wind - m.strike) / m.recover, 0, 1)));
-      lean = f.t > m.wind * .5 && f.t < m.wind + m.strike * 2 ? .18 : .05; twist = p.twist;
+      const committed = f.t > m.wind * .5 && f.t < m.wind + m.strike * 2;
+      lean = committed ? .2 : .05; lunge = committed ? 1 : .35; crouch = m.pose === 'chop' && committed ? .45 : .25; twist = p.twist;
       // A slow red glint along the blade warns of every enemy strike.
       if (d.weapon?.material && f.team === 'foe') d.weapon.material.emissiveIntensity = f.t < m.wind ? (m.big ? 5 : 2.4) * ease(f.t / m.wind) : 0;
     } else if (d.weapon?.material) d.weapon.material.emissiveIntensity = 0;
-    if (f.state === 'dodge') { const k = Math.sin(Math.min(1, f.t / .5) * Math.PI); lean = .55 * k; drop = .22 * k; }
-    if (f.state === 'hurt') { lean = -.22 * Math.sin(Math.min(1, f.t / .38) * Math.PI); }
-    if (f.state === 'stagger') { lean = -.3 * Math.sin(Math.min(1, f.t / 1.05) * Math.PI); drop = .12 * Math.sin(Math.min(1, f.t / 1.05) * Math.PI); p = { ax: -.1, az: .9, fx: -.2, twist: 0 }; }
+    if (f.state === 'dodge') { const k = Math.sin(Math.min(1, f.t / .5) * Math.PI); lean = .5 * k; crouch = .18 + .5 * k; }
+    if (f.state === 'hurt') { lean = -.28 * Math.sin(Math.min(1, f.t / .38) * Math.PI); crouch = .3; }
+    if (f.state === 'stagger') { const k = Math.sin(Math.min(1, f.t / 1.05) * Math.PI); lean = -.35 * k; crouch = .18 + .45 * k; p = { ax: -.1, az: .9, fx: -.2, twist: 0 }; }
     const s = sword.s;
     sword.arm.rotation.x = lerp(sword.arm.rotation.x, p.ax, 1 - Math.exp(-30 * dt));
     sword.arm.rotation.z = lerp(sword.arm.rotation.z, p.az * s, 1 - Math.exp(-30 * dt));
@@ -300,12 +301,13 @@ export function createCombat({ scene, collision, obstacles, events = () => {} })
     off.arm.rotation.z = lerp(off.arm.rotation.z, d.shield ? -.55 * off.s : .2 * off.s, 1 - Math.exp(-12 * dt));
     off.fore.rotation.x = lerp(off.fore.rotation.x, d.shield ? -1.05 : -.6, 1 - Math.exp(-12 * dt));
     if (f.state === 'dead') {
-      const k = ease(Math.min(1, f.t / .75)); a.rotation.x = -1.45 * k; a.position.y = .13 + .08 * k; a.userData.body.rotation.y = 0;
+      // Knees buckle first, then the body topples.
+      const k = ease(Math.min(1, f.t / .75)), fall = ease(clamp((f.t - .2) / .6, 0, 1)); a.rotation.x = -1.4 * fall; a.position.y = .13 + .06 * fall; crouch = .7 * k; lean = .3 * k;
       sword.arm.rotation.z = lerp(sword.arm.rotation.z, 1.4 * s, .1); off.arm.rotation.z = lerp(off.arm.rotation.z, 1.2 * off.s, .1);
     } else {
-      a.rotation.x = lerp(a.rotation.x, lean, 1 - Math.exp(-14 * dt));
-      a.position.y = .13 - drop + (f.moving || f.team === 'foe' ? Math.abs(Math.sin(f.walk)) * .03 : 0);
+      a.rotation.x = 0; a.position.y = .13;
     }
+    d.gaitInput = { dt, crouch, lunge, lean, twist: twist * .35, armSwing: false };
     a.rotation.y = f.facing + twist * .45; a.rotation.z = 0;
     d.headPivot.rotation.y = lerp(d.headPivot.rotation.y, -twist * .3, .2);
     if (f.trail && d.weapon) {
