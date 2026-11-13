@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>鸿门</title>
+<meta name="description" content="开卷 · 鸿门：一部在浏览器里实时运行的《史记·鸿门宴》三维游戏。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>html,body{margin:0;height:100%;background:#0b0d0f;color:#e8e4da;overflow:hidden}
+#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0b0d0f;z-index:50;font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif}
+.boot-mark{font:900 clamp(44px,10vw,104px)/1 'Noto Serif SC','Songti SC','STSong',serif;letter-spacing:.3em;margin-right:-.3em}
+.boot-sub{font:500 12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#8d9aa3}
+.boot-bar{width:min(320px,70vw);height:2px;background:#23282c}.boot-bar i{display:block;height:100%;width:0;background:#ffb347;transition:width .25s}</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="view" tabindex="0"></canvas>
+  <div id="ui"></div>
+  <div id="boot">
+    <div class="boot-mark">鸿门</div>
+    <div class="boot-sub" id="boot-msg">开卷</div>
+    <div class="boot-bar"><i id="boot-fill"></i></div>
+  </div>
+</div>
+<!--APP-->
+</body>
+</html>
