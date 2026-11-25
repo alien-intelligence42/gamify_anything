@@ -15,14 +15,14 @@ export const CAST = {
   },
   fankuai: {
     id: 'fankuai', name: '樊哙', title: '参乘',
-    height: 1.86, girth: 1.18, belly: 0.03, robe: '#5a1e16', trim: '#140a08', skin: '#a8745a', hair: '#120e0b',
+    height: 1.86, girth: 1.18, belly: 0.03, robe: '#64362c', trim: '#211b17', belt: '#34261c', skin: '#b58669', hair: '#211b16',
     hat: 'ze', beard: 0.08, nose: 1.15, jaw: 0.85, age: 0.35, sleeve: 1.0, hem: 0.5, armour: true, stubble: true, geoKey: 'fankuai',
-    trousers: '#2a2420', puttee: '#4a4036',
+    trousers: '#33302b', puttee: '#635a49', plate: '#545858', cord: '#4d3026',
   },
   xiangyu: {
     id: 'xiangyu', name: '项羽', title: '项王',
-    height: 1.92, girth: 1.12, robe: '#5c0f0b', trim: '#0e0807', belt: '#a07a30', skin: '#c49072', hair: '#100c0a',
-    hat: 'wuguan', plume: true, beard: 0.03, nose: 1.1, jaw: 0.8, age: 0.2, sleeve: 1.2, armour: true, geoKey: 'xiangyu',
+    height: 1.92, girth: 1.12, robe: '#562a25', trim: '#191713', belt: '#806644', skin: '#c39a7c', hair: '#181715',
+    hat: 'wuguan', plume: true, beard: 0.03, nose: 1.1, jaw: 0.8, age: 0.2, sleeve: 1.2, armour: true, plate: '#343a3b', cord: '#6b4e33', geoKey: 'xiangyu',
   },
   xiangbo: {
     id: 'xiangbo', name: '项伯', title: '左尹',
@@ -42,9 +42,9 @@ export const CAST = {
   },
   // rank and file
   guard: {
-    id: 'guard', name: '楚卫士', height: 1.78, robe: '#4e1712', trim: '#120908', skin: '#b5856a', hair: '#120e0b',
+    id: 'guard', name: '楚卫士', height: 1.78, robe: '#51433a', trim: '#211c17', skin: '#b38b71', hair: '#201b16',
     hat: 'helmet', beard: 0, stubble: true, nose: 1.05, jaw: 0.6, age: 0.3, sleeve: 1.0, hem: 0.5, armour: true, geoKey: 'guard',
-    trousers: '#2a2420', puttee: '#4a4036', base: 'holdJi',
+    trousers: '#35322b', puttee: '#5f5749', plate: '#4b5051', cord: '#44382b', base: 'holdJi',
   },
   soldier: {
     id: 'soldier', name: '楚兵', height: 1.74, robe: '#5a4636', trim: '#1a120c', skin: '#b5856a', hair: '#120e0b',

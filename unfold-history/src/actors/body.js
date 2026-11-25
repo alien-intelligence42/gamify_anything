@@ -2,7 +2,7 @@
 // dressed as the Shiji's cast — robes with contrasting borders (緣), wide sleeves, cross collars
 // closing to the right (右衽), lamellar armour, caps and helmets, sculpted heads and beards.
 import * as THREE from 'three';
-import { G } from '../render/hooks.js';
+import { G, patchWet } from '../render/hooks.js';
 
 // rest pose: standing, arms hanging, facing +z; character's left is +x
 export const BONES = [
@@ -130,7 +130,8 @@ function robe(bld, s) {
   const girth = s.girth ?? 1;
   const trim = new THREE.Color(s.trim ?? '#1a1210');
   const base = new THREE.Color(s.robe ?? '#6b5a48');
-  const ys = [1.515, 1.49, 1.45, 1.4, 1.3, 1.18, 1.06, 0.98, 0.9, 0.78, 0.62, 0.46, 0.3, 0.16, 0.06].filter((y) => y >= hem - 0.001);
+  const ys = [1.515, 1.49, 1.45, 1.4];
+  for (let y = 1.37; y > hem; y -= 0.025) ys.push(y);
   if (ys[ys.length - 1] > hem + 0.01) ys.push(hem);
   const rad = (y) => {
     // [a (side), b (front/back)]
@@ -150,7 +151,13 @@ function robe(bld, s) {
     return {
       c: V(0, y, 0.0),
       a, b: b + belly * 0.5,
-      off: (th) => V(0, 0, Math.sin(th) > 0 ? belly * 0.5 * Math.sin(th) : 0),
+      off: (th) => {
+        // Folds are actual silhouettes: compressed at the belt, deeper at the hem.
+        const hang = sstep(1.03, hem, y);
+        const fold = (Math.sin(th * 12 + y * 2.8) * 0.006 + Math.sin(th * 21 - y * 3.5) * 0.0025) * (0.4 + hang * 1.6);
+        const chestFold = Math.sin(th * 7 + y * 24) * 0.003 * sstep(1.48, 1.1, y) * sstep(0.98, 1.12, y);
+        return V(Math.cos(th) * (fold + chestFold), 0, Math.sin(th) * (fold + chestFold) + Math.max(0, Math.sin(th)) * belly * 0.5);
+      },
       w: (th) => {
         if (y >= 1.46) return lerpW(B.chest, B.neck, sstep(1.46, 1.52, y));
         if (y >= 1.2) return [[B.chest, 1]];
@@ -181,7 +188,7 @@ function robe(bld, s) {
       },
     };
   });
-  loft(bld, rings, { seg: 28, vScale: 2, uScale: 3 });
+  loft(bld, rings, { seg: 64, vScale: 2, uScale: 3 });
 }
 
 // Sleeves: shoulder to wrist; Han robes have deep hanging cuffs (袂)
@@ -204,17 +211,20 @@ function sleeves(bld, s) {
     const rings = pts.map((p) => ({
       c: p.c, d: p.d, a: p.a, b: p.b,
       // hanging cuff: the sleeve bag falls toward the floor (local -y), i.e. sags on its "back" side here
-      off: (th) => V(0, -(p.drop ?? 0) * Math.max(0, -Math.sin(th + Math.PI / 2)), 0),
+      off: (th) => {
+        const fold = Math.sin(th * 9 + p.t * 3) * (0.002 + p.t * 0.003);
+        return V(Math.cos(th) * fold, -(p.drop ?? 0) * Math.max(0, -Math.sin(th + Math.PI / 2)), Math.sin(th) * fold);
+      },
       w: () => (p.t < 0.15 ? [[B['shoulder' + L], 0.4], [B['upperArm' + L], 0.6]] : p.t < 0.45 ? [[B['upperArm' + L], 1]] : p.t < 0.6 ? lerpW(B['upperArm' + L], B['foreArm' + L], 0.5) : [[B['foreArm' + L], 1]]),
       col: () => (p.t > 0.9 ? trim : base),
     }));
-    loft(bld, rings, { seg: 14, vScale: 2 });
+    loft(bld, rings, { seg: 32, vScale: 2 });
   }
 }
 
 // Bare forearm stubs and hands (skin)
 function hands(bld, s) {
-  const skin = new THREE.Color(s.skin ?? '#c49072').lerp(new THREE.Color('#e9d6c2'), 0.62);
+  const skin = new THREE.Color(s.skin ?? '#c49072');
   for (const side of [1, -1]) {
     const L = side > 0 ? 'L' : 'R';
     const wr = REST['hand' + L];
@@ -224,17 +234,36 @@ function hands(bld, s) {
       { c: el.clone().lerp(wr, 0.6), d: V(0, -1, 0), a: 0.032, b: 0.028, w: () => [[B['foreArm' + L], 1]], col: () => skin },
       { c: wr.clone(), d: V(0, -1, 0), a: 0.03, b: 0.025, w: () => lerpW(B['foreArm' + L], B['hand' + L], 0.5), col: () => skin },
     ], { seg: 8 });
-    // palm and fingers held together as one shape, thumb beside
+    // A palm and four separately modelled, gently curled fingers. The fingertip
+    // silhouettes remain visible around a grip instead of forming a mitten.
+    const w = () => [[B['hand' + L], 1]];
     loft(bld, [
-      { c: wr.clone().add(V(0, -0.005, 0)), d: V(0, -1, 0), a: 0.022, b: 0.03, w: () => [[B['hand' + L], 1]], col: () => skin },
-      { c: wr.clone().add(V(0, -0.05, 0.004)), d: V(0, -1, 0), a: 0.022, b: 0.043, w: () => [[B['hand' + L], 1]], col: () => skin },
-      { c: wr.clone().add(V(0, -0.1, 0.008)), d: V(0, -1, 0), a: 0.018, b: 0.04, w: () => [[B['hand' + L], 1]], col: () => skin },
-      { c: wr.clone().add(V(0, -0.135, 0.012)), d: V(0, -1, 0), a: 0.012, b: 0.03, w: () => [[B['hand' + L], 1]], col: () => skin },
-    ], { seg: 10, cap1: true });
+      { c: wr.clone().add(V(0, -0.004, 0)), d: V(0, -1, 0), a: 0.019, b: 0.029, w, col: () => skin },
+      { c: wr.clone().add(V(0, -0.035, 0.002)), d: V(0, -1, 0), a: 0.017, b: 0.038, w, col: () => skin },
+      { c: wr.clone().add(V(0, -0.064, 0.002)), d: V(0, -1, 0), a: 0.014, b: 0.035, w, col: () => skin },
+    ], { seg: 14, cap1: true });
+    for (let fi = 0; fi < 4; fi++) {
+      const z = -0.025 + fi * 0.017, len = [0.052, 0.067, 0.063, 0.051][fi];
+      const colour = skin.clone().multiplyScalar(fi % 2 ? 0.96 : 1);
+      const joints = s.armour ? [
+        [0, -0.053, z, 0.009],
+        [-side * 0.009, -0.078, z + 0.001, 0.010],
+        [-side * 0.030, -0.084, z + 0.002, 0.009],
+        [-side * 0.037, -0.064, z + 0.003, 0.007],
+      ] : [
+        [0, -0.057, z, 0.009],
+        [-side * 0.004, -0.057 - len * 0.38, z + 0.001, 0.0095],
+        [-side * 0.014, -0.057 - len * 0.7, z + 0.002, 0.008],
+        [-side * 0.023, -0.057 - len * 0.9, z + 0.003, 0.006],
+      ];
+      loft(bld, joints.map(([x, y, zz, r], i) => ({ c: wr.clone().add(V(x, y, zz)), d: V(-side * (i > 0 ? 0.45 : 0), -1, 0), a: r * 0.8, b: r, w, col: () => colour })), { seg: 10, cap1: true });
+    }
     loft(bld, [
-      { c: wr.clone().add(V(-side * 0.0, -0.03, 0.035)), d: V(0, -0.6, 0.6), a: 0.012, b: 0.013, w: () => [[B['hand' + L], 1]], col: () => skin },
-      { c: wr.clone().add(V(-side * 0.0, -0.075, 0.06)), d: V(0, -0.8, 0.4), a: 0.009, b: 0.01, w: () => [[B['hand' + L], 1]], col: () => skin },
-    ], { seg: 6, cap1: true });
+      { c: wr.clone().add(V(0, -0.025, 0.031)), d: V(0, -0.5, 0.6), a: 0.013, b: 0.014, w, col: () => skin },
+      { c: wr.clone().add(V(-side * 0.009, -0.048, 0.047)), d: V(-side * 0.4, -0.7, 0.3), a: 0.011, b: 0.011, w, col: () => skin },
+      { c: wr.clone().add(V(-side * 0.026, -0.068, 0.041)), d: V(-side * 0.4, -0.8, -0.3), a: 0.008, b: 0.009, w, col: () => skin },
+    ], { seg: 12, cap1: true });
+
   }
 }
 
@@ -281,7 +310,7 @@ function shoes(bld, s) {
 
 // Neck: skin from chest into the head
 function neck(bld, s) {
-  const skin = new THREE.Color(s.skin ?? '#c49072').lerp(new THREE.Color('#e9d6c2'), 0.62);
+  const skin = new THREE.Color(s.skin ?? '#c49072');
   loft(bld, [
     { c: V(0, 1.44, -0.005), a: 0.055, b: 0.052, w: () => [[B.chest, 1]], col: () => skin },
     { c: V(0, 1.52, -0.01), a: 0.05, b: 0.05, w: () => [[B.neck, 1]], col: () => skin },
@@ -289,116 +318,150 @@ function neck(bld, s) {
   ], { seg: 12 });
 }
 
-// Lamellar armour shell over the torso + shoulder guards; uv for the lamellar texture
+// Thin individual lamellae, with a planar face, a narrow bevel and dark lacing holes.
+// Keeping plate normals flat avoids the inflated, quilted-metal appearance of a
+// continuous corrugated surface, especially under a warm grazing light.
 function armour(bld, s) {
   const k = s.girth ?? 1;
-  const key = [[1.46, 0.16, 0.11], [1.4, 0.215, 0.14], [1.3, 0.2, 0.145], [1.18, 0.19, 0.14], [1.06, 0.18, 0.14], [0.96, 0.2, 0.155], [0.86, 0.22, 0.17], [0.76, 0.235, 0.185]];
+  const plate = new THREE.Color(s.plate ?? '#424748');
+  const cord = new THREE.Color(s.cord ?? '#3b3026');
+  const hole = new THREE.Color('#111411');
+  const key = [[1.44, 0.17, 0.11], [1.39, 0.205, 0.14], [1.3, 0.198, 0.145], [1.18, 0.187, 0.14], [1.06, 0.178, 0.14], [0.96, 0.19, 0.15], [0.86, 0.21, 0.16], [0.76, 0.225, 0.175]];
   const radAt = (y) => {
     for (let i = 0; i < key.length - 1; i++) {
       const [y0, a0, b0] = key[i], [y1, a1, b1] = key[i + 1];
       if (y <= y0 && y >= y1) { const t = (y0 - y) / (y0 - y1); return [a0 + (a1 - a0) * t, b0 + (b1 - b0) * t]; }
     }
-    return [key[0][1], key[0][2]];
+    return [key[key.length - 1][1], key[key.length - 1][2]];
   };
-  const plate = new THREE.Color(s.plate ?? '#2b1f18'), cord = new THREE.Color(s.cord ?? '#6a2418'), edge = new THREE.Color('#5a4434');
-  const ys = [];
-  for (let y = 1.46; y >= 0.755; y -= 0.0125) ys.push(y);
-  loft(bld, ys.map((y, ri) => {
-    const [a, b] = radAt(y);
-    const row = Math.floor((1.46 - y) / 0.05);
-    const inRow = ((1.46 - y) % 0.05) / 0.05;
-    return {
-      c: V(0, y, 0.005), a: a * k + 0.01, b: b * k + 0.012 + (y < 1.2 && y > 0.85 ? (s.belly ?? 0) * 0.5 : 0),
-      w: () => (y >= 1.2 ? [[B.chest, 1]] : y >= 1.0 ? lerpW(B.spine, B.chest, sstep(1.0, 1.2, y)) : y >= 0.9 ? lerpW(B.hips, B.spine, sstep(0.9, 1.0, y)) : [[B.hips, 0.6], [B.skirt, 0.4]]),
-      col: (th) => {
-        const colI = Math.floor((th / (Math.PI * 2)) * 40 + (row % 2) * 0.5);
-        const u = ((th / (Math.PI * 2)) * 40 + (row % 2) * 0.5) % 1;
-        if (inRow > 0.82) return cord;                    // the lacing between rows
-        if (u < 0.08 || u > 0.92) return edge;            // plate edges
-        return plate.clone().multiplyScalar(0.9 + 0.2 * ((colI * 7 + row * 3) % 5) / 5);
-      },
-    };
-  }), { seg: 80, uScale: 2, vScale: 1.4 });
-  for (const side of [1, -1]) {
-    const L = side > 0 ? 'L' : 'R';
-    const sh = REST['upperArm' + L];
-    loft(bld, [
-      { c: sh.clone().add(V(-side * 0.04, 0.04, 0)), d: V(side * 0.4, -1, 0), a: 0.09, b: 0.1, w: () => [[B['shoulder' + L], 0.5], [B['upperArm' + L], 0.5]] },
-      { c: sh.clone().add(V(side * 0.03, -0.1, 0)), d: V(side * 0.2, -1, 0), a: 0.095, b: 0.105, w: () => [[B['upperArm' + L], 1]] },
-      { c: sh.clone().add(V(side * 0.05, -0.2, 0)), d: V(side * 0.1, -1, 0), a: 0.1, b: 0.11, w: () => [[B['upperArm' + L], 1]], col: () => cord },
-    ].map((r, i) => (i < 2 ? { ...r, col: () => plate } : r)), { seg: 14, uScale: 0.8, vScale: 1.4 });
+  const weightsAt = (y) => y >= 1.2 ? [[B.chest, 1]] : y >= 1.0 ? lerpW(B.spine, B.chest, sstep(1, 1.2, y)) : y >= 0.9 ? lerpW(B.hips, B.spine, sstep(0.9, 1, y)) : [[B.hips, 0.65], [B.skirt, 0.35]];
+  const tile = (centre, right, up, normal, hw, hh, colour, weights, seed) => {
+    const bevel = 0.0007, thickness = 0.0013, cut = Math.min(hw, hh) * 0.13;
+    const poly = [[-hw+cut,-hh],[hw-cut,-hh],[hw,-hh+cut],[hw,hh-cut],[hw-cut,hh],[-hw+cut,hh],[-hw,hh-cut],[-hw,-hh+cut]];
+    const point = (x, y, z) => centre.clone().addScaledVector(right,x).addScaledVector(up,y).addScaledVector(normal,z);
+    const inner = poly.map(([x,y]) => [x-Math.sign(x)*bevel,y-Math.sign(y)*bevel]);
+    const base = bld.count;
+    bld.vert(point(0,0,thickness),normal,[0.5,0.5],colour,weights);
+    for (const [x,y] of inner) bld.vert(point(x,y,thickness),normal,[x/(hw*2)+0.5,y/(hh*2)+0.5],colour,weights);
+    for (let j=0;j<8;j++) bld.idx.push(base,base+1+j,base+1+(j+1)%8);
+    const edge = colour.clone().multiplyScalar(1.16);
+    for (let j=0;j<8;j++) {
+      const q=(j+1)%8, v=bld.count;
+      for (const [x,y,z] of [[...inner[j],thickness],[...inner[q],thickness],[...poly[j],0],[...poly[q],0]]) bld.vert(point(x,y,z),normal,[x/hw,y/hh],edge,weights);
+      bld.idx.push(v,v+1,v+2,v+1,v+3,v+2);
+    }
+    // Paired dark lacing slots and a short leather thong across each plate top.
+    for (const dx of [-hw*0.48,hw*0.48]) {
+      const v=bld.count, cy=hh*0.48, w=0.0012, h=0.0017;
+      for (const [x,y] of [[dx-w,cy-h],[dx+w,cy-h],[dx+w,cy+h],[dx-w,cy+h]]) bld.vert(point(x,y,thickness+0.00015),normal,[0,0],hole,weights);
+      bld.idx.push(v,v+1,v+2,v,v+2,v+3);
+    }
+    if (seed%2===0) {
+      const v=bld.count, yy=hh*0.47;
+      for (const [x,y] of [[-hw*0.55,yy-0.0006],[hw*0.55,yy-0.0006],[hw*0.55,yy+0.0006],[-hw*0.55,yy+0.0006]]) bld.vert(point(x,y,thickness+0.0003),normal,[0,0],cord,weights);
+      bld.idx.push(v,v+1,v+2,v,v+2,v+3);
+    }
+  };
+  const n=36, step=0.048;
+  for (let row=0;row<14;row++) {
+    const y=1.416-row*step, [aa,bb]=radAt(y), a=aa*k+0.007, b=bb*k+0.01;
+    for (let j=0;j<n;j++) {
+      const th=(j+(row%2)*0.5)/n*Math.PI*2, cs=Math.cos(th), sn=Math.sin(th);
+      const centre=V(a*cs,y,b*sn+0.005);
+      const normal=V(cs/a,0,sn/b).normalize(), right=V(a*sn,0,-b*cs).normalize();
+      const hw=Math.sqrt(a*a*sn*sn+b*b*cs*cs)*Math.PI/n*0.94;
+      const shade=0.91+((j*7+row*3)%9)*0.018;
+      tile(centre,right,V(0,1,0),normal,hw,step*0.56,plate.clone().multiplyScalar(shade),weightsAt(y),j+row);
+    }
+  }
+  // Short articulated shoulder caps: follow the upper arm rather than projecting
+  // as a broad conical metallic sleeve. The cloth sleeve remains visible below.
+  for (const side of [1,-1]) {
+    const L=side>0?'L':'R', sh=REST['upperArm'+L];
+    for(let row=0;row<4;row++) for(let j=0;j<8;j++) {
+      const th=-Math.PI*0.48+j/7*Math.PI*0.96;
+      const cs=Math.cos(th), sn=Math.sin(th), r=0.087+row*0.003;
+      const centre=sh.clone().add(V(side*(0.014+cs*r),0.018-row*0.036,sn*r));
+      const normal=V(side*cs,0.2,sn).normalize(), right=V(sn,0,-side*cs).normalize();
+      tile(centre,right,V(0,1,0),normal,0.0165,0.021,plate.clone().multiplyScalar(0.95+(j%3)*0.025),[[B['upperArm'+L],1]],row+j);
+    }
   }
 }
 
 // ---------------------------------------------------------------- the head
-// A sphere sculpted by a few anatomical fields; vertex colours paint lips, brows and the shadow
-// of the eye sockets. Ears, eyes and hair are separate pieces.
-// Han painted-figurine head (彩绘陶俑): a smooth clay oval with a gentle nose and chin, the
-// features painted on in ink and cinnabar — almond eyes, thin brows, a small red mouth, rouged cheeks.
+// Anatomical displacement fields are evaluated in skull coordinates. The eyes are inset
+// geometry below; no painted eye symbols or clay slip is used on the skin.
 function sculptHead(s) {
-  const geo = new THREE.SphereGeometry(1, 96, 72);
-  const pos = geo.attributes.position;
-  const col = [];
-  const slip = new THREE.Color(s.skin ?? '#c49072').lerp(new THREE.Color('#e9d6c2'), 0.62);
-  const ink = new THREE.Color('#17110e');
-  const hairC = new THREE.Color(s.hair ?? '#17120f').lerp(ink, 0.3);
-  const cinnabar = new THREE.Color('#a8352a');
-  const beard = s.beard ?? 0;
+  const closeCast = ['fankuai', 'xiangyu', 'liubang', 'zhangliang'].includes(s.geoKey);
+  const geo = new THREE.SphereGeometry(1, closeCast ? 88 : 56, closeCast ? 68 : 44);
+  const pos = geo.attributes.position, col = [];
+  const skin = new THREE.Color(s.skin ?? '#c49072');
+  const hairC = new THREE.Color(s.hair ?? '#17120f');
+  const lips = skin.clone().lerp(new THREE.Color('#803f37'), 0.48);
+  const crease = skin.clone().multiplyScalar(0.5);
+  const beard = s.beard ?? 0, age = s.age ?? 0.3;
   const g = (x, m, w) => Math.exp(-((x - m) * (x - m)) / (w * w));
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    let sx = 0.076, sy = 0.1, sz = 0.092;
+    const ax = Math.abs(x), front = sstep(0.22, 0.82, z);
     const jaw = s.jaw ?? 0.5;
-    if (y < 0) { const t = -y; sx *= 1 - t * (0.26 - jaw * 0.1) * (z > -0.3 ? 1 : 0.4); sz *= 1 - t * 0.08; }
-    if (z < 0 && y > -0.3) sz *= 1 + 0.06 * (-z);
+    let sx = 0.079, sy = 0.108, sz = 0.091;
+    if (y < 0) {
+      sx *= 1 - Math.pow(-y, 1.6) * (0.28 - jaw * 0.19);
+      sz *= 1 - (-y) * 0.12;
+    }
     let X = x * sx, Y = y * sy, Z = z * sz;
-    const front = Math.max(0, z);
-    const ax = Math.abs(x);
-    // hairline (painted, with a little sculpted volume)
-    let line = -0.5 + 0.9 * sstep(-0.25, 0.8, z);
-    line -= 0.2 * sstep(0.45, 0.85, ax) * sstep(-0.2, 0.55, z);
-    const hair = sstep(line - 0.015, line + 0.015, y);
-    const vol = hair * (0.004 + 0.006 * sstep(0.0, -0.8, z) + 0.003 * sstep(0.3, 0.9, y));
+    // Temporal recess, masseter and angular jaw, cheek bones and a fuller chin.
+    X += Math.sign(x) * (0.0035 * g(y, -0.48, 0.18) * jaw - 0.003 * g(y, 0.3, 0.2)) * front;
+    Z += (0.007 * (g(x, 0.48, 0.17) + g(x, -0.48, 0.17)) * g(y, -0.17, 0.18)
+      + 0.009 * g(x, 0, 0.34) * g(y, -0.78, 0.15)) * front;
+    // Orbit, brow ridge and lower eyelid bags; the socket accepts a real almond eye.
+    const eyes = g(x, 0.34, 0.16) + g(x, -0.34, 0.16);
+    Z -= eyes * g(y, 0.075, 0.08) * 0.0105 * front;
+    Z += eyes * g(y, 0.23, 0.09) * (0.006 + jaw * 0.003) * front;
+    Z += eyes * g(y, -0.015, 0.05) * 0.002 * (1 + age) * front;
+    // Nose bridge, distinct tip and alar wings, with nostril recesses.
+    const noseK = s.nose ?? 1;
+    Z += noseK * front * (g(x, 0, 0.105) * g(y, 0.03, 0.31) * 0.017
+      + g(x, 0, 0.13) * g(y, -0.22, 0.095) * 0.028
+      + (g(x, 0.16, 0.065) + g(x, -0.16, 0.065)) * g(y, -0.25, 0.065) * 0.008);
+    Z -= (g(x, 0.11, 0.04) + g(x, -0.11, 0.04)) * g(y, -0.28, 0.03) * 0.005 * front;
+    // Philtrum and formed lips, subtle nasolabial folds.
+    Z -= g(x, 0, 0.025) * g(y, -0.355, 0.065) * 0.0025 * front;
+    const mouthW = 0.22 + jaw * 0.025;
+    const mouthShape = g(x, 0, mouthW);
+    Z += mouthShape * (g(y, -0.445, 0.042) * 0.005 + g(y, -0.51, 0.045) * 0.005) * front;
+    Z -= mouthShape * g(y, -0.476, 0.012) * 0.003 * front;
+    Z -= (g(x, 0.24 + (-y - 0.3) * 0.25, 0.025) + g(x, -0.24 - (-y - 0.3) * 0.25, 0.025))
+      * g(y, -0.38, 0.17) * (0.001 + age * 0.002) * front;
+    for (const fy of [0.42, 0.52, 0.62]) Z -= g(y, fy + x * x * 0.1, 0.012) * g(x, 0, 0.6) * front * age * 0.0007;
+    // Hair follows a receding, uneven hairline with actual volume around the skull.
+    let line = -0.49 + 0.94 * sstep(-0.25, 0.8, z);
+    line -= 0.18 * sstep(0.45, 0.85, ax) * sstep(-0.2, 0.55, z);
+    line += age * 0.06 * g(ax, 0.47, 0.18) * front;
+    const hair = sstep(line - 0.012, line + 0.016, y);
+    const vol = hair * (0.003 + 0.004 * sstep(0.0, -0.8, z) + Math.sin(x * 67 + y * 21) * 0.0005);
     X += x * vol; Y += y * vol; Z += z * vol;
-    // soft modelling only: brow, nose, lips, chin — the way a potter presses them in
-    Z += 0.004 * g(y, 0.2, 0.1) * front * g(x, 0, 0.6);
-    Z -= 0.004 * (g(x, 0.33, 0.16) + g(x, -0.33, 0.16)) * g(y, 0.09, 0.1) * front;
-    const noseK = Math.min(1.2, s.nose ?? 1);
-    const nose = g(x, 0, 0.1 + 0.08 * sstep(0.0, -0.3, y)) * sstep(0.15, -0.05, y) * (1 - sstep(-0.27, -0.34, y));
-    Z += 0.017 * noseK * nose * front;
-    Z += 0.003 * g(x, 0, 0.24) * g(y, -0.5, 0.08) * front;
-    Z += 0.005 * g(x, 0, 0.28) * g(y, -0.8, 0.12) * front;
     pos.setXYZ(i, X, Y, Z);
 
-    let c = slip.clone();
-    const face = sstep(0.35, 0.7, front);
-    // rouge on the cheeks
-    c.lerp(cinnabar, 0.22 * (g(x, 0.45, 0.17) + g(x, -0.45, 0.17)) * g(y, -0.18, 0.13) * face);
-    for (const sd of [1, -1]) {
-      const ex = (x * sd - 0.31) / 0.135;
-      if (Math.abs(ex) < 1.15 && face > 0) {
-        // almond eye: an ink outline that closes to points at both ends, upper lid heavier
-        const half = 0.042 * Math.max(0, 1 - ex * ex) ** 0.8;
-        const ey = y - (0.085 + 0.012 * ex * sd * 0 + 0.008 * (1 - ex * ex));
-        const upper = g(ey, half, 0.014) * sstep(1.12, 0.85, Math.abs(ex));
-        const lower = 0.55 * g(ey, -half, 0.009) * sstep(0.9, 0.5, Math.abs(ex));
-        const pupil = (Math.abs(ey) < half * 0.85 ? 1 : 0) * g(ex, 0.05, 0.32);
-        c.lerp(ink, Math.min(1, (upper + lower + pupil * 0.95) * face));
-        // brow: a long, thin rising stroke
-        const by = 0.25 + 0.05 * (1 - ex * ex) + 0.02 * ex;
-        c.lerp(ink, (s.browDark ?? 0.9) * 0.9 * g(y, by, 0.014) * sstep(1.15, 0.8, Math.abs(ex)) * face);
-      }
+    let c = skin.clone();
+    // Warmth at the nose and cheeks, cool pores and uneven skin pigmentation.
+    const skinN = Math.sin(x * 19 + y * 17) * Math.sin(y * 31 - z * 13);
+    c.multiplyScalar(0.97 + skinN * 0.018);
+    c.lerp(new THREE.Color('#a15e4c'), 0.14 * (g(ax, 0.47, 0.19) * g(y, -0.16, 0.18) + g(x, 0, 0.2) * g(y, -0.2, 0.13)) * front);
+    c.lerp(crease, eyes * g(y, 0.06, 0.13) * front * 0.19);
+    c.lerp(lips, mouthShape * (g(y, -0.445, 0.035) + g(y, -0.51, 0.035)) * front * 0.8);
+    c.lerp(new THREE.Color('#321b17'), mouthShape * g(y, -0.476, 0.013) * front * 0.85);
+    c.lerp(crease, (g(x, 0.11, 0.035) + g(x, -0.11, 0.035)) * g(y, -0.29, 0.025) * front * 0.75);
+    // Short hairs remain irregular; these are not flat painted moustache strokes.
+    if (s.stubble || beard > 0) {
+      const stubble = sstep(-0.32, -0.68, y) * (1 - g(x, 0, 0.32) * g(y, -0.47, 0.11));
+      c.lerp(hairC, stubble * front * (s.stubble ? 0.33 : 0.16));
     }
-    // small cinnabar mouth
-    const mouth = g(x, 0, 0.11) * g(y, -0.51, 0.03) * face;
-    c.lerp(cinnabar, Math.min(1, mouth * 1.3));
-    // painted moustache and beard for the whiskered
-    if (beard > 0) {
-      for (const sd of [1, -1]) {
-        const mx = (x * sd - 0.1) / 0.17;
-        if (mx > -0.6 && mx < 1.2) c.lerp(ink, 0.9 * g(y, -0.42 - 0.06 * mx * mx, 0.022) * face);
-      }
-      c.lerp(hairC, 0.9 * sstep(-0.62, -0.75, y) * g(x, 0, 0.3) * face);
+    for (const sd of [1, -1]) {
+      const bx = (x * sd - 0.34) / 0.19;
+      const by = 0.245 + 0.042 * (1 - bx * bx) - bx * 0.012;
+      c.lerp(hairC, (s.browDark ?? 0.9) * g(y, by, 0.024) * sstep(1.2, 0.7, Math.abs(bx)) * front);
     }
     c.lerp(hairC, hair);
     col.push(c.r, c.g, c.b);
@@ -446,36 +509,107 @@ function headPieces(s) {
   const C = V(0, 0.062, 0.012);  // centre of the skull relative to the head bone
   const head = sculptHead(s);
   skinParts.push(rigidToBone(head, B.head, H.clone().add(C)));
-  // ears
+  const skinColour = new THREE.Color(s.skin ?? '#c49072');
+  const hairColour = new THREE.Color(s.hair ?? '#17120f');
+  const paint = (geo, colour) => {
+    const cs = new Float32Array(geo.attributes.position.count * 3);
+    for (let i = 0; i < cs.length; i += 3) { cs[i] = colour.r; cs[i + 1] = colour.g; cs[i + 2] = colour.b; }
+    geo.setAttribute('color', new THREE.BufferAttribute(cs, 3));
+    return geo;
+  };
+  const strand = (points, radius, colour, target, segments = 18) => {
+    const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
+    target.push(rigidToBone(paint(new THREE.TubeGeometry(curve, segments, radius, 5, false), colour), B.head, H.clone().add(C)));
+  };
+  // The eye is a curved almond, with the iris clipped by the lids. A full sphere would
+  // protrude out of the face and make the close-up read like a doll.
   for (const side of [1, -1]) {
-    const e = new THREE.SphereGeometry(1, 10, 8);
+    const positions = [], colours = [], uvs = [], indices = [];
+    const ex = side * 0.027, ey = 0.008, ez = 0.0805;
+    const nx = 40, ny = 10;
+    for (let i = 0; i <= nx; i++) {
+      const u = i / nx * 2 - 1;
+      const half = 0.0039 * Math.pow(Math.max(0, 1 - u * u), 0.75);
+      for (let j = 0; j <= ny; j++) {
+        const v = j / ny * 2 - 1;
+        const x = u * 0.0115, y = v * half + u * side * 0.001;
+        const z = 0.0046 * Math.sqrt(Math.max(0, 1 - u * u - v * v * 0.15));
+        positions.push(ex + x, ey + y, ez + z);
+        const r = Math.hypot(x + side * 0.0005, y);
+        const iris = 1 - sstep(0.0035, 0.0042, r);
+        const pupil = 1 - sstep(0.0015, 0.0019, r);
+        const radial = 0.8 + Math.sin(Math.atan2(y, x) * 37 + r * 1500) * 0.16;
+        const c = new THREE.Color('#b5b4a8').lerp(new THREE.Color('#3b2416').multiplyScalar(radial), iris);
+        c.lerp(new THREE.Color('#070808'), pupil);
+        c.multiplyScalar(0.88 + 0.12 * (1 - Math.abs(u)));
+        colours.push(c.r, c.g, c.b); uvs.push(i / nx, j / ny);
+        if (i < nx && j < ny) { const a = i * (ny + 1) + j, b = a + ny + 1; indices.push(a, b, a + 1, a + 1, b, b + 1); }
+      }
+    }
+    const eye = new THREE.BufferGeometry();
+    eye.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    eye.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
+    eye.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    eye.setIndex(indices); eye.computeVertexNormals();
+    eyeParts.push(rigidToBone(eye, B.head, H.clone().add(C)));
+    for (const lid of [-1, 1]) {
+      const points = [];
+      for (let k = 0; k <= 12; k++) {
+        const u = k / 6 - 1;
+        points.push([ex + u * 0.0116, ey + lid * 0.004 * Math.pow(Math.max(0, 1 - u * u), 0.75) + u * side * 0.001,
+          ez + 0.0046 * Math.sqrt(Math.max(0, 0.85 - u * u)) + 0.0004]);
+      }
+      strand(points, lid > 0 ? 0.00135 : 0.0009, skinColour.clone().multiplyScalar(lid > 0 ? 0.8 : 0.92), skinParts, 24);
+    }
+    // Sparse geometric brow hairs catch the light from the fire.
+    for (let k = 0; k < 14; k++) {
+      const t = k / 13;
+      const x = side * (0.014 + t * 0.026), y = 0.029 + Math.sin(t * Math.PI) * 0.003;
+      strand([[x, y - 0.001, 0.088], [x + side * 0.001, y + 0.001, 0.089], [x + side * 0.003, y + 0.002, 0.087]], 0.00033, hairColour, hairParts, 5);
+    }
+  }
+  // ears, with a depressed concha and a fine helix rather than a flat oval
+  for (const side of [1, -1]) {
+    const e = new THREE.SphereGeometry(1, 24, 18);
     e.scale(0.009, 0.026, 0.017);
     e.rotateY(side * 0.3);
     const ec = new Float32Array(e.attributes.position.count * 3);
     const sk = new THREE.Color(s.skin ?? '#c49072');
-    const sl = sk.clone().lerp(new THREE.Color('#e9d6c2'), 0.62);
+    const sl = sk.clone().lerp(new THREE.Color('#9c5749'), 0.1);
     for (let i = 0; i < ec.length; i += 3) { ec[i] = sl.r * 0.95; ec[i + 1] = sl.g * 0.92; ec[i + 2] = sl.b * 0.92; }
     e.setAttribute('color', new THREE.BufferAttribute(ec, 3));
     skinParts.push(rigidToBone(e, B.head, H.clone().add(C).add(V(side * 0.074, 0.0, -0.01))));
+    const helix = [];
+    for (let k = 0; k <= 16; k++) { const t = k / 16 * Math.PI * 1.8 - 0.8; helix.push([side * (0.078 + Math.sin(t) * 0.004), Math.cos(t) * 0.021, -0.006 + Math.sin(t) * 0.012]); }
+    strand(helix, 0.002, sl.clone().multiplyScalar(1.03), skinParts);
   }
   // topknot (髻)
   const knot = new THREE.SphereGeometry(0.034, 14, 10);
   knot.scale(1, 0.85, 1);
-  hairParts.push(rigidToBone(knot, B.head, H.clone().add(C).add(V(0, 0.105, -0.012))));
+  hairParts.push(rigidToBone(paint(knot, hairColour), B.head, H.clone().add(C).add(V(0, 0.105, -0.012))));
 
   // beard: hangs from the chin, tapering; moustache drooping past the corners of the mouth
   if (s.beard) {
-    const len = s.beard;
+    const len = Math.max(0.004, s.beard - 0.025);
     const bld = new Builder();
     const w = () => [[B.head, 1]];
     const base = H.clone().add(C);
     loft(bld, [
-      { c: base.clone().add(V(0, -0.07, 0.045)), a: 0.034, b: 0.022, w },
-      { c: base.clone().add(V(0, -0.092, 0.055)), a: 0.029, b: 0.018, w },
-      { c: base.clone().add(V(0, -0.095 - len * 0.45, 0.06 + len * 0.12)), a: 0.02, b: 0.012, w },
-      { c: base.clone().add(V(0, -0.095 - len, 0.055 + len * 0.18)), a: 0.006, b: 0.005, w },
+      { c: base.clone().add(V(0, -0.07, 0.045)), a: 0.043, b: 0.022, w },
+      { c: base.clone().add(V(0, -0.092, 0.055)), a: 0.037, b: 0.018, w },
+      { c: base.clone().add(V(0, -0.095 - len * 0.45, 0.06 + len * 0.12)), a: 0.026, b: 0.012, w },
+      { c: base.clone().add(V(0, -0.095 - len, 0.055 + len * 0.18)), a: 0.012, b: 0.006, w },
     ], { seg: 14, cap1: true });
-    hairParts.push(bld.geometry());
+    hairParts.push(paint(bld.geometry(), hairColour));
+    // Uneven tapered tips soften the solid beard silhouette.
+    for (let k = 0; k < 30; k++) {
+      const u = k / 29 * 2 - 1, l = len * (0.65 + 0.3 * Math.cos(k * 2.39));
+      strand([[u * 0.037, -0.07, 0.061], [u * 0.027, -0.10 - l * 0.4, 0.071], [u * 0.016, -0.102 - l, 0.065 + l * 0.18]],
+        0.0005 + (k % 3) * 0.0002, hairColour.clone().multiplyScalar(0.8 + (k % 5) * 0.1), hairParts, 9);
+    }
+    for (const side of [1, -1]) for (let k = 0; k < 7; k++) {
+      strand([[side * 0.006, -0.037 + k * 0.0006, 0.094], [side * 0.017, -0.041 + k * 0.0005, 0.09], [side * 0.026, -0.055 - k * 0.001, 0.077]], 0.0005, hairColour, hairParts, 8);
+    }
   }
 
   // headwear
@@ -531,58 +665,79 @@ function headPieces(s) {
     const hatG = new THREE.ConeGeometry(0.3, 0.14, 24, 1, true);
     hatParts.push(rigidToBone(hatG, B.head, top.clone().add(V(0, 0.0, 0))));
   }
+  // The shared hair material is neutral; retain grey hair on Fan Zeng and each cast colour.
+  for (const geo of hairParts) if (!geo.attributes.color) paint(geo, hairColour);
   return { skinParts, hairParts, hatParts, eyeParts, metalParts };
 }
 
 // ---------------------------------------------------------------- materials (shared)
 let MATS = null;
-// Painted clay: matte pigment over terracotta; the paint is chipped at edges and worn in patches.
-function clay({ rough = 0.86, wear = 0.5, gloss = 0 } = {}) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0, side: THREE.DoubleSide });
+// Material-specific microstructure: skin pores, woven threads, longitudinal hair fibres
+// and hammered/scratched metal. The relief is evaluated in rest coordinates so it stays
+// attached to the skinned surface while a character moves.
+function characterMaterial(kind, options = {}) {
+  const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, ...options });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, G);
-    sh.uniforms.uWear = { value: wear };
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vClayUv;\nvarying vec3 vClayPos;')
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvClayUv = uv;\nvClayPos = position;');
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>
-varying vec2 vClayUv; varying vec3 vClayPos; uniform float uWear;
-float ch( vec3 p ) { return fract( sin( dot( p, vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 ); }
-float cn( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
-  return mix( mix( mix( ch( i ), ch( i + vec3( 1, 0, 0 ) ), f.x ), mix( ch( i + vec3( 0, 1, 0 ) ), ch( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
-              mix( mix( ch( i + vec3( 0, 0, 1 ) ), ch( i + vec3( 1, 0, 1 ) ), f.x ), mix( ch( i + vec3( 0, 1, 1 ) ), ch( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }`)
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCharacterPos;\nvarying vec2 vCharacterUv;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvCharacterPos = position;\nvCharacterUv = uv;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vCharacterPos; varying vec2 vCharacterUv;
+float chrHash(vec3 p) { return fract(sin(dot(p, vec3(127.1,311.7,74.7))) * 43758.5453); }
+float chrNoise(vec3 p) {
+  vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(chrHash(i),chrHash(i+vec3(1,0,0)),f.x),mix(chrHash(i+vec3(0,1,0)),chrHash(i+vec3(1,1,0)),f.x),f.y),
+    mix(mix(chrHash(i+vec3(0,0,1)),chrHash(i+vec3(1,0,1)),f.x),mix(chrHash(i+vec3(0,1,1)),chrHash(i+vec3(1,1,1)),f.x),f.y),f.z);
+}
+float chrRelief(vec3 p, vec2 uv) {
+  ${kind === 'cloth' || kind === 'silk' ? `
+  vec2 thread = uv * 420.0;
+  vec2 aa = 1.0 - smoothstep(vec2(0.25), vec2(1.0), fwidth(thread));
+  return (sin(thread.x * 6.28318) * aa.x + sin(thread.y * 6.28318) * aa.y) * 0.00011
+    + chrNoise(p*80.0) * 0.00022;` : kind === 'skin' ? `
+  return chrNoise(p * 1150.0) * 0.000035 + chrNoise(p*170.0) * 0.000075;` : kind === 'hair' ? `
+  return sin(p.x * 2800.0 + p.y * 40.0) * 0.00005 + chrNoise(p*400.0) * 0.00008;` : kind === 'metal' || kind === 'armour' ? `
+  return chrNoise(p*350.0) * 0.00010 + chrNoise(p*60.0) * 0.00012;` : `
+  return chrNoise(p*260.0) * 0.00016;`}
+}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 {
-  vec3 q = vClayPos * 90.0;
-  float n = cn( q ) * 0.5 + cn( q * 2.3 ) * 0.3 + cn( q * 5.1 ) * 0.2;
-  float region = smoothstep( 0.55, 0.8, cn( vClayPos * 9.0 ) );
-  float wear = smoothstep( 0.7, 0.76, n ) * region * uWear;
-  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.27, 0.18 ), wear * 0.75 );
-  diffuseColor.rgb *= 0.9 + 0.12 * cn( q * 0.5 );
+  float mottling = chrNoise(vCharacterPos * 34.0);
+  diffuseColor.rgb *= 0.96 + 0.08 * mottling;
+  ${kind === 'cloth' || kind === 'silk' || kind === 'leather' ? `
+  float mud = (1.0 - smoothstep(0.15,0.52,vCharacterPos.y)) * smoothstep(0.25,0.75,chrNoise(vCharacterPos*23.0));
+  diffuseColor.rgb = mix(diffuseColor.rgb,vec3(0.065,0.044,0.025),mud*0.55);` : ''}
 }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor + ( cn( vClayPos * 60.0 ) - 0.5 ) * 0.08, 0.0, 1.0 );');
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+roughnessFactor = clamp(roughnessFactor + (chrNoise(vCharacterPos*65.0)-0.5)*0.12,0.08,1.0);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{
+  float h = chrRelief(vCharacterPos, vCharacterUv);
+  vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+  vec3 r1 = cross(sy,normal), r2 = cross(normal,sx);
+  float det = dot(sx,r1);
+  vec3 grad = sign(det) * (dFdx(h)*r1 + dFdy(h)*r2);
+  normal = normalize(max(abs(det),1e-10)*normal - grad);
+}`);
   };
-  m.customProgramCacheKey = () => `clay${wear}:${gloss}`;
-  return m;
+  m.customProgramCacheKey = () => 'character-v3-' + kind;
+  return patchWet(m, { porosity: kind === 'cloth' ? 0.8 : kind === 'silk' ? 0.55 : kind === 'skin' ? 0.12 : kind === 'armour' ? 0.55 : 0.2, cover: kind === 'armour' ? 0.35 : 0 });
 }
 export function bodyMaterials() {
   if (MATS) return MATS;
-  const robe = clay({ wear: 0.6 });
   MATS = {
-    robe, silk: robe,
-    skin: clay({ rough: 0.78, wear: 0.25 }),
-    hair: clay({ rough: 0.7, wear: 0.3 }),
-    eye: robe,
-    armour: clay({ rough: 0.7, wear: 0.7 }),
-    metal: clay({ rough: 0.6, wear: 0.5 }),
-    hatBlack: clay({ rough: 0.6, wear: 0.35 }),
-    redCloth: clay({ rough: 0.85, wear: 0.4 }),
+    robe: characterMaterial('cloth', { roughness: 0.88, sheen: 0.2, sheenColor: new THREE.Color('#b3a38c'), sheenRoughness: 0.9 }),
+    silk: characterMaterial('silk', { roughness: 0.52, sheen: 0.5, sheenColor: new THREE.Color('#c8b597'), sheenRoughness: 0.65 }),
+    skin: characterMaterial('skin', { roughness: 0.51, metalness: 0, clearcoat: 0.08, clearcoatRoughness: 0.45, specularIntensity: 0.38 }),
+    hair: characterMaterial('hair', { roughness: 0.42, clearcoat: 0.18, clearcoatRoughness: 0.4 }),
+    eye: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.17, clearcoat: 0.9, clearcoatRoughness: 0.04, specularIntensity: 0.7, side: THREE.DoubleSide }),
+    armour: characterMaterial('armour', { roughness: 0.71, metalness: 0.28, clearcoat: 0.04, clearcoatRoughness: 0.5 }),
+    metal: characterMaterial('metal', { color: 0x53595a, roughness: 0.52, metalness: 0.63 }),
+    leather: characterMaterial('leather', { roughness: 0.72, clearcoat: 0.05 }),
+    hatBlack: characterMaterial('cloth', { color: 0x191916, roughness: 0.76 }),
+    redCloth: characterMaterial('cloth', { color: 0x652c23, roughness: 0.82 }),
   };
-  MATS.redCloth.color.set(0x8a2216);
-  MATS.hair.color.set(0x1a1411);
-  MATS.hatBlack.color.set(0x15100d);
-  MATS.metal.color.set(0x3a3632);
   return MATS;
 }
 
@@ -637,7 +792,7 @@ export function buildBody(spec, tex) {
   };
   add(parts.cloth, spec.silk ? M.silk : M.robe);
   add(parts.skin, M.skin);
-  add(parts.lower, M.robe);
+  add(parts.lower, M.leather);
   add(parts.hair, M.hair);
   add(parts.hat, M.hatBlack);
   add(parts.metal, spec.hat === 'ze' ? M.redCloth : M.metal);

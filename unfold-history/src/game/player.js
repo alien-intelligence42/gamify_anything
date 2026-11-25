@@ -41,7 +41,7 @@ export class Player {
     const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
     const want = new THREE.Vector3().addScaledVector(fwd, ax.y).addScaledVector(right, ax.x);
     const sprint = this.allowRun && inp.held('sprint') && !this.crouch;
-    const sp = (this.crouch ? this.speeds.crouch : sprint ? this.speeds.run : this.speeds.walk) * ax.mag;
+    const sp = (this.crouch ? this.speeds.crouch : sprint ? this.speeds.run : this.speeds.walk) * ax.mag * (this.motionScale ?? 1);
     if (want.lengthSq() > 1e-4) want.normalize().multiplyScalar(sp);
     const acc = want.lengthSq() > 0 ? 10 : 12;
     this.vel.x += (want.x - this.vel.x) * Math.min(1, dt * acc);

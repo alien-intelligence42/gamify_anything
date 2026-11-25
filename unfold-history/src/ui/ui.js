@@ -42,7 +42,8 @@ export class UI {
       <button class="btn t-top" data-k="pause">暂停</button>`);
 
     this.menuEl = h('div', 'menu');
-    root.append(this.hud, this.cb, this.st, this.qteEl, this.comms, this.choiceEl, this.touch, this.menuEl);
+    this.breachEl = h('div', 'breach-hint', '<div class="breach-task"></div><div class="breach-controls"></div>');
+    root.append(this.hud, this.cb, this.st, this.qteEl, this.comms, this.choiceEl, this.touch, this.breachEl, this.menuEl);
 
     this.skipWaiters = [];
     this.choiceResolve = null;
@@ -57,6 +58,18 @@ export class UI {
   saveSettings() { try { localStorage.setItem('hongmen-settings', JSON.stringify(this.settings)); } catch { /* storage unavailable */ } }
 
   // ------------------------------------------------------------ HUD
+  breachHint(task, controls) {
+    this.breachEl.querySelector('.breach-task').textContent = task;
+    this.breachEl.querySelector('.breach-controls').textContent = controls;
+    this.breachEl.classList.toggle('on', !!task);
+  }
+  caption(who, text) {
+    this.comms.querySelector('.comms-who').textContent = who;
+    const t = this.comms.querySelector('.comms-t');
+    t.classList.remove('narr'); t.textContent = text;
+    this.comms.querySelector('.comms-skip').style.visibility = 'hidden';
+    this.comms.classList.add('on');
+  }
   showHud(on = true) { this.hud.classList.toggle('on', on); }
   objective(t, s = '') {
     const tt = this.obj.querySelector('.h-obj-t');

@@ -4,10 +4,26 @@ import * as THREE from 'three';
 import { G } from '../render/hooks.js';
 import { NOISE } from '../render/sky.js';
 import { GREAT_TENT as GT } from './layout.js';
+import { heightAt } from './terrain.js';
 
 const BILLBOARD = /* glsl */`
 vec3 camRight() { return vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] ); }
 vec3 camUp() { return vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] ); }
+`;
+
+// Test world positions, not whether the camera is indoors: the doorway must still
+// show outdoor rain. The conservative ridge bound also catches whole streaks at
+// the roof edge; fragment rejection stops partly overlapping quads leaking in.
+const SHELTER = /* glsl */`
+float rainShelter( vec3 p ) {
+  vec2 q = p.xz - vec2( ${GT.x.toFixed(3)}, ${GT.z.toFixed(3)} );
+  if ( abs( q.x ) < ${(GT.w / 2 + 0.65).toFixed(3)} &&
+       abs( q.y ) < ${(GT.d / 2 + 0.65).toFixed(3)} && p.y < ${(GT.ridge + 0.45).toFixed(3)} ) return 1.0;
+  float awning = ( q.x - ${(GT.w / 2).toFixed(3)} ) / 4.5;
+  float roof = ${(GT.eave + 0.65).toFixed(3)} - clamp( awning, 0.0, 1.0 ) * 0.9;
+  if ( awning > -0.025 && awning < 1.025 && abs( q.y ) < 4.65 && p.y < roof ) return 1.0;
+  return 0.0;
+}
 `;
 
 // ------------------------------------------------------------------ fire
@@ -41,8 +57,9 @@ function fireMesh(fires) {
         float s = aFire.w;
         vec3 c = aFire.xyz + vec3( 0.0, s * 0.62, 0.0 );
         vec3 right = normalize( vec3( camRight().x, 0.0, camRight().z ) );
-        float sway = sin( uTime * 2.3 + aSeed.x ) * 0.08 * s;
-        vec3 p = c + right * ( position.x * s * 0.95 + sway * ( position.y + 0.5 ) ) + vec3( 0.0, 1.0, 0.0 ) * position.y * s * 1.6;
+        float sway = sin( uTime * 2.3 + aSeed.x ) * 0.12 * s;
+        float pulse = 0.93 + 0.07 * sin( uTime * 7.2 + aSeed.x ) + 0.04 * sin( uTime * 11.9 + aSeed.x * 0.7 );
+        vec3 p = c + right * ( position.x * s * 1.08 + sway * pow( position.y + 0.5, 1.5 ) ) + vec3( 0.0, 1.0, 0.0 ) * position.y * s * 1.55 * pulse;
         // push the inner layers slightly toward the camera
         p += normalize( cameraPosition - c ) * aSeed.y * 0.04 * s;
         gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 );
@@ -53,15 +70,22 @@ function fireMesh(fires) {
       ${NOISE}
       void main() {
         vec2 uv = vUv;
-        float t = uTime * ( 1.4 + vLayer * 0.3 );
-        float n = fbm4( vec2( uv.x * 3.0 + vSeed, uv.y * 2.2 - t * 1.8 ) );
-        float n2 = vnoise( vec2( uv.x * 7.0 - vSeed, uv.y * 5.0 - t * 3.2 ) );
-        float w = 0.38 * ( 1.0 - uv.y ) * ( 0.65 + 0.35 * n ) + 0.04;
-        float body = smoothstep( w, w * 0.25, abs( uv.x - 0.5 + ( n - 0.5 ) * 0.22 * uv.y ) );
-        body *= smoothstep( 0.0, 0.08, uv.y ) * ( 1.0 - smoothstep( 0.35, 1.0, uv.y + ( n2 - 0.5 ) * 0.35 ) );
-        float core = body * smoothstep( 0.55, 0.0, uv.y ) * smoothstep( 0.2, 0.0, abs( uv.x - 0.5 ) );
-        vec3 col = mix( vec3( 3.5, 0.7, 0.12 ), vec3( 9.0, 4.2, 1.2 ), core ) * body;
-        col *= ( 1.0 - vLayer * 0.25 ) * uFade;
+        float t = uTime * ( 1.5 + vLayer * 0.21 );
+        float n = fbm4( vec2( uv.x * 4.5 + vSeed, uv.y * 4.0 - t * 2.1 ) );
+        float n2 = vnoise( vec2( uv.x * 10.0 - vSeed, uv.y * 7.0 - t * 3.8 ) );
+        // A curling, broken flame edge and several moving tongues replace the
+        // old straight-sided cone. Lower emission preserves orange variation.
+        float curl = sin( uv.y * 8.5 - t * 2.0 + vSeed ) * uv.y * 0.075;
+        float centre = 0.5 + curl + ( n - 0.5 ) * uv.y * 0.28;
+        float w = ( 0.26 * pow( max( 1.0 - uv.y, 0.0 ), 0.7 ) + 0.012 ) * ( 0.7 + n * 0.5 );
+        float edge = abs( uv.x - centre ) + ( n2 - 0.45 ) * ( 0.04 + uv.y * 0.1 );
+        float body = 1.0 - smoothstep( w * 0.35, w, edge );
+        float tongue = vnoise( vec2( uv.x * 12.0 + vSeed, -t * 2.5 ) );
+        float tip = 0.54 + tongue * 0.4;
+        body *= smoothstep( 0.0, 0.08, uv.y ) * ( 1.0 - smoothstep( tip - 0.15, tip, uv.y ) );
+        float core = ( 1.0 - smoothstep( 0.06, 0.17, abs( uv.x - centre ) ) ) * ( 1.0 - smoothstep( 0.2, 0.55, uv.y ) );
+        vec3 col = mix( vec3( 1.55, 0.23, 0.025 ), vec3( 4.1, 1.65, 0.35 ), core ) * body;
+        col *= ( 1.0 - vLayer * 0.32 ) * ( 0.82 + n2 * 0.3 ) * uFade;
         gl_FragColor = vec4( col, 1.0 );
         if ( body < 0.01 ) discard;
       }`,
@@ -159,12 +183,12 @@ function rainMesh(count) {
     uniforms: {
       uTime: G.uTime, uSunDir: G.uSunDir, uFogSunCol: G.uFogSunCol, uFogCol: G.uFogCol, uRain: G.uRain,
       uBox: { value: RAIN_BOX }, uCam: { value: new THREE.Vector3() },
-      uTent: { value: new THREE.Vector4(GT.x, GT.z, GT.w / 2 + 0.6, GT.d / 2 + 0.6) },
     },
     vertexShader: /* glsl */`
       attribute vec4 aRnd;
-      uniform float uTime; uniform vec3 uBox; uniform vec3 uCam; uniform float uRain; uniform vec4 uTent;
-      varying vec2 vUv; varying float vA; varying vec3 vDir;
+      uniform float uTime; uniform vec3 uBox; uniform vec3 uCam; uniform float uRain;
+      varying vec2 vUv; varying float vA; varying vec3 vDir; varying vec3 vRainWorld;
+      ${SHELTER}
       void main() {
         vUv = uv;
         vec3 vel = vec3( 1.6, -9.0 - aRnd.w * 2.0, -0.6 );
@@ -172,24 +196,24 @@ function rainMesh(count) {
         vec3 p = p0 + vel * uTime;
         // wrap round the camera
         p = mod( p - uCam + uBox * 0.5, uBox ) + uCam - uBox * 0.5;
-        float keep = step( aRnd.w, uRain );
-        // no rain under the great tent's roof
-        vec2 tl = abs( p.xz - uTent.xy );
-        if ( tl.x < uTent.z && tl.y < uTent.w && p.y < 8.5 ) keep = 0.0;
+        float keep = step( aRnd.w, uRain ) * ( 1.0 - rainShelter( p ) );
         vec3 dir = normalize( vel );
         vec3 toCam = normalize( cameraPosition - p );
         vec3 side = normalize( cross( dir, toCam ) );
         float len = 0.55 + aRnd.w * 0.2;
         float w = 0.006 * ( 1.0 + length( p - cameraPosition ) * 0.03 );
         vec3 v = p + side * position.x * w * keep + dir * position.y * len * keep;
+        vRainWorld = v;
         vDir = normalize( p - cameraPosition );
         vA = keep * smoothstep( 0.4, 2.5, length( p - cameraPosition ) );
         gl_Position = projectionMatrix * viewMatrix * vec4( v, 1.0 );
       }`,
     fragmentShader: /* glsl */`
       uniform vec3 uSunDir; uniform vec3 uFogSunCol; uniform vec3 uFogCol;
-      varying vec2 vUv; varying float vA; varying vec3 vDir;
+      varying vec2 vUv; varying float vA; varying vec3 vDir; varying vec3 vRainWorld;
+      ${SHELTER}
       void main() {
+        if ( vA < 0.001 || rainShelter( vRainWorld ) > 0.5 || vRainWorld.y < 0.0 ) discard;
         float a = smoothstep( 0.5, 0.0, abs( vUv.x - 0.5 ) ) * smoothstep( 0.0, 0.3, vUv.y ) * smoothstep( 1.0, 0.7, vUv.y );
         // drops light up when you look toward the sun: forward scatter
         float fwd = pow( max( dot( vDir, uSunDir ), 0.0 ), 10.0 );
@@ -218,12 +242,13 @@ function splashMesh(count) {
   geo.setAttribute('aRnd', new THREE.InstancedBufferAttribute(s, 4));
   geo.instanceCount = count;
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uTime: G.uTime, uCam: { value: new THREE.Vector3() }, uFogCol: G.uFogCol, uFogSunCol: G.uFogSunCol, uRain: G.uRain, uInterior: G.uInterior },
+    uniforms: { uTime: G.uTime, uCam: { value: new THREE.Vector3() }, uFogCol: G.uFogCol, uFogSunCol: G.uFogSunCol, uRain: G.uRain },
     vertexShader: /* glsl */`
       attribute vec4 aRnd;
-      uniform float uTime; uniform vec3 uCam; uniform float uRain; uniform float uInterior;
-      varying vec2 vUv; varying float vAge;
+      uniform float uTime; uniform vec3 uCam; uniform float uRain;
+      varying vec2 vUv; varying float vAge; varying float vKeep;
       ${BILLBOARD}
+      ${SHELTER}
       void main() {
         vUv = uv;
         float period = 0.45 + aRnd.z * 0.3;
@@ -233,14 +258,16 @@ function splashMesh(count) {
         vec2 rnd = fract( aRnd.xy + vec2( cyc * 0.618, cyc * 0.382 ) );
         vec3 p = vec3( uCam.x + ( rnd.x - 0.5 ) * 16.0, 0.0, uCam.z + ( rnd.y - 0.5 ) * 16.0 );
         float s = 0.06 + age * 0.08;
-        float keep = step( aRnd.z, uRain ) * ( 1.0 - uInterior );
+        float keep = step( aRnd.z, uRain ) * ( 1.0 - rainShelter( p ) );
+        vKeep = keep;
         vec3 v = p + camRight() * position.x * s * keep + vec3( 0.0, 1.0, 0.0 ) * ( position.y + 0.5 ) * s * 0.7 * keep;
         gl_Position = projectionMatrix * viewMatrix * vec4( v, 1.0 );
       }`,
     fragmentShader: /* glsl */`
       uniform vec3 uFogCol; uniform vec3 uFogSunCol;
-      varying vec2 vUv; varying float vAge;
+      varying vec2 vUv; varying float vAge; varying float vKeep;
       void main() {
+        if ( vKeep < 0.5 ) discard;
         vec2 c = vUv - vec2( 0.5, 0.0 );
         float crown = smoothstep( 0.12, 0.0, abs( length( c * vec2( 1.0, 1.6 ) ) - 0.35 - vAge * 0.1 ) ) * step( 0.02, vUv.y );
         float a = crown * ( 1.0 - vAge ) * 0.6;
@@ -292,6 +319,64 @@ export class Effects {
     }));
     this.sparkPts.frustumCulled = false;
     this.group.add(this.sparkPts);
+
+    // Wet soil has mass and reflects light; it is not an additive orange spark.
+    const count = 120;
+    this.soil = { pos: new Float32Array(count * 3), vel: new Float32Array(count * 3), life: new Float32Array(count), size: new Float32Array(count), floor: new Float32Array(count), next: 0, N: count };
+    this.soilMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshPhysicalMaterial({
+      color: 0x39281a, roughness: 0.26, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.12,
+    }), count);
+    this.soilMesh.name = 'impact-mud';
+    this.soilMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.soilMesh.frustumCulled = false;
+    this.soilMesh.receiveShadow = true;
+    this.soilDummy = new THREE.Object3D();
+    this.soilDummy.scale.setScalar(0);
+    this.soilDummy.updateMatrix();
+    for (let i = 0; i < count; i++) this.soilMesh.setMatrixAt(i, this.soilDummy.matrix);
+    this.group.add(this.soilMesh);
+  }
+
+  mud(at, strength = 1, direction = null) {
+    const s = this.soil, k = Math.max(0, Math.min(2, strength));
+    const count = Math.ceil(18 * k);
+    const floor = heightAt(at.x, at.z) + 0.015;
+    const dx = direction?.x ?? 0, dz = direction?.z ?? 0;
+    for (let j = 0; j < count; j++) {
+      const i = s.next = (s.next + 1) % s.N;
+      const angle = Math.random() * Math.PI * 2, speed = (0.4 + Math.random() * 2.1) * k;
+      s.pos.set([at.x + Math.cos(angle) * 0.18, floor + 0.04, at.z + Math.sin(angle) * 0.18], i * 3);
+      s.vel.set([Math.cos(angle) * speed + dx * k, (0.6 + Math.random() * 2.4) * Math.sqrt(k), Math.sin(angle) * speed + dz * k], i * 3);
+      s.life[i] = 0.65 + Math.random() * 0.5;
+      s.size[i] = 0.013 + Math.random() * 0.025;
+      s.floor[i] = floor;
+    }
+  }
+
+  updateMud(dt) {
+    const s = this.soil, o = this.soilDummy;
+    let dirty = false;
+    for (let i = 0; i < s.N; i++) {
+      if (s.life[i] <= 0) continue;
+      dirty = true;
+      const p = i * 3;
+      s.life[i] = Math.max(0, s.life[i] - dt);
+      s.vel[p + 1] -= 9.8 * dt;
+      for (let j = 0; j < 3; j++) s.pos[p + j] += s.vel[p + j] * dt;
+      if (s.pos[p + 1] <= s.floor[i]) {
+        s.pos[p + 1] = s.floor[i];
+        s.vel[p] *= Math.exp(-dt * 20); s.vel[p + 2] *= Math.exp(-dt * 20);
+        s.vel[p + 1] = 0;
+      }
+      const landed = s.pos[p + 1] <= s.floor[i];
+      const size = s.size[i] * Math.min(1, s.life[i] * 8);
+      o.position.fromArray(s.pos, p);
+      o.rotation.set(landed ? 0 : i * 2.3, i * 1.7, landed ? 0 : s.life[i] * 9);
+      o.scale.set(size * (landed ? 1.8 : 1), size * (landed ? 0.2 : 1.7), size);
+      o.updateMatrix();
+      this.soilMesh.setMatrixAt(i, o.matrix);
+    }
+    if (dirty) this.soilMesh.instanceMatrix.needsUpdate = true;
   }
 
   sparks(at, n = 12) {
@@ -317,10 +402,11 @@ export class Effects {
     this.sparkPts.geometry.attributes.aLife.needsUpdate = true;
   }
 
-  get hidden() { return [this.fire, this.smoke, this.embers, this.rain, this.splash, this.sparkPts]; }
+  get hidden() { return [this.fire, this.smoke, this.embers, this.rain, this.splash, this.sparkPts, this.soilMesh]; }
 
   update(dt, camera, focus) {
     this.updateSparks(dt);
+    this.updateMud(dt);
     this.rain.material.uniforms.uCam.value.copy(camera.position);
     this.splash.material.uniforms.uCam.value.copy(focus ?? camera.position);
     // the light pool follows the fires that matter most to this view

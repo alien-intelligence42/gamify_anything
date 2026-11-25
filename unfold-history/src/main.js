@@ -5,6 +5,7 @@ import { UI, esc } from './ui/ui.js';
 import { Audio } from './audio/audio.js';
 import { Game } from './game/game.js';
 import { run, ORDER } from './story/script.js';
+import { prepareBreach, runBreach } from './story/breach.js';
 import * as S from './story/state.js';
 import { G } from './render/hooks.js';
 
@@ -36,17 +37,16 @@ async function boot() {
   await step(24, '夯土，立栅');
   const audio = new Audio();
   audio.muted = !!ui.settings.muted;
+  const unlockAudio = () => { if (audio.ctx?.state === 'suspended') audio.ctx.resume().catch(() => {}); };
+  addEventListener('pointerdown', unlockAudio, { passive: true });
+  addEventListener('keydown', unlockAudio);
   const game = new Game({ stage, ui, audio, quality });
   window.__game = game;
   await step(64, '点燃火盆');
   stage.renderer.compile(stage.scene, stage.camera);
   await step(88, '等雨落下');
 
-  // title backdrop: a slow move down the road toward the camp and the sun
-  game.rig.cut(new THREE.Vector3(140, 2.4, 10), new THREE.Vector3(80, 5, -1), { fov: 40, dur: 60, to: new THREE.Vector3(112, 2.0, 6.5), lookTo: new THREE.Vector3(70, 4.2, 0) });
-  game.cinematic(true);
-  game.letterboxWant = 0;
-  game.setLight(0.02, true);
+  prepareBreach(game);
 
   let last = performance.now();
   function frame(now) {
@@ -72,18 +72,21 @@ async function boot() {
   function title() {
     const m = ui.menu(`
       <div class="m-title">
-        <div class="m-eyebrow">开卷 · 史记 · 项羽本纪</div>
-        <div class="m-word">鸿门</div>
-        <div class="m-sub">Hongmen · 206 BC · a feast in the rain</div>
-        <div class="m-premise">项羽四十万大军驻鸿门，旦日欲击沛公。你是沛公刘邦，只带百余骑冒雨来谢罪。<br>席间有人举玦，有人舞剑。活着回到霸上。</div>
+        <div class="m-eyebrow">开卷 · 鸿门</div>
+        <div class="m-word">闯帐</div>
+        <div class="m-sub">HONGMEN · THE THRESHOLD</div>
+        <div class="m-premise">帐内，项庄的剑正逼近沛公。<br>帐外，两支戟拦住你的去路。<br><strong>你是樊哙。现在，闯进去。</strong></div>
         <div class="m-actions">
-          <button class="btn primary" data-a="new">${saved && saved.checkpoint !== 'arrive' ? '重新开始' : '入营'}</button>
+          <button class="btn primary" data-a="breach">闯入军门 <span class="btn-detail">约 1 分钟</span></button>
+          <button class="btn" data-a="new">完整故事</button>
           ${saved && saved.checkpoint !== 'arrive' && saved.checkpoint !== 'end' ? `<button class="btn" data-a="cont">继续 · ${esc(actName[saved.checkpoint] || '')}</button>` : ''}
           <button class="btn" data-a="keys">操作</button>
           <button class="btn" data-a="set">设置</button>
         </div>
-        <div class="m-note">建议戴耳机。存档只保存在本浏览器。对白据《史记·项羽本纪》，部分为演绎；人物以汉代彩绘陶俑为造型。</div>
+        <div class="m-note">建议佩戴耳机 · WASD 移动 · J / 左键 盾撞<br>据《史记·项羽本纪》改编；雨景与动作细节为演绎。</div>
       </div>`);
+    m.classList.add('breach-title');
+    m.querySelector('[data-a="breach"]').onclick = () => startBreach();
     m.querySelector('[data-a="new"]').onclick = () => start('arrive', S.newState());
     m.querySelector('[data-a="cont"]')?.addEventListener('click', () => start(saved.checkpoint, saved));
     m.querySelector('[data-a="keys"]').onclick = () => keys(title);
@@ -97,16 +100,12 @@ async function boot() {
       <div class="m-keys">
         <span class="key">WASD</span><span>移动（Shift 疾行）</span>
         <span class="key">鼠标</span><span>转动视角（点击画面锁定鼠标，Esc 释放）</span>
-        <span class="key">E</span><span>交谈、查看、入帐</span>
-        <span class="key">C</span><span>蹲伏（偷听、潜行）</span>
-        <span class="key">1-3</span><span>选择对白（也可点击）</span>
-        <span class="key">空格</span><span>跳过对白 · 闪避</span>
+        <span class="key">空格</span><span>闪避</span>
         <span class="key">J / 左键</span><span>樊哙：盾撞（卫士出手前撞他，必倒）</span>
         <span class="key">K / 右键</span><span>樊哙：剑击（打断）</span>
-        <span class="key">L</span><span>樊哙：气满时怒喝</span>
-        <span class="key">Tab</span><span>手记（线索）</span>
-        <span class="key">Esc</span><span>暂停</span>
+        <span class="key">Esc / P</span><span>暂停</span>
       </div>
+      <p class="m-note">完整故事另有：E 交互、C 蹲伏、1–3 选择对白、L 气满怒喝、Tab 手记。短篇闯帐中，走到帐帘前会自动推帘。</p>
       <div class="m-actions"><button class="btn primary" data-a="back">返回</button></div></div>`, { dim: true });
     m.querySelector('[data-a="back"]').onclick = back;
   }
@@ -117,7 +116,7 @@ async function boot() {
     const m = ui.menu(`<div class="m-panel">
       <div class="k-mono">SETTINGS</div><div class="m-h">设置</div>
       <div class="m-row"><span>画质</span>${seg('quality', [['high', '精细'], ['fast', '流畅']])}</div>
-      <div class="m-row"><span>对白速度</span>${seg('textSpeed', [[0.75, '慢'], [1, '中'], [1.5, '快']])}</div>
+      <div class="m-row"><span>完整故事对白速度</span>${seg('textSpeed', [[0.75, '慢'], [1, '中'], [1.5, '快']])}</div>
       <div class="m-row"><span>声音</span>${seg('muted', [[false, '开'], [true, '关']])}</div>
       <div class="m-actions"><button class="btn primary" data-a="back">返回</button></div></div>`, { dim: true });
     m.querySelectorAll('.seg button').forEach((b) => b.onclick = () => {
@@ -153,19 +152,19 @@ async function boot() {
       game.input.releaseLock();
       audio.ctx?.suspend?.();
       const m = ui.menu(`<div class="m-panel">
-        <div class="k-mono">PAUSED · ${esc(actName[game.state.checkpoint] || '')}</div><div class="m-h">暂停</div>
+        <div class="k-mono">PAUSED · ${game.breach ? '闯帐' : esc(actName[game.state.checkpoint] || '')}</div><div class="m-h">暂停</div>
         <div class="m-actions col">
           <button class="btn primary" data-a="resume">继续</button>
-          <button class="btn" data-a="journal">手记</button>
+          ${game.breach ? '' : '<button class="btn" data-a="journal">手记</button>'}
           <button class="btn" data-a="keys">操作</button>
           <button class="btn" data-a="set">设置</button>
-          <button class="btn" data-a="quit">回到扉页（保留本幕存档）</button>
+          <button class="btn" data-a="quit">回到扉页</button>
         </div></div>`, { dim: true });
       m.querySelector('[data-a="resume"]').onclick = () => pause(false);
-      m.querySelector('[data-a="journal"]').onclick = () => journal(() => { game.paused = false; pause(true); });
+      m.querySelector('[data-a="journal"]')?.addEventListener('click', () => journal(() => { game.paused = false; pause(true); }));
       m.querySelector('[data-a="keys"]').onclick = () => keys(() => { game.paused = false; pause(true); });
       m.querySelector('[data-a="set"]').onclick = () => settings(() => { game.paused = false; pause(true); });
-      m.querySelector('[data-a="quit"]').onclick = () => location.reload();
+      m.querySelector('[data-a="quit"]').onclick = () => { const u = new URL(location.href); u.search = ''; location.href = u.href; };
       m.querySelector('.btn.primary').focus();
     } else {
       ui.closeMenu();
@@ -181,14 +180,41 @@ async function boot() {
       if (game.input.locked && e.code === 'Escape') return; // the browser releases the lock first
       pause(!game.paused);
     }
-    if (e.code === 'Tab') { e.preventDefault(); if (!game.paused) { pause(true); journal(() => pause(false)); } }
+    if (e.code === 'Tab' && !game.breach) { e.preventDefault(); if (!game.paused) { pause(true); journal(() => pause(false)); } }
   });
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && playing && game.player.enabled && !game.paused && !ui.choiceResolve) pause(true); });
   ui.touch.querySelector('[data-k="pause"]').addEventListener('click', () => pause(true));
 
   // ------------------------------------------------------------------ play
   let playing = false;
+  async function startBreach() {
+    if (playing) return;
+    ui.closeMenu(); audio.start(); playing = true;
+    ui.touchMode(game.input.touch);
+    const result = await runBreach(game);
+    playing = false; game.player.enabled = false; game.input.wantLock = false;
+    game.input.releaseLock(); ui.touchMode(false); ui.showHud(false);
+    const m = ui.menu(`<div class="breach-result">
+      <div class="m-eyebrow">开卷 · 鸿门</div>
+      <h1>${result.won ? '此迫矣。' : '再进一步。'}</h1>
+      <p>${result.won ? '臣请入，与之同命。' : '贴近卫士，等他举戟，再侧盾撞开。'}</p>
+      <div class="breach-result-note">${result.won ? '你已闯过军门。故事才刚刚开始。' : '帐内的剑舞，还没有停。'}</div>
+      <div class="m-actions"><button class="btn primary" data-a="replay">${result.won ? '再闯一次' : '重试'}</button><button class="btn" data-a="title">返回扉页</button></div>
+      <div class="m-note">本次 ${result.seconds} 秒 · 短篇体验不影响完整故事存档</div>
+    </div>`);
+    m.querySelector('[data-a="replay"]').onclick = () => { const u = new URL(location.href); u.searchParams.set('scene', 'breach'); u.searchParams.set('play', '1'); location.href = u.href; };
+    m.querySelector('[data-a="title"]').onclick = () => { const u = new URL(location.href); u.search = ''; location.href = u.href; };
+    m.querySelector('.btn.primary').focus();
+  }
   async function start(from, state) {
+    if (playing) return;
+    game.breachDetail.group.visible = false;
+    game.systems.delete(game.breachDetail);
+    game.systems.delete(game.breachGrounding);
+    game.breachLights.visible = false;
+    game.actors.forEach((a) => { a.group.visible = true; a.path = null; a.lookAt = null; a.stop(0.01); a.stance = 'stand'; a.sitW = 0; a.fall = 0; });
+    game.patrolMen.forEach((a) => { a.group.visible = false; });
+    ui.comms.querySelector('.comms-skip').style.visibility = '';
     ui.closeMenu();
     audio.start();
     playing = true;
@@ -240,7 +266,8 @@ async function boot() {
   let autostart = false;
   try { autostart = localStorage.getItem('hongmen-autostart') === '1'; } catch { /* */ }
   const jump = params.get('act');
-  if (jump && ORDER.includes(jump)) {
+  if (params.get('scene') === 'breach' && params.get('play') === '1') startBreach();
+  else if (jump && ORDER.includes(jump)) {
     let st = S.newState();
     for (const c of (params.get('clues') || '').split(',').filter(Boolean)) st = S.addClue(st, c);
     start(jump, st);

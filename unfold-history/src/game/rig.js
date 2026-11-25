@@ -20,7 +20,7 @@ export class Rig {
     this.shot = null;
     this.shake = 0;
     this.fov = 52;
-    this.fovWant = 52;
+    this.fovWant = this.followFov ?? 52;
     this.pos = new THREE.Vector3();
     this.look = new THREE.Vector3();
     this.indoor = (x, z) => false;
@@ -48,7 +48,7 @@ export class Rig {
     this.target = actor;
     this.mode = 'follow';
     this.shot = null;
-    this.fovWant = 52;
+    this.fovWant = this.followFov ?? 52;
     if (snap) this.snap = true;
   }
 

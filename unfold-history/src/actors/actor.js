@@ -36,12 +36,76 @@ export function makeProp(kind) {
     ge.rotation.z = -0.15;
     add(new THREE.CylinderGeometry(0.022, 0.016, 0.1, 6), bronze, 0, -0.82, 0);
   } else if (kind === 'shield') {
-    // a tall Han shield of lacquered leather over wood, slightly curved, with a painted boss line
-    const geo = new THREE.CylinderGeometry(0.9, 0.9, 0.85, 12, 1, true, -0.3, 0.6);
-    const m = add(geo, lac, 0, 0, -0.85);
-    m.scale.set(1, 1, 1);
-    m.rotation.y = Math.PI;
-    add(new THREE.BoxGeometry(0.03, 0.8, 0.02), bronze, 0, 0, 0.06);
+    // A convex wood-and-hide shield at the forearm, with a real thickness and rim.
+    // Its old cylinder sector was centred far outside the grip and never contacted a body.
+    const hide = pm('shieldHide', () => {
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      const cx = c.getContext('2d');
+      cx.fillStyle = '#250906'; cx.fillRect(0, 0, 256, 256);
+      let seed = 74;
+      const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      for (let i = 0; i < 17000; i++) {
+        cx.fillStyle = `rgba(${rnd() > 0.5 ? '79,34,19' : '5,3,2'},${0.03 + rnd() * 0.12})`;
+        cx.fillRect(rnd() * 256, rnd() * 256, 1 + rnd(), 1 + rnd());
+      }
+      for (let i = 0; i < 70; i++) {
+        const x = rnd() * 256, y = rnd() * 256;
+        cx.strokeStyle = `rgba(105,54,28,${0.05 + rnd() * 0.15})`; cx.lineWidth = 0.5;
+        cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + rnd() * 7, y + 6 + rnd() * 25); cx.stroke();
+      }
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+      return new THREE.MeshPhysicalMaterial({ map, color: 0x9b5d4d, roughness: 0.62, clearcoat: 0.08, clearcoatRoughness: 0.55, bumpMap: map, bumpScale: 0.002, envMapIntensity: 0.3 });
+    });
+    const edge = pm('shieldEdge', () => new THREE.MeshStandardMaterial({ color: 0x302b22, roughness: 0.48, metalness: 0.65 }));
+    const outline = new THREE.Shape();
+    outline.moveTo(-0.23, -0.44); outline.lineTo(0.23, -0.44);
+    outline.quadraticCurveTo(0.285, -0.41, 0.285, -0.34); outline.lineTo(0.285, 0.34);
+    outline.quadraticCurveTo(0.28, 0.46, 0.2, 0.48); outline.lineTo(-0.2, 0.48);
+    outline.quadraticCurveTo(-0.28, 0.46, -0.285, 0.34); outline.lineTo(-0.285, -0.34);
+    outline.quadraticCurveTo(-0.285, -0.41, -0.23, -0.44);
+    // Subdivide the front: bending a few giant extrusion triangles produces a flat,
+    // faceted board. These strips carry continuous curvature and a fine lacquer grain.
+    const shieldSurface = (back = false) => {
+      const vertices = [], uvs = [], indices = [], cols = 20, rows = 30;
+      for (let j = 0; j <= rows; j++) {
+        const v = j / rows, y = -0.44 + v * 0.92;
+        const edgeT = Math.max(0, (Math.abs(y - 0.02) - 0.32) / 0.14);
+        const width = 0.285 - 0.065 * edgeT * edgeT;
+        for (let i = 0; i <= cols; i++) {
+          const u = i / cols, x = (u * 2 - 1) * width;
+          vertices.push(x, y, 0.075 * (1 - (x / 0.3) ** 2) + (back ? -0.027 : 0));
+          uvs.push(u, v);
+        }
+      }
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        const a = j * (cols + 1) + i, b = a + cols + 1;
+        if (back) indices.push(a, b, a + 1, a + 1, b, b + 1);
+        else indices.push(a, a + 1, b, a + 1, b + 1, b);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices); geo.computeVertexNormals();
+      return geo;
+    };
+    add(shieldSurface(), hide);
+    add(shieldSurface(true), wood);
+    // A narrow binding, not an oversized ornamental boss.
+    const rimPts = outline.getPoints(40).map((p) => new THREE.Vector3(p.x, p.y, 0.075 * (1 - (p.x / 0.3) ** 2) - 0.01));
+    rimPts.push(rimPts[0].clone());
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true), 100, 0.008, 5, true), edge);
+    for (const x of [-0.247, 0.247]) for (let j = 0; j < 7; j++) {
+      add(new THREE.SphereGeometry(0.009, 7, 5), bronze, x, -0.35 + j * 0.12, 0.028);
+    }
+    for (const x of [-0.17, 0, 0.17]) add(new THREE.BoxGeometry(0.035, 0.81, 0.022), wood, x, 0, -0.005);
+    const strap = pm('shieldStrap', () => new THREE.MeshStandardMaterial({ color: 0x221711, roughness: 0.85 }));
+    add(new THREE.BoxGeometry(0.31, 0.045, 0.035), strap, 0, -0.08, -0.025);
+    add(new THREE.BoxGeometry(0.31, 0.045, 0.035), strap, 0, 0.14, -0.025);
+    // Raised horizontal grip behind the face; the fist closes around this bar.
+    const handle = add(new THREE.CylinderGeometry(0.014, 0.014, 0.17, 10), strap, 0, -0.08, -0.085);
+    handle.rotation.z = Math.PI / 2;
+    for (const x of [-0.085, 0.085]) add(new THREE.BoxGeometry(0.018, 0.035, 0.065), bronze, x, -0.08, -0.05);
+    g.userData.shield = true;
   } else if (kind === 'torch') {
     add(new THREE.CylinderGeometry(0.022, 0.018, 0.65, 6), wood, 0, 0.18, 0);
     add(new THREE.CylinderGeometry(0.04, 0.03, 0.12, 8), pm('rag', () => new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.9 })), 0, 0.52, 0);
@@ -233,14 +297,16 @@ export class Actor {
     this.visible = true;
     this.breath = Math.random() * 6;
     this.idleSeed = Math.random() * 100;
+    this.travelled = 0;
+    this.fallSide = 1;
   }
 
   attach(kind, hand = 'R') {
     const p = makeProp(kind);
     const bone = this.bones['hand' + hand];
     // hand-local placement: the grip sits in the palm
-    if (kind === 'shield') { this.bones.foreArmL.add(p); p.position.set(0.09, -0.12, 0.02); p.rotation.set(0, Math.PI / 2, 0); }
-    else if (kind === 'ji') { bone.add(p); p.position.set(0, -0.08, 0.02); p.userData.upright = true; }
+    if (kind === 'shield') { this.bones.foreArmL.add(p); p.position.set(0.035, -0.12, 0.045); }
+    else if (kind === 'ji') { bone.add(p); p.position.set(0.02, -0.075, 0); p.userData.upright = true; p.userData.twoHanded = true; }
     else if (kind === 'torch') { bone.add(p); p.position.set(0, -0.08, 0.03); p.userData.upright = true; p.userData.uprightInAction = true; }
     else if (kind === 'staff') { bone.add(p); p.position.set(0, -0.08, 0.02); p.userData.upright = true; }
     else { bone.add(p); p.position.set(0, -0.08, 0.02); }
@@ -313,7 +379,8 @@ export class Actor {
     this.pos.y = this.groundY(this.pos.x, this.pos.z);
     // measured ground speed drives the gait
     const moved = _w.subVectors(this.pos, this.prevPos); moved.y = 0;
-    const inst = dt > 0 ? moved.length() / dt : 0;
+    this.travelled = moved.length();
+    const inst = dt > 0 ? this.travelled / dt : 0;
     this.speed += (Math.min(inst, 8) - this.speed) * Math.min(1, dt * 10);
     // direction of travel relative to facing (for strafing / backpedal in combat)
     const fwd = Math.sin(this.yaw) * moved.x + Math.cos(this.yaw) * moved.z;
@@ -352,11 +419,12 @@ export class Actor {
 
     // gait
     const sp = this.speed;
-    const moveW = ss(0.15, 0.6, sp) * (1 - this.sitW);
+    const planted = a && ['bash', 'thrust', 'sweep', 'stagger', 'hit'].includes(a.name) ? this.actionW : 0;
+    const moveW = ss(0.15, 0.6, sp) * (1 - this.sitW) * (1 - planted) * (1 - this.fall);
     if (moveW > 0) {
       const run = ss(2.0, 3.8, sp);
       const stride = lerp(1.3, 2.4, run) * (this.body.scale);
-      this.phase += (sp * dt / stride) * Math.PI * 2 * (this.backward ? -1 : 1);
+      this.phase += (this.travelled / stride) * Math.PI * 2 * (this.backward ? -1 : 1);
       const ph = this.phase;
       const s = Math.sin(ph), c = Math.cos(ph);
       const A = lerp(0.42, 0.75, run) * moveW;
@@ -400,7 +468,12 @@ export class Actor {
     if (this.fall > 0) {
       for (const n of BONE_NAMES) { acc[n][0] *= 1 - this.fall; acc[n][1] *= 1 - this.fall; acc[n][2] *= 1 - this.fall; }
       acc.root.y *= 1 - this.fall; acc.root.rx *= 1 - this.fall;
-      blendInto(acc, P.fallen, this.fall);
+      // Knees yield first; the shoulder catches the ground before the body settles.
+      const side = this.fallSide;
+      const collapse = { root: { y: -0.22, rx: -0.35, rz: side * 0.14 }, thighL: [-0.7, 0, 0.12], thighR: [-0.35, 0, -0.12], shinL: [0.95, 0, 0], shinR: [0.65, 0, 0], spine: [-0.3, 0, side * 0.12], upperArmL: [-0.35, 0, 0.6], upperArmR: [-0.25, 0, -0.65], neck: [0.1, 0, 0] };
+      const settled = { ...P.fallen, root: { y: -0.8, rx: -1.4, rz: side * 0.2 }, upperArmL: [0.1, 0, 0.65], upperArmR: [-0.2, 0, -0.5], foreArmL: [-0.5, 0, 0], foreArmR: [-0.8, 0, 0] };
+      const fallPose = this.fall < 0.35 ? lerpPose(P.stagger, collapse, ss(0, 0.35, this.fall)) : lerpPose(collapse, settled, ss(0.35, 1, this.fall));
+      blendInto(acc, fallPose, this.fall);
     }
 
     // breathing, idle sway, talk gestures
@@ -456,6 +529,39 @@ export class Actor {
     if (this.fall > 0) hips.position.z -= this.fall * 0.3;
     // poles held upright: counter-rotate against the hand so the shaft stays plumb
     for (const p of Object.values(this.props)) {
+      if (p.userData.shield && this.fall < 0.2) {
+        p.parent.updateWorldMatrix(true, false);
+        this.bones.handL.updateWorldMatrix(true, false);
+        const drive = a?.name === 'bash' ? Math.sin(clamp(a.t / (a.dur || 0.82), 0, 1) * Math.PI) : 0;
+        _e.set(0.035 - drive * 0.07, this.yaw - 0.04, -0.04 + drive * 0.03);
+        _q2.setFromEuler(_e);
+        // Position in world space before transforming back to the forearm. Offsetting
+        // in forearm-local z can put the sleeve and fist through the front of a rotated shield.
+        _v.set(-0.02, -0.075, 0).applyMatrix4(this.bones.handL.matrixWorld);
+        // The rear handle is at (0,-.08,-.085) in shield space. Anchor that exact
+        // point to the fist, including when the arm lowers after the fight.
+        _w.set(0, 0.08, 0.085).multiplyScalar(this.body.scale).applyQuaternion(_q2);
+        _v.add(_w);
+        p.position.copy(p.parent.worldToLocal(_v));
+        p.parent.getWorldQuaternion(_q).invert();
+        p.quaternion.copy(_q).multiply(_q2);
+        continue;
+      }
+      if (p.userData.twoHanded && this.fall < 0.2 && a && ['levelJi', 'thrust', 'sweep'].includes(a.name)) {
+        // The shaft is a line through the two actual palm grips. No detached weapon
+        // orientation or assumed hand angle is allowed to pull it out of either hand.
+        this.bones.handR.updateWorldMatrix(true, false);
+        this.bones.handL.updateWorldMatrix(true, false);
+        _v.set(0.02, -0.075, 0).applyMatrix4(this.bones.handR.matrixWorld);
+        _w.set(-0.02, -0.075, 0).applyMatrix4(this.bones.handL.matrixWorld).sub(_v);
+        if (_w.lengthSq() > 0.0001) {
+          _w.normalize();
+          _q2.setFromUnitVectors(_up, _w);
+          p.parent.getWorldQuaternion(_q).invert();
+          p.quaternion.copy(_q).multiply(_q2);
+        }
+        continue;
+      }
       if (!p.userData.upright || this.fall > 0.2 || (this.action && this.actionW > 0.3 && !p.userData.uprightInAction)) continue;
       p.parent.updateWorldMatrix(true, false);
       p.parent.getWorldQuaternion(_q).invert();
@@ -474,13 +580,17 @@ export class Actor {
         return lerpPose(DANCE[i], DANCE[(i + 1) % DANCE.length], e);
       }
       case 'bash': {
-        // shield bash: wind up, lunge
-        const u = clamp(k / 0.5, 0, 1);
-        const lunge = Math.sin(u * Math.PI);
-        return lerpPose(P.guard, { root: { y: -0.12 }, spine: [0.45, -0.3, 0], chest: [0.1, -0.3, 0], upperArmL: [-1.2, 0.5, 0.2], foreArmL: [-1.0, 0.3, -0.3], thighL: [-0.9, 0, 0.1], shinL: [0.6, 0, 0], thighR: [0.45, 0, -0.1], upperArmR: [-0.2, 0, -0.5], foreArmR: [-1.1, 0, 0.2] }, lunge);
+        const u = clamp(k / (a.dur || 0.82), 0, 1);
+        const load = { ...P.guard, root: { y: -0.045 }, spine: [0.08, -0.33, 0.02], chest: [-0.04, -0.24, 0], upperArmL: [-0.65, 0.35, 0.22], foreArmL: [-1.7, 0.25, -0.2], thighL: [-0.12, 0, 0.05], thighR: [-0.2, 0, -0.06], shinL: [0.25, 0, 0], shinR: [0.3, 0, 0] };
+        const contact = { ...P.guard, root: { y: -0.095, rx: 0.04 }, spine: [0.3, -0.12, 0], chest: [0.12, 0.15, 0], upperArmL: [-1.1, 0.22, 0.12], foreArmL: [-0.72, 0.12, -0.1], thighL: [-0.42, 0, 0.07], shinL: [0.65, 0, 0], footL: [-0.14, 0, 0], thighR: [0.25, 0, -0.06], shinR: [0.16, 0, 0], upperArmR: [-0.15, 0, -0.3], foreArmR: [-1.15, 0, 0.2] };
+        const absorb = { ...P.guard, root: { y: -0.07 }, spine: [0.17, -0.2, 0], chest: [-0.05, -0.05, 0], thighL: [-0.25, 0, 0.06], shinL: [0.4, 0, 0], thighR: [0.1, 0, -0.05], shinR: [0.2, 0, 0] };
+        if (u < 0.23) return lerpPose(P.guard, load, ss(0, 0.23, u));
+        if (u < 0.47) return lerpPose(load, contact, ss(0.23, 0.47, u));
+        if (u < 0.66) return lerpPose(contact, absorb, ss(0.47, 0.66, u));
+        return lerpPose(absorb, P.guard, ss(0.66, 1, u));
       }
       case 'slash': {
-        const u = clamp(k / 0.42, 0, 1);
+        const u = clamp(k / (a.dur || 0.42), 0, 1);
         const w = u < 0.35 ? u / 0.35 : 1 - (u - 0.35) / 0.65;
         const from = { spine: [0.05, 0.6, 0], chest: [0, 0.3, 0], upperArmR: [-2.3, 0, -0.6], foreArmR: [-0.6, 0, 0], handR: [0.6, 0, 0], upperArmL: P.guard.upperArmL, foreArmL: P.guard.foreArmL };
         const to = { spine: [0.3, -0.6, 0], chest: [0.1, -0.4, 0], upperArmR: [-0.8, -0.8, -0.2], foreArmR: [-0.2, 0, 0], handR: [1.4, 0, 0], upperArmL: [-0.4, 0.2, 0.5], foreArmL: [-1.3, 0, 0], thighL: [-0.6, 0, 0.1], shinL: [0.5, 0, 0], thighR: [0.3, 0, 0] };
@@ -488,20 +598,22 @@ export class Actor {
       }
       case 'thrust': {
         // ji thrust: draw back, then lunge
-        const u = clamp(k / 0.9, 0, 1);
+        const u = clamp(k / (a.dur || 0.9), 0, 1);
         const back = ss(0, 0.5, u) * (1 - ss(0.55, 0.66, u));
         const out = ss(0.55, 0.66, u) * (1 - ss(0.82, 1.0, u));
         const p = lerpPose(P.levelJi, { spine: [0.0, 0.5, 0], upperArmR: [-0.2, 0, -0.35], foreArmR: [-1.5, 0.4, 0.3], upperArmL: [-0.6, -0.4, 0.2] }, back);
         return lerpPose(p, { root: { y: -0.1 }, spine: [0.35, 0.1, 0], upperArmR: [-1.2, 0, -0.2], foreArmR: [-0.4, 0.2, 0.2], handR: [1.5, 0, 0], upperArmL: [-1.3, -0.2, 0.1], foreArmL: [-0.2, 0, 0], thighL: [-0.8, 0, 0.1], shinL: [0.5, 0, 0], thighR: [0.4, 0, 0] }, out);
       }
       case 'sweep': {
-        const u = clamp(k / 0.9, 0, 1);
+        const u = clamp(k / (a.dur || 0.9), 0, 1);
         const sw = Math.sin(ss(0.35, 0.7, u) * Math.PI);
         return lerpPose({ ...P.levelJi, spine: [0.1, 0.9, 0] }, { root: { y: -0.15 }, spine: [0.3, -0.9, 0], chest: [0.1, -0.4, 0], upperArmR: [-1.0, -0.6, -0.6], handR: [1.4, 0, 0], upperArmL: [-0.8, -0.8, 0.4], thighL: [-0.6, 0, 0.1], shinL: [0.6, 0, 0] }, ss(0.3, 0.6, u) * (1 - ss(0.85, 1, u)) + sw * 0);
       }
       case 'stagger': {
-        const u = clamp(k / 0.6, 0, 1);
-        return lerpPose(P.stagger, P.stand, ss(0.3, 1, u));
+        const u = clamp(k / (a.dur || 0.78), 0, 1);
+        const catchStep = { ...P.stagger, root: { y: -0.07, rz: 0.04 }, spine: [-0.18, 0.12, 0.06], thighL: [0.35, 0, 0.1], thighR: [-0.4, 0, -0.1], shinL: [0.35, 0, 0], shinR: [0.65, 0, 0], upperArmL: [-0.3, 0, 0.48], upperArmR: [-0.3, 0, -0.6] };
+        if (u < 0.35) return lerpPose(P.stagger, catchStep, ss(0, 0.35, u));
+        return lerpPose(catchStep, P.levelJi, ss(0.35, 1, u));
       }
       case 'hit': {
         const u = clamp(k / 0.35, 0, 1);

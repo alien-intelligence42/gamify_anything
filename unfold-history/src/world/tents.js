@@ -119,18 +119,19 @@ export function buildGreatTent(M) {
   const gable = (e, openings) => {
     const x = e * hx;
     // wall panels between posts; openings: list of [z0, z1, y0, y1] cut out
-    const N = 28, cols = [];
+    const N = 84, cols = [];
     for (let i = 0; i < N; i++) {
       const z0 = -hz + (i / N) * d, z1 = -hz + ((i + 1) / N) * d;
       const zc = (z0 + z1) / 2;
       const topAt = (z) => eave + (ridge - eave) * (1 - Math.abs(z) / hz);
       let cuts = openings.filter(([a, b]) => zc > a && zc < b);
-      let ys = [[0, Math.min(topAt(z0), topAt(z1))]];
+      const roofEdge = Math.min(topAt(z0), topAt(z1));
+      let ys = [[0, roofEdge]];
       for (const [, , y0, y1] of cuts) ys = ys.flatMap(([a, b]) => [[a, Math.min(b, y0)], [Math.max(a, y1), b]].filter(([p, q]) => q - p > 0.01));
       for (const [y0, y1] of ys) {
         cols.push(sheet((u, v, t) => {
           const z = z0 + (z1 - z0) * u;
-          const top = Math.min(y1, topAt(z));
+          const top = Math.abs(y1 - roofEdge) < 0.0001 ? topAt(z) : Math.min(y1, topAt(z));
           t.set(x + e * 0.03 * Math.sin(Math.PI * v), y0 + (top - y0) * v, z);
         }, 1, 4, (z1 - z0) / 2, (y1 - y0) / 2));
       }
@@ -140,7 +141,7 @@ export function buildGreatTent(M) {
   // east: the door; west: high slits under the eaves let the low sun in
   outer.push(...gable(1, [[-door / 2, door / 2, 0, eave + 0.6]]));
   outer.push(...gable(-1, [
-    [-7.4, -5.8, 2.0, 5.2], [-3.2, -1.6, 2.6, 6.6], [1.6, 3.2, 2.6, 6.6], [5.8, 7.4, 2.0, 5.2],
+    [-6.7, -6.45, 2.8, 4.9], [-2.55, -2.3, 3.8, 6.4], [2.3, 2.55, 3.8, 6.4], [6.45, 6.7, 2.8, 4.9],
   ]));
 
   // posts: lacquered red; two rows plus the ridge posts inside each gable
