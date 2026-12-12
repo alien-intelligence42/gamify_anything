@@ -1,83 +1,41 @@
-# 开卷 · unfold:history
+# Gamify Anything
 
-**一个打开就能玩的历史 3D 网页游戏。** 当前可玩章节为《鸿门宴》，玩家以刘邦的视角进入营帐，观察人物和物件，在四幕剧情中作出选择，走向三种结局。
+用同一个浏览器游戏引擎开发不同题材的互动游戏。各学科分别维护自己的内容、场景规则、美术和发布入口。
 
-这一版从头重写，使用 Three.js 在浏览器中实时绘制营帐、人物、材质、灯光、火焰与动画。没有 Unreal、视频模型、视频播放依赖、API 密钥或账号系统。当前采用**暗沉、厚重的东方写实美术方向**，参考《黑神话：悟空》的材质与冷暖氛围。营帐、衣甲、道具和环境纹理由代码构建，人物头部使用许可明确的公开扫描资产。此版本是浏览器可玩的美术原型，模型、动画和光照精度尚不等同于大型商业游戏。
-
-## 打开与分享
-
-直接双击 [`unfold-history/开卷.html`](unfold-history/开卷.html)。约 1.6 MB 的单文件包含全部代码和资源，断网也可运行，不需要安装或登录；需要支持 WebGL 2 的现代浏览器。可以把这个 HTML 发给朋友，让对方下载后用浏览器打开。聊天软件的文件预览通常不支持运行游戏。
-
-要分享一个点击即玩的网址，将 `unfold-history/dist/` 发布到允许匿名访问的静态托管服务即可，入口是 `index.html`。本次尚未重新部署；此前 ChatGPT Sites 工作区不允许互联网公开访问，其旧链接要求登录，不作为公众入口。
-
-本地预览：
-
-```sh
-cd unfold-history
-npm run dev
-```
-
-打开 http://localhost:4173 。已提交构建产物，运行静态预览不需要先安装依赖。
-
-## 玩法
-
-- 鼠标拖动或手指滑动环顾；WASD / 方向键移动；触屏提供方向按钮。
-- 点击人物或物件标记，镜头会前往附近，开启交谈或观察；E 可与视野中的近处对象互动。
-- 「前往目标」引导至当前剧情人物；「手记」记录发现，也提供探索地点导航。
-- 与项伯交谈、察看酒案、观察范增、找到侧门，收集线索并解锁行动。
-- 四幕「赴宴 → 暗潮 → 剑影 → 归途」，选择影响杀机和应变，最终得到「脱身归汉」「险渡一夜」「困于鸿门」之一。剑舞、樊哙入帐和撤离镜头实时演出。
-- 1 / 2 / 3 选择；J 打开手记；Esc 关闭对话或暂停。设置中可切换流畅画质、减弱镜头运动。声音默认关闭，手动开启后播放程序合成环境音。
-- 自动保存每次发现和选择；扉页可继续旅程。存档仅存在当前浏览器，不跨设备同步。存储不可用时仍能完成本次游戏。
-
-历史取材于《史记·项羽本纪》。对白、营帐、时辰和行动细节为文学演绎，非历史考据模型；部分结局是架空推演。当前只实现《鸿门宴》的 3D 体验，尚未实现任意历史文本自动生成 3D 游戏。
-
-## 写实美术与资源
-
-- 使用 PBR 材质区分旧木、青铜、粗布、皮肤与甲片，结合法线、凹凸和粗糙度呈现细节。
-- 冷色环境光与暖火光、动态阴影、烟雾、光束、火光辉光和轻度电影调色共同构成营帐氛围。
-- 人物使用连续衣袍、蒙皮袖子和实例化甲片；头部为扫描网格，添加贴合面部的眼睛、眨眼和交谈转头。头部仍共享基础扫描，未完成每个历史角色的独立雕刻。
-- 精细画质开启阴影、辉光与多重采样；流畅模式降低像素密度并关闭这些额外开销。测试覆盖 Chrome 桌面与手机尺寸模拟，尚未在各型号真机上测性能。
-- 扉页以近景人物与营帐共同构图。进入剧情后人物恢复对应出场位置。
-
-头部模型、颜色贴图与法线贴图来自 **Infinite, 3D Head Scan by Lee Perry-Smith**，经 [Three.js r187 示例库](https://github.com/mrdoob/three.js/tree/r187/examples/models/gltf/LeePerrySmith) 获取，使用 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 授权；原作来源为 Triple Gangers。本项目进行了颈部裁切、比例调整、服饰组合、眼部和材质改动。原许可保存在 `game/assets/head/LICENSE.txt`，游戏设置中也列出署名。这些脸部不是历史人物的真实肖像，也不使用《黑神话：悟空》的游戏资产。
-
-眼部与扫描网格的贴合计算由 `build-eyes.mjs` 在构建时预计算，浏览器直接读取结果；隐藏标签页停止渲染。模型和纹理在构建时直接嵌入脚本，游玩时不向素材站点请求资源，无需网络或账号。水墨版本保留为 `开卷-水墨原型.html`。
-
-## 修改与构建
-
-开发需要 Node.js 和 npm：
-
-```sh
-cd unfold-history
-npm ci
-npm run build:game
-npm test
-```
-
-`npm run build:standalone` 与 `npm run build:game` 相同：生成 `dist/index.html`、`dist/game.js`、`dist/game.css` 和独立的 `开卷.html`。旧名 `入局.html` 跳转至新入口。
-
-源码：
-
-| 文件 | 用途 |
+| 目录 | 用途 |
 | --- | --- |
-| `game/scene.js` | Three.js 场景、程序模型与纹理、动态火光、人物动画、移动及镜头 |
-| `game/actors.js` | 人物衣袍、骨骼袖子、甲片、头饰和动作 |
-| `game/portrait.js`、`game/assets/head/` | 扫描头部与纹理、眼部贴合、离线资源及许可 |
-| `game/surfaces.js` | 木材、粗布、青铜、石材的程序纹理 |
-| `game/cinematic.js` | 动态辉光、电影调色与多重采样 |
-| `game/cinematic.css` | 烟黑、旧金、少量朱砂的界面主题 |
-| `game/main.js` | 交互标记、剧情界面、键鼠触屏操作、存档与环境音 |
-| `game/state.js` | 四幕分支、线索解锁、结局计算、存档校验 |
-| `game/index.html`、`game/style.css` | 游戏界面与响应式样式 |
-| `build-game.mjs` | 本地依赖打包与离线 HTML 生成，无 CDN 请求 |
-| `tests/game.test.mjs` | 81 条完整决策路径、三种结局、线索门槛及异常存档 |
+| [engine/](engine/README.md) | 零运行时依赖的共享引擎 `@gamify/engine`，提供剧情、选择、道具、存档、走位和游戏包工具 |
+| [unfold-history/](unfold-history/README.md) | 开卷。包含游戏大厅、创作工坊、三款横版角色扮演冒险和两款三维游戏 |
+| [examples/math/](examples/math/demo.js) | 月面补给站。只用原生 JS、CSS 和共享引擎实现的一道可玩的数学题 |
 
-使用 Three.js（MIT）和 esbuild（MIT）；运行库许可保留在生成的脚本中。头部资产按上述 CC BY 3.0 授权使用；游玩期间没有外部素材下载。
+## 在本机玩
 
-## 保留的早期原型
+在仓库根目录使用 Node.js 22。运行以下命令后打开[开卷游戏大厅](http://127.0.0.1:4174/)，或直接进入[完璧归赵](http://127.0.0.1:4174/games/wanbi/)和[创作工坊](http://127.0.0.1:4174/studio/)。
 
-- `开卷-电影原型.html` / `dist/video.html`：旧版互动电影，包含 19 段代码渲染 MP4。`npm run build:film` 重建电影原型，不覆盖新 3D 入口。
-- `开卷-文字版.html` / `dist/text.html`：旧文字版，包含四个历史剧本；`npm run build:text` 重建。
-- `render-film.py`、`requirements-render.txt`、`video-production/`：旧视频生成工具，新网页游戏不使用它们。修改旧影片时按 `requirements-render.txt` 安装 Python 依赖，再运行 `python3 render-film.py`。
+```sh
+npm ci
+npm run preview:pages
+```
 
-旧版存储标识保持不变，新 3D 版使用独立的 `unfold-history-3d-v1` 存档，互不覆盖。
+要体验共享引擎在另一种题材上的用法，在另一个终端运行 `npm run preview:math`，打开[月面补给站](http://127.0.0.1:4175/)。这个例子不需要安装依赖或打包。两款游戏都可以点击目标走近，再点行动确认，也可以用 A、D 和 E。
+
+| 开卷 · 完璧归赵 | 数学示例 · 月面补给站 |
+| --- | --- |
+| ![蔺相如在秦王和舆图之间寻找国书](unfold-history/previews/wanbi.webp) | ![补给车需要选对算式领取电量](examples/math/preview.webp) |
+
+## 添加内容
+
+- 在**已有题材**里添加新游戏时，沿用该项目的游戏包格式。例如给开卷添加典故，按[游戏包指南](unfold-history/games/README.md)把 `game.json` 放在 `unfold-history/games/<id>/` 即可。
+- 要支持**新学科**，可以创建与 `engine/` 平级的 `unfold-math/` 项目。根目录的 npm workspaces 已包含 `unfold-*`。在新项目的 `package.json` 中声明 `"@gamify/engine": "file:../engine"`，从根目录运行 `npm install` 更新锁文件。参考[引擎接口](engine/README.md)和[数学示例](examples/math/)，自行定义规则、内容和画面。
+
+## 测试与发布
+
+```sh
+npm run test:engine                  # 只测共享引擎
+npm test                             # 运行各工作区测试
+npm run build                        # 构建各工作区提供的独立版本
+npm run build:pages                  # 生成当前发布的游戏站点
+node unfold-history/scripts/check-pages.mjs --static
+```
+
+[GitHub Actions](.github/workflows/pages.yml) 在 PR 中执行测试、构建和链接检查。合并到 `main` 后发布 `unfold-history/_site/`，保留已有的 `games/<id>/` 和 `studio/` 网址。当前数学示例仅供本机演示。新增工作区不会自动公开，首次启用站点见 [Pages 设置](unfold-history/README.md#使用-github-pages-发布)。

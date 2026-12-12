@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Six public training examples adapted as playable reasoning levels. This selected practice set is not a complete benchmark or a held-out evaluation.",
+  "importer": "scripts/import-reasoning-levels.py",
+  "reproduce": "python3 scripts/import-reasoning-levels.py --check",
+  "hashAlgorithm": "SHA-256 over exact upstream file bytes; GSM8K recordSha256 excludes the line-ending byte(s).",
+  "translationNotice": "Chinese questions and solutions are project translations, not official dataset text. Device titles and instructions are project additions. Original English questions, original annotated solutions, and all selected ARC input/output grids are preserved.",
+  "sources": {
+    "gsm8k": {
+      "dataset": "GSM8K",
+      "repository": "https://github.com/openai/grade-school-math",
+      "commit": "3101c7d5072418e28b9008a6636bde82a006892c",
+      "split": "train",
+      "license": "MIT",
+      "attribution": "Copyright (c) 2021 OpenAI",
+      "paper": "https://arxiv.org/abs/2110.14168",
+      "licensePath": "LICENSE",
+      "licenseLocalPath": "licenses/GSM8K-LICENSE.txt",
+      "licenseSha256": "86bbb73e855821d7c401912fd4bf82e34313e6e3b6fd6f909f2b6cc9e209a53b",
+      "files": [
+        {
+          "path": "grade_school_math/data/train.jsonl",
+          "sha256": "17f347dc51477c50d4efb83959dbb7c56297aba886e5544ee2aaed3024813465",
+          "rowIndices": [0, 1, 2]
+        }
+      ],
+      "sourceIdConvention": "The upstream JSONL has no problem ID field. train:N identifies the exact zero-based row at the pinned commit; source.line is its one-based text line. These are locators, not invented upstream IDs."
+    },
+    "arc": {
+      "dataset": "ARC-AGI-1",
+      "repository": "https://github.com/fchollet/ARC-AGI",
+      "commit": "399030444e0ab0cc8b4e199870fb20b863846f34",
+      "split": "training",
+      "license": "Apache-2.0",
+      "attribution": "François Chollet, Abstraction and Reasoning Corpus for Artificial General Intelligence v1",
+      "paper": "https://arxiv.org/abs/1911.01547",
+      "licensePath": "LICENSE",
+      "licenseLocalPath": "licenses/ARC-AGI-LICENSE.txt",
+      "licenseSha256": "b3a161754ffc20840ccf92aec0fe464fbbcf42f14c22f78a3ec2e98fca3864ca",
+      "files": [
+        { "path": "data/training/0d3d703e.json", "sha256": "2f973e8ba82c693bb2745c27cf7bb99f903aca27571de1333bc7a36f47c85865" },
+        { "path": "data/training/3c9b0459.json", "sha256": "5f71ebc352e3d8264efe8d10ce7eb0605ffe38fb4b6f94d359e091624af6f826" },
+        { "path": "data/training/5582e5ca.json", "sha256": "078a2e47aebcc8f8060312107dc22abde57fc73a632cde723b1e2c73f4ebbaea" }
+      ],
+      "selection": "Three distinct public training tasks, each with one test pair and 3×3 grids. Every original demonstration and test pair, including the official output, is retained. Titles and pre-solve instructions do not reveal the transformation."
+    }
+  }
+}

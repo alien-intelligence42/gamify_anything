@@ -1,0 +1,197 @@
+/* The play surface fills the viewport. Narrative and controls share a single
+   low dock, leaving the walkable scene clear of modal overlays. */
+.in-play { --gilt:#ffdf9e; --gutter:clamp(18px,4vw,78px); background:#10171a; }
+.in-play::before, .in-play::after, .in-play .mast .brand { display:none }
+:where(.reader, .reader *, .walkway *) { box-sizing:border-box }
+:where(.reader, .walkway) [hidden] { display:none!important }
+:where(.reader) :where(h1,h2,p) { margin:0 }
+:where(.reader) :where(a,button) {
+  display:inline-flex;align-items:center;justify-content:center;gap:.55em;cursor:pointer;
+  color:inherit;background:none;text-decoration:none;font:inherit;border:0;padding:0
+}
+:where(.reader, .dialog-head) .icon { width:1.25em;height:1.25em;flex:none }
+.reader { text-wrap:pretty;overflow-wrap:anywhere }
+.reader .game-links, .reader .game-footer { display:flex;align-items:center;justify-content:space-between }
+.reader .game-footer span { opacity:.8 }
+.reader .narrative h2 { outline:0 }
+.reader .narrative h2 small { display:inline-block;font:600 13px/1.5 var(--serif,serif);letter-spacing:.15em;padding:2px 6px 2px 8px;border-radius:2px;margin-right:15px }
+.reader .scene-text { white-space:pre-line }
+.reader .narrative .result { padding-left:12px;border-left:2px solid }
+.in-play .mast, .reader .game-links {
+  position:absolute;top:max(10px,env(safe-area-inset-top));z-index:5;color:#fff5db;
+  text-shadow:0 1px 6px #110907,0 1px 2px #110907;
+}
+.in-play .mast { right:var(--gutter,4vw);padding:0 }
+.in-play .mast nav, .reader .game-links { gap:clamp(14px,1.8vw,32px);text-shadow:inherit }
+.in-play .mast nav button, .in-play .mast nav a, .reader .game-links, .reader .game-footer { font:500 14px/1.4 var(--sans,sans-serif);filter:none;letter-spacing:.04em }
+.in-play .mast nav i { background:#fff6 }
+.in-play .mast nav button[aria-label] { font-size:17px }
+.reader .game-links { left:var(--gutter,4vw);margin:0 }
+.reader .game-links span { display:none }
+.reader .game-links :is(button,a), .in-play .mast nav :is(button,a) { min-height:40px }
+.reader .game-links > :first-child { border-right:1px solid #ffeec53b;padding-right:1.8vw }
+.in-play :is(.mast,.reader) :is(a,button):hover { color:var(--gilt,#ffdf9e) }
+.in-play :is(.mast,.reader) :is(a,button):focus-visible { outline:2px solid var(--gilt,#ffdf9e);outline-offset:2px }
+.in-play .reader { margin:0;width:100%;color:#fff4dc;min-height:100%;display:flex;flex-direction:column }
+.reader .chapter { flex:auto;display:flex;flex-direction:column;overflow:visible;border-radius:0;box-shadow:none }
+.stage {
+  flex:1 0 auto;position:relative;isolation:isolate;min-height:clamp(365px,56dvh,1050px);
+  overflow:hidden;cursor:crosshair;user-select:none;container-type:size;
+  background:#373334 var(--backdrop,none) 50% 78%/cover no-repeat;
+}
+.stage::before, .stage::after { content:"";position:absolute;inset:0;pointer-events:none }
+.stage::before { z-index:1;background:linear-gradient(#0c0e13ce,transparent 29%,transparent 81%,#10171a 100%),
+  radial-gradient(ellipse at 50% 52%,transparent 52%,#140d104f) }
+.stage::after { z-index:4;background:#161919;opacity:0;animation:open-scene .55s ease-out }
+@keyframes open-scene { from { opacity:.55 } }
+.stage .intro {
+  position:absolute;inset:max(68px,calc(48px + env(safe-area-inset-top))) auto auto var(--gutter,4vw);
+  text-shadow:0 2px 8px #120907,0 1px 2px #120907;width:auto;
+  z-index:3;color:#fff6e4;pointer-events:none;max-width:min(84%,740px);
+}
+.stage .intro h1 { font:400 clamp(32px,3.5vw,60px)/1.2 var(--brush,serif);margin:0 0 5px;letter-spacing:.09em }
+.stage .intro span { color:#fff4d6;letter-spacing:.06em;font:500 clamp(13px,1.1vw,17px)/1.7 var(--serif,serif) }
+.stage .intro i { display:inline-block;height:.85em;width:1px;background:#ffedc99e;margin:0 .8em;vertical-align:-.05em }
+.stage .pocket {
+  position:absolute;right:var(--gutter,4vw);top:75px;color:var(--gilt,#ffdf9e);background:#0c0e13b5;
+  border:1px solid #ebcf885e;border-radius:3px;padding:6px 14px;z-index:2;font:500 14px var(--serif,serif)
+}
+.walkway { position:absolute;inset:0;z-index:2 }
+.walkway .pawn, .stage .walkway button.encounter {
+  --size:min(34%,15vw);position:absolute;bottom:17%;height:var(--size);width:auto;aspect-ratio:3/4;
+  display:block;translate:-50% 0;padding:0;min-height:0;min-width:0;margin:0;background:none;border:0;cursor:pointer;
+  filter:drop-shadow(0 5px 4px #140a093d);text-shadow:none;line-height:1
+}
+.walkway .player { pointer-events:none;z-index:2;bottom:14.5%;--size:min(35%,15.5vw) }
+.walkway .sprite { display:block;width:100%;height:100%;pointer-events:none;transform-origin:50% 100% }
+.walkway .mirror, .player.west .sprite { transform:scaleX(-1) }
+.stage .walkway .encounter.thing { --size:min(23%,12vw);aspect-ratio:1 }
+.stage .walkway .encounter.large { --size:min(35%,21vw) }
+.stage .walkway .encounter.pickup { --size:min(17%,9vw);bottom:13.5% }
+.encounter::before {
+  content:"";position:absolute;inset:78% -12% -12%;border-radius:50%;
+  background:radial-gradient(closest-side,#ffd776ab,transparent);mix-blend-mode:screen
+}
+.walkway .tag {
+  position:absolute;bottom:calc(100% + 24px);left:50%;translate:-50% 0;
+  display:flex;align-items:center;justify-content:center;min-width:68px;width:max-content;
+  background:linear-gradient(#2c211be6,#1b1813ec);color:#ffe8b5;
+  padding:7px 14px;border:1px solid #d5b87e;border-radius:3px;
+  font:600 15px/1.3 var(--serif,serif);letter-spacing:.1em;
+  white-space:nowrap;box-shadow:inset 0 0 0 2px #211b1688,0 3px 12px #0d0b0977
+}
+.walkway .pickup .tag { color:#fff8dd;background:#924723eb }
+.walkway .pickup b { border:0;color:inherit;padding:0 .3em 0 0 }
+.walkway .locked .tag::before { content:'◇';margin-right:.35em;color:#f2c074 }
+.walkway .tag i, .walkway .pointer {
+  position:absolute;left:50%;top:calc(100% + 9px);width:10px;height:10px;translate:-50% 0;rotate:45deg;
+  border:1px solid #fff5bd;box-shadow:0 0 9px #ffcb53,0 0 2px #2b180c;background:#ffcf68;
+  animation:beckon 1.8s ease-in-out infinite
+}
+.walkway .pointer { rotate:0deg;top:-18px;width:16px;height:10px;border:0;background:#fff9e0;clip-path:polygon(0 0,100% 0,50% 100%) }
+.walkway .encounter:is(:hover,:focus-visible,.close) .tag { color:#352819;background:linear-gradient(#fff0c3,#e4b769);border-color:#fff8e6;box-shadow:0 1px 18px #ffca7e91 }
+.walkway .encounter:is(:hover,.close) .sprite { filter:drop-shadow(0 0 7px #ffda80a1) }
+.walkway .used .sprite { animation:use-object .42s ease-out }
+@keyframes use-object { 48% { filter:drop-shadow(0 0 18px #ffda80) brightness(1.45);translate:0 -5% } }
+@keyframes beckon { 50% { translate:-50% 5px } }
+
+.reader .narrative {
+  display:grid;grid-template-columns:1fr min(30vw,395px);gap:4vw;align-items:center;
+  background:#10171a;padding:0 var(--gutter,4vw) 16px;animation:none;position:relative;
+}
+.reader .narrative h2 { color:#ffedce;font:500 clamp(23px,2vw,32px)/1.35 var(--serif,serif);letter-spacing:.07em }
+.reader .narrative h2 small { color:var(--gilt,#ffdf9e);border:1px solid #b9956266;font-size:13px;vertical-align:.29em }
+.reader .narrative .scene-text, .reader .narrative .result { max-width:62em;font:400 clamp(16px,1.22vw,21px)/1.8 var(--serif,serif);letter-spacing:.05em;color:#e7dece;margin:9px 0 0 }
+.reader .narrative .result { color:#dbbc86;font-size:15px;line-height:1.55;border-color:#ca9956 }
+.reader .controls, .reader .end-actions {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  font:500 15px/1.55 var(--sans,sans-serif);text-align:center;color:#f3d9aa;border:none;margin:0;padding:0
+}
+.controls .bindings { color:#bbb3a6;font-size:13px }
+.controls kbd { border:1px solid #dfcfac70;border-radius:4px;margin:0 3px;display:inline-block;font:500 14px/23px var(--sans,sans-serif);width:24px;text-align:center }
+.in-play .reader .controls button, .in-play .reader .end-actions .primary {
+  padding:15px 20px;border:1px solid #ffdf9f8c;border-radius:4px;color:#fff5d5;width:100%;
+  background:linear-gradient(120deg,#93412d,#763320);box-shadow:inset 0 0 0 3px #5e1c1266;
+  font:600 18px/1.6 var(--serif,serif);text-align:left;letter-spacing:.05em
+}
+.controls kbd { flex:none }
+.controls .bindings kbd:last-child { margin-left:12px }
+.controls button:hover, .end-actions button:hover { filter:brightness(1.16) }
+.reader .end-actions p, .in-play .reader .end-actions .secondary { color:#eccf96;margin:0;height:auto;min-height:0;border:none;background:none;font:500 15px var(--serif,serif) }
+.reader .game-footer { margin:0 var(--gutter,4vw);padding:7px 0 max(9px,env(safe-area-inset-bottom));border-top:1px solid #d1b88630;color:#c9bba5 }
+.reader .game-footer button { min-height:32px }
+.reader .game-footer span { font-size:12px }
+.atmosphere { pointer-events:none;position:absolute;inset:0;overflow:hidden }
+.atmosphere i { --pace:12s;display:block;position:absolute;width:3px;height:3px;
+  border-radius:50%;background:#fffbcf;box-shadow:0 0 5px #ffda5f;animation:glow calc(var(--speed) * var(--pace)) infinite ease-in-out }
+.fireflies i { --pace:6s;width:4px;height:4px;background:#ffe978;box-shadow:0 0 10px 3px #ffbf40 }
+.stars i { --pace:3s;animation-name:twinkle }
+.mist i { height:25%;width:67%;background:#fffcf5;filter:blur(37px);animation-name:veil }
+.petals i, .snow i, .rain i { --pace:9s;top:-5%!important;animation-name:fall;animation-timing-function:linear }
+.petals i { width:10px;height:6px;border-radius:75% 8%;background:#ffbbc8;box-shadow:0 0 3px #fff6e6 }
+.snow i { width:5px;height:5px;background:white;box-shadow:none }
+.rain i { --pace:.85s;width:1px;height:24px;border-radius:0;box-shadow:none;background:linear-gradient(transparent,#d7edff8a);animation-name:rainfall }
+@keyframes glow { 0%,100% {opacity:0} 35%,70% {opacity:.9} 50% {translate:2vw -5cqh} 100% {translate:-1vw -10cqh} }
+@keyframes twinkle { 0%,100% {opacity:.2} 60% {opacity:1} }
+@keyframes fall { from { transform:translate(0,0) rotate(30deg) } 35% {transform:translate(5vw,39cqh) rotate(187deg)} to {transform:translate(-2vw,112cqh) rotate(435deg)} }
+@keyframes rainfall { from {transform:translate(6vw,0) rotate(13deg)} to {transform:translate(-5vw,115cqh) rotate(13deg)} }
+@keyframes veil {0%,100% {opacity:0} 50% {translate:-32vw 0;opacity:.16}}
+
+@media (max-width:850px), (max-aspect-ratio: 1/1) {
+  .reader .narrative { grid-template-columns:1fr;gap:15px;padding-bottom:12px }
+  .reader .narrative .scene-text { font-size:16px;line-height:1.7 }
+  .reader .narrative .result { font-size:14px }
+  .reader .controls, .reader .end-actions { gap:8px;min-height:54px;font-size:14px }
+  .reader .controls .bindings { display:none }
+  .reader .controls .directions { border:1px solid #e5c38b38;padding:11px;width:100%;border-radius:4px }
+  .in-play .reader .controls button, .in-play .reader .end-actions .primary { padding:10px 15px;font-size:16px;justify-content:center }
+  .reader .end-actions { flex-direction:row;flex-wrap:wrap }
+  .reader .end-actions p { flex-basis:100% }
+  .reader .end-actions .primary { max-width:55% }
+  .reader .end-actions .secondary { padding-inline:2px }
+  .stage .intro { top:53px;max-width:90% }
+  .stage .intro span { font-size:13px;line-height:1.5 }
+  .stage .intro h1 { font-size:32px }
+  .stage .pocket { top:57px;font-size:12px;padding:5px 8px }
+  .walkway .pawn, .stage .walkway button.encounter { --size:min(34%,23vw) }
+  .walkway .player { --size:min(35%,24vw) }
+  .stage .walkway .encounter.thing { --size:min(26%,20vw) }
+  .stage .walkway .encounter.large { --size:min(34%,27vw) }
+  .stage .walkway .encounter.pickup { --size:min(16%,14vw) }
+  .walkway .tag { min-width:42px;font-size:13px;padding:6px 8px;max-width:26vw;white-space:normal }
+  .in-play .mast nav, .reader .game-links { gap:12px }
+  .reader .game-links, .in-play .mast nav button, .in-play .mast nav a { font-size:13px;letter-spacing:0 }
+  .reader .game-links > :first-child { padding-right:9px }
+  .in-play .mast nav .icon { display:block }
+  .in-play .mast nav [data-do=library], .in-play .mast nav a, .in-play .mast nav i { display:none }
+  .in-play .mast nav button[aria-label] { font-size:16px }
+  .reader .game-links { max-width:none }
+  .reader .game-links .icon { display:none }
+}
+@media (max-width:380px) {
+  .in-play .mast nav,.reader .game-links { gap:8px }
+  .reader .game-links, .in-play .mast nav button { font-size:12px }
+  .stage .intro h1 {font-size:27px}
+  .walkway .tag { font-size:12px;letter-spacing:0 }
+  .reader .narrative .scene-text { font-size:15px }
+}
+@media (orientation:landscape) and (max-height:530px) {
+  .stage { min-height:max(230px,61dvh) }
+  .stage .intro { top:10px;left:50%;translate:-50% 0;max-width:34%;text-align:center }
+  .stage .intro h1 { font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+  .stage .intro span { font-size:12px;display:block;line-height:1.3;max-height:2.6em;overflow:auto;pointer-events:auto }
+  .stage .pocket { top:43px;font-size:11px;right:4vw }
+  .walkway .pawn,.stage .walkway button.encounter { --size:min(31%,16vw) }
+  .walkway .player { --size:min(32%,16vw) }
+  .stage .walkway .encounter.large { --size:min(29%,21vw) }
+  .reader .game-footer { padding:0 }
+  .reader .narrative { grid-template-columns:1fr 30%;gap:2vw }
+  .reader .narrative .scene-text { font-size:14px;line-height:1.5 }
+  .reader .narrative h2 { font-size:20px }
+  .reader .narrative .result { font-size:12px }
+  .walkway .tag { padding:4px 8px;font-size:12px }
+}
+@media (pointer:coarse) { .controls kbd, .controls .bindings { display:none } }
+@media (prefers-reduced-motion:reduce) {
+  .stage::after, .walkway .tag i, .walkway .pointer, .walkway .used .sprite { animation:none }
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>开卷 · 文字游戏工坊</title>
+<meta name="description" content="把你写下的故事、典故与随笔改编成角色扮演游戏。亲历选择，探索多种结局。">
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;background:#0b0d0f;color:#e8e4da;overflow:hidden}
+#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0b0d0f;z-index:50;font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif}
+.boot-mark{font:900 clamp(44px,10vw,104px)/1 'Noto Serif SC','Songti SC','STSong',serif;letter-spacing:.3em;margin-right:-.3em}
+.boot-sub{font:500 12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#8d9aa3}
+.boot-bar{width:min(320px,70vw);height:2px;background:#23282c}.boot-bar i{display:block;height:100%;width:0;background:#ffb347;transition:width .25s}</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="view" tabindex="0"></canvas>
+  <div id="ui"></div>
+  <div id="boot">
+    <div class="boot-mark">鸿门</div>
+    <div class="boot-sub" id="boot-msg">开卷</div>
+    <div class="boot-bar"><i id="boot-fill"></i></div>
+  </div>
+</div>
+<!--APP-->
+</body>
+</html>

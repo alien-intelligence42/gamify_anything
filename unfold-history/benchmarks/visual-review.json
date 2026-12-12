@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "title": "鸿门 · 闯帐：人工画面验收",
+  "status": "unreviewed",
+  "evidence": "staged-visual-only",
+  "instructions": "结合固定截图及另行录制的真实操作视频逐项验收。像素比较通过、更新基线均不表示真实感合格。不要将此文件的待审项自动改为通过。",
+  "allowedStatuses": ["unreviewed", "pass", "fail", "not-applicable"],
+  "reviewer": null,
+  "reviewedAt": null,
+  "criteria": [
+    {
+      "id": "human-anatomy",
+      "views": ["hero", "king"],
+      "requirement": "近景中头身比例、颧骨与下颌、眼球和眼睑位置可信；面部无脱离的眼睛、尖锥状胡须或穿插。",
+      "status": "unreviewed",
+      "notes": "",
+      "evidencePaths": []
+    },
+    {
+      "id": "material-separation",
+      "views": ["gate", "hero", "king"],
+      "requirement": "皮肤、布、皮革、铁甲和木盾的反射不同；甲片保持薄平层叠形态，湿润效果不把全身变成塑料或金属。",
+      "status": "unreviewed",
+      "notes": "",
+      "evidencePaths": []
+    },
+    {
+      "id": "prop-contact",
+      "views": ["gate", "hero"],
+      "requirement": "握盾手位于盾后，手指环绕握把；戟杆同时经过持握手，兵器、袖口、盾和身体没有明显穿模。",
+      "status": "unreviewed",
+      "notes": "",
+      "evidencePaths": []
+    },
+    {
+      "id": "ground-contact",
+      "views": ["gate"],
+      "requirement": "站立角色鞋底与地面接触，阴影帮助定位；动作视频另查滑步、碰撞后瞬移和浮空，固定截图不能覆盖这些问题。",
+      "status": "unreviewed",
+      "notes": "",
+      "evidencePaths": []
+    },
+    {
+      "id": "visual-readability",
+      "views": ["gate", "hero", "king"],
+      "requirement": "雨夜下能辨认通路、敌人动作及人物表情；帐内人物与背景分离，亮部不溢出，暗部保有必要细节。",
+      "status": "unreviewed",
+      "notes": "",
+      "evidencePaths": []
+    },
+    {
+      "id": "mobile-title-layout",
+      "views": ["title"],
+      "requirement": "移动端首屏主操作完整可见且可点，说明文字可读，无水平溢出或控件相互遮挡。仅审扉页，不代表移动端玩法已验收。",
+      "status": "unreviewed",
+      "notes": "",
+      "evidencePaths": []
+    },
+    {
+      "id": "art-direction-and-realism",
+      "views": ["gate", "hero", "king"],
+      "requirement": "人工判断角色和环境是否达到本轮约定的非像素、可信且有冲击力标准；保留不足和参考依据，不将像素不变等同于品质达标。",
+      "status": "unreviewed",
+      "notes": "",
+      "evidencePaths": []
+    }
+  ]
+}

@@ -10,3 +10,7 @@ node_modules/
 .venv/
 __pycache__/
 *.py[cod]
+unfold-*/benchmark-results/
+unfold-*/benchmarks/baselines/
+unfold-*/_site/
+unfold-*/.site-build-*/

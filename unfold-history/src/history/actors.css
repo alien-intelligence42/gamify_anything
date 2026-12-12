@@ -1,0 +1,76 @@
+/* All pivots use the actor's 180 × 240 SVG viewBox. */
+.ink-actor {
+  display: block;
+  height: 100%;
+  width: auto;
+  overflow: visible;
+  pointer-events: none;
+  --ia-step: .48s;
+}
+.ink-actor g { transform-box: view-box; }
+.ia-near, .ia-far { transform-origin: 86px 141px; }
+.ia-near { transform: rotate(8deg); --ia-phase: 0s; }
+.ia-far { transform: rotate(-8deg); --ia-phase: calc(-.5 * var(--ia-step)); }
+.ia-shin { transform-origin: 86px 184px; }
+.ia-foot { transform-origin: 86px 222px; }
+.ia-near .ia-foot { transform: rotate(-8deg); }
+.ia-far .ia-foot { transform: rotate(8deg); }
+.ia-body { transform-origin: 85px 137px; animation: ia-breathe 3.8s infinite ease-in-out; }
+.ia-head { transform-origin: 96px 75px; animation: ia-watch 6s infinite ease-in-out; }
+.ia-blink { transform-origin: 109px 50px; animation: ia-wink 5.2s infinite; }
+.ia-arm { transform-origin: 78px 87px; }
+.ia-rear { transform-origin: 104px 86px; }
+.ia-tail, .ia-ribbon { transform-origin: 78px 75px; animation: ia-wind 3.4s ease-in-out infinite; }
+.ia-ribbon { animation-duration: 2.2s; animation-delay: -.6s; }
+.ia-hem { transform-origin: 86px 126px; animation: ia-wind 4.3s ease-in-out infinite; }
+.ia-light { transform-origin: 119px 129px; animation: ia-swing 2.4s ease-in-out infinite; }
+.ia-charm { transform-origin: 92px 129px; animation: ia-swing 3.2s ease-in-out infinite; }
+
+@keyframes ia-breathe { 50% { transform: translateY(-1.2px) rotate(-.8deg); } }
+@keyframes ia-watch { 10%, 60% { transform: rotate(-2deg); } 72%, 90% { transform: rotate(3deg); } }
+@keyframes ia-wink { 0%, 36%, 39%, 100% { transform: scaleY(1); } 37.5% { transform: scaleY(.1); } }
+@keyframes ia-wind { 50% { transform: rotate(3deg); } }
+@keyframes ia-swing { 20% { transform: rotate(-5deg); } 75% { transform: rotate(4deg); } }
+
+.pawn.walking .ia-stride { animation: ia-rise var(--ia-step) linear infinite; }
+.pawn.walking .ia-body { animation: ia-lean var(--ia-step) ease-in-out infinite; }
+.pawn.walking :is(.ia-near, .ia-far) { animation: ia-thigh var(--ia-step) var(--ia-phase) linear infinite; }
+.pawn.walking .ia-shin { animation: ia-knee var(--ia-step) var(--ia-phase) linear infinite; }
+.pawn.walking .ia-foot { animation: ia-ankle var(--ia-step) var(--ia-phase) linear infinite; }
+.pawn.walking .ia-hem { animation: ia-fan var(--ia-step) ease-in-out infinite; }
+.pawn.walking .ia-arm { animation: ia-arm-step var(--ia-step) ease-in-out infinite; }
+.pawn.walking .ia-rear { animation: ia-arm-step var(--ia-step) calc(-.5 * var(--ia-step)) ease-in-out infinite; }
+.pawn.walking :is(.ia-light, .ia-charm) { animation: ia-swing var(--ia-step) linear infinite; }
+.pawn.walking :is(.ia-ribbon, .ia-tail) { animation: ia-stream var(--ia-step) ease-in-out infinite; }
+
+/* Heel strike, stance, toe-off, then knee lift. Opposite legs share a half-cycle delay. */
+@keyframes ia-rise { 0%, 50%, 100% { transform: translateY(7px); } 25%, 75% { transform: translateY(0); } }
+@keyframes ia-lean { 0%, 100% { transform: rotate(5deg); } 50% { transform: rotate(2deg); } }
+@keyframes ia-thigh {
+  0%, 100% { transform: rotate(-31deg); } 25% { transform: rotate(-6deg); }
+  50% { transform: rotate(21deg); } 64% { transform: rotate(4deg); } 80% { transform: rotate(-25deg); }
+}
+@keyframes ia-knee {
+  0%, 100% { transform: rotate(8deg); } 25%, 50% { transform: rotate(11deg); }
+  64% { transform: rotate(52deg); } 78% { transform: rotate(58deg); }
+}
+@keyframes ia-ankle {
+  0%, 100% { transform: rotate(15deg); } 25% { transform: rotate(-5deg); }
+  50% { transform: rotate(-20deg); } 64%, 80% { transform: rotate(-22deg); }
+}
+@keyframes ia-fan { 0%, 100% { transform: rotate(6deg); } 50% { transform: rotate(-3deg); } }
+@keyframes ia-stream { 0%, 100% { transform: rotate(6deg); } 50% { transform: rotate(14deg); } }
+@keyframes ia-arm-step { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(-12deg); } }
+
+.pawn.acting .ia-body { animation: ia-bow .42s ease-in-out; }
+.pawn.acting .ia-head { animation: ia-nod .42s ease-in-out; }
+.pawn.acting .ia-arm { animation: ia-gesture .42s ease-in-out; }
+.pawn.acting .ia-light { animation: ia-lift .42s ease-in-out; }
+@keyframes ia-bow { 50% { transform: translateX(3px) rotate(9deg); } }
+@keyframes ia-nod { 40%, 58% { transform: rotate(8deg); } }
+@keyframes ia-gesture { 45%, 60% { transform: rotate(-29deg); } }
+@keyframes ia-lift { 45%, 60% { transform: rotate(21deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-actor g { animation: none !important; }
+}
