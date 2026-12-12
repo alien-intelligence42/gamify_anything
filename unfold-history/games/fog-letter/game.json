@@ -22,7 +22,28 @@
           "effect": "船长的声音发紧。他面前有两座一模一样的灯塔。",
           "to": 2
         }
-      ]
+      ],
+      "scene": {
+        "place": "radio",
+        "hero": "keeper",
+        "weather": "rain",
+        "item": {
+          "name": "频道表",
+          "kind": "map",
+          "note": "值班表背面记着各船的频道。末班渡轮那一行，母亲用红笔画过一个圈。",
+          "unlock": 1
+        },
+        "targets": [
+          {
+            "name": "旧电台",
+            "kind": "radio"
+          },
+          {
+            "name": "船台",
+            "kind": "console"
+          }
+        ]
+      }
     },
     {
       "title": "少了一拍",
@@ -38,7 +59,22 @@
           "effect": "你一路走到塔底，门外就是废弃了七年的小码头。",
           "to": 4
         }
-      ]
+      ],
+      "scene": {
+        "place": "radio",
+        "hero": "keeper",
+        "weather": "rain",
+        "targets": [
+          {
+            "name": "蓝铁盒",
+            "kind": "box"
+          },
+          {
+            "name": "对讲机",
+            "kind": "radio"
+          }
+        ]
+      }
     },
     {
       "title": "两束光",
@@ -54,7 +90,22 @@
           "effect": "你让白屿的灯连闪五次，数到六，船长又叫了起来。",
           "to": 5
         }
-      ]
+      ],
+      "scene": {
+        "place": "radio",
+        "hero": "keeper",
+        "weather": "mist",
+        "targets": [
+          {
+            "name": "旧信",
+            "kind": "letter"
+          },
+          {
+            "name": "塔灯",
+            "kind": "lamp"
+          }
+        ]
+      }
     },
     {
       "title": "写给值班员",
@@ -70,7 +121,22 @@
           "effect": "港口派出两条船，一条接应渡轮，一条前往北礁。",
           "to": 7
         }
-      ]
+      ],
+      "scene": {
+        "place": "radio",
+        "hero": "keeper",
+        "weather": "mist",
+        "targets": [
+          {
+            "name": "塔灯",
+            "kind": "lamp"
+          },
+          {
+            "name": "海图",
+            "kind": "map"
+          }
+        ]
+      }
     },
     {
       "title": "系在岸边的船",
@@ -86,7 +152,22 @@
           "effect": "收到港口的应答，你沿着脚印绕到了塔后。",
           "to": 9
         }
-      ]
+      ],
+      "scene": {
+        "place": "pier",
+        "hero": "keeper",
+        "weather": "rain",
+        "targets": [
+          {
+            "name": "雾号开关",
+            "kind": "console"
+          },
+          {
+            "name": "对讲机",
+            "kind": "radio"
+          }
+        ]
+      }
     },
     {
       "title": "另一端的你",
@@ -102,7 +183,22 @@
           "effect": "你拉响了雾号。十秒，二十秒，雾里没有回声。",
           "to": 11
         }
-      ]
+      ],
+      "scene": {
+        "place": "radio",
+        "hero": "keeper",
+        "weather": "rain",
+        "targets": [
+          {
+            "name": "公共频道",
+            "kind": "radio"
+          },
+          {
+            "name": "雾号开关",
+            "kind": "console"
+          }
+        ]
+      }
     },
     {
       "title": "多出来的声音",
@@ -118,7 +214,22 @@
           "effect": "你跑到栈桥尽头，最后一名乘客正提着箱子下船。",
           "to": 13
         }
-      ]
+      ],
+      "scene": {
+        "place": "radio",
+        "hero": "keeper",
+        "weather": "stars",
+        "targets": [
+          {
+            "name": "旧电台",
+            "kind": "radio"
+          },
+          {
+            "name": "母亲的信",
+            "kind": "letter"
+          }
+        ]
+      }
     },
     {
       "title": "一卷磁带",
@@ -134,47 +245,110 @@
           "effect": "日志泡透了，你把纸页一张张铺在灯室地板上。",
           "to": 15
         }
-      ]
+      ],
+      "scene": {
+        "place": "pier",
+        "hero": "keeper",
+        "weather": "mist",
+        "targets": [
+          {
+            "name": "磁带盒",
+            "kind": "box"
+          },
+          {
+            "name": "值班日志",
+            "kind": "book"
+          }
+        ]
+      }
     },
     {
       "title": "漂流的船",
       "text": "渡轮顺着雾号靠了岸。你在天亮后找回那条空船，录音机里只剩潮声。七年里第一次，母亲的船号从失踪名册上划掉了。你在码头给它续交了一年的泊位费。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "pier",
+        "hero": "keeper",
+        "weather": "mist",
+        "targets": []
+      }
     },
     {
       "title": "迟到的交班",
       "text": "一位浑身湿透的老妇人正在塔后拧干衣袖。她抬起头，笑着说你长高了。对讲机里传来渡轮安全靠岸的消息。你问她去了哪里，她指了指海面，「才出去半拍呀。」",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "pier",
+        "hero": "keeper",
+        "weather": "rain",
+        "targets": []
+      }
     },
     {
       "title": "第四十七人",
       "text": "渡轮在领航员的陪同下靠岸。清早，你把那段假指令放慢，听见背景里有人在点名。第四十七个名字是林岚。你翻开乘客名册，末行有一道刚被擦掉的铅笔印。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "radio",
+        "hero": "keeper",
+        "weather": "mist",
+        "targets": []
+      }
     },
     {
       "title": "雾散之前",
       "text": "渡轮从雾里缓缓驶出，甲板上站满了人。船长说，他们只听见一处雾号。次日，港口派人登上北礁，拆掉了一套老旧的转播设备。那晚起，海面上只剩一束光。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "pier",
+        "hero": "keeper",
+        "weather": "stars",
+        "targets": []
+      }
     },
     {
       "title": "补上的一拍",
       "text": "她唱完了。最后一句里，少掉的那一拍恰好够她叫一声小满。你们一直聊到日出。此后每次涨大潮，你都带着两杯热茶值夜，把其中一杯搁在旧电台旁。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "radio",
+        "hero": "keeper",
+        "weather": "stars",
+        "targets": []
+      }
     },
     {
       "title": "旧雨衣",
       "text": "最后一名乘客把一件旧雨衣递给你。她说雾里有条小船靠过来，一个女人托她把这件衣服带上岸。你摸到口袋里的糖。还是橘子味的，和七年前一样。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "pier",
+        "hero": "keeper",
+        "weather": "mist",
+        "targets": []
+      }
     },
     {
       "title": "录给长大的你",
       "text": "磁带里有十八段睡前故事。最后一段录于七年前的夜班，母亲说试验塔又亮了，她得出海一趟。你把磁带翻面，按下录音键，从刚刚过去的这一夜讲起。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "radio",
+        "hero": "keeper",
+        "weather": "dust",
+        "targets": []
+      }
     },
     {
       "title": "永久熄灯",
       "text": "日志里记着十一场险些发生的海难，末页是母亲签过字的停用申请。三个月后，北礁的试验塔终于拆了。你把那封信装回铁盒，在信封背面写下「值班员已收」。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "pier",
+        "hero": "keeper",
+        "weather": "stars",
+        "targets": []
+      }
     }
   ]
 }

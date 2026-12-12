@@ -22,7 +22,28 @@
           "effect": "藤条还没打好结，下游就传来了熟悉的吆喝。",
           "to": 2
         }
-      ]
+      ],
+      "scene": {
+        "place": "river",
+        "hero": "fisher",
+        "weather": "petals",
+        "item": {
+          "name": "藤条",
+          "kind": "tree",
+          "note": "溪水把藤条泡得又软又韧。你扯了扯，正好够缠紧开裂的桨柄。",
+          "unlock": 1
+        },
+        "targets": [
+          {
+            "name": "桃树",
+            "kind": "tree"
+          },
+          {
+            "name": "渔船",
+            "kind": "boat"
+          }
+        ]
+      }
     },
     {
       "title": "桑竹之间",
@@ -38,7 +59,22 @@
           "effect": "你从轮轴里掏出乱草，水车慢慢转了起来。",
           "to": 4
         }
-      ]
+      ],
+      "scene": {
+        "place": "village",
+        "hero": "fisher",
+        "weather": "petals",
+        "targets": [
+          {
+            "name": "村口",
+            "kind": "gate"
+          },
+          {
+            "name": "水渠石墩",
+            "kind": "stone"
+          }
+        ]
+      }
     },
     {
       "title": "第二条船",
@@ -54,7 +90,22 @@
           "effect": "你们跨出洞口时，阿禾怔怔地看着满坡秧苗。",
           "to": 5
         }
-      ]
+      ],
+      "scene": {
+        "place": "river",
+        "hero": "fisher",
+        "weather": "mist",
+        "targets": [
+          {
+            "name": "阿禾的船",
+            "kind": "boat"
+          },
+          {
+            "name": "山口",
+            "kind": "gate"
+          }
+        ]
+      }
     },
     {
       "title": "不知有汉",
@@ -70,7 +121,22 @@
           "effect": "最后一道鱼尾纹，刻在了郡城外的老柳树上。",
           "to": 7
         }
-      ]
+      ],
+      "scene": {
+        "place": "village",
+        "hero": "fisher",
+        "weather": "fireflies",
+        "targets": [
+          {
+            "name": "老人",
+            "kind": "elder"
+          },
+          {
+            "name": "岸柳",
+            "kind": "tree"
+          }
+        ]
+      }
     },
     {
       "title": "流水有声",
@@ -86,7 +152,22 @@
           "effect": "你用灶灰在蓑衣内衬上画满了大大小小的圆。",
           "to": 9
         }
-      ]
+      ],
+      "scene": {
+        "place": "river",
+        "hero": "fisher",
+        "weather": "fireflies",
+        "targets": [
+          {
+            "name": "木料",
+            "kind": "tree"
+          },
+          {
+            "name": "草图",
+            "kind": "map"
+          }
+        ]
+      }
     },
     {
       "title": "一斗春粮",
@@ -102,7 +183,22 @@
           "effect": "你们各分了半斗，趁着夜色把船划回村里。",
           "to": 11
         }
-      ]
+      ],
+      "scene": {
+        "place": "village",
+        "hero": "fisher",
+        "weather": "mist",
+        "targets": [
+          {
+            "name": "村老",
+            "kind": "elder"
+          },
+          {
+            "name": "谷种",
+            "kind": "grain"
+          }
+        ]
+      }
     },
     {
       "title": "谷从何来",
@@ -118,7 +214,22 @@
           "effect": "你量出一小把谷子煮粥，把剩下的埋进自家田里。",
           "to": 13
         }
-      ]
+      ],
+      "scene": {
+        "place": "village",
+        "hero": "fisher",
+        "weather": "petals",
+        "targets": [
+          {
+            "name": "邻人",
+            "kind": "elder"
+          },
+          {
+            "name": "米袋",
+            "kind": "grain"
+          }
+        ]
+      }
     },
     {
       "title": "郡城柳下",
@@ -134,47 +245,110 @@
           "effect": "你赶在官船前面，一处处刮去了树上的鱼尾纹。",
           "to": 15
         }
-      ]
+      ],
+      "scene": {
+        "place": "river",
+        "hero": "fisher",
+        "weather": "rain",
+        "targets": [
+          {
+            "name": "官船",
+            "kind": "boat"
+          },
+          {
+            "name": "老柳树",
+            "kind": "tree"
+          }
+        ]
+      }
     },
     {
       "title": "花落成轮",
       "text": "桃花谢尽，你推着新水车走出山洞。家乡人早在下游捡到了带香气的刨花。那年夏天，高田第一次灌满了水。谁问起师父，你就笑着朝溪水上游拱一拱手。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "river",
+        "hero": "fisher",
+        "weather": "fireflies",
+        "targets": []
+      }
     },
     {
       "title": "蓑衣图",
       "text": "回乡路上下了雨，灶灰晕成一团。你和村里的木匠拆了三回，终于让第一架水车转了起来。轮子比山里那架多了一圈，倒更适合武陵湍急的水。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "village",
+        "hero": "fisher",
+        "weather": "rain",
+        "targets": []
+      }
     },
     {
       "title": "山中新户",
       "text": "三家人挑着家当进了山。你替最后一个孩子背着他的小板凳。临到洞口，他忽然把凳子递给你，说今年秋天若是想他，就在桃树下坐一坐，他会出来看你。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "forest",
+        "hero": "fisher",
+        "weather": "petals",
+        "targets": []
+      }
     },
     {
       "title": "留种之约",
       "text": "第一年分给四家，第二年分给十六家。第三年，阿禾撑着满船新米去找山口还愿，傍晚才回来。你见船上的米一点没少，便没有问他找到没有。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "river",
+        "hero": "fisher",
+        "weather": "mist",
+        "targets": []
+      }
     },
     {
       "title": "满川新绿",
       "text": "秋收后，借种的人把你家的米缸装满了。隔年春天，沿溪两岸全是一般高的秧苗。你依旧天天打鱼，偶尔有一片桃花粘上船舷，你便让它跟着船走。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "river",
+        "hero": "fisher",
+        "weather": "petals",
+        "targets": []
+      }
     },
     {
       "title": "一碗春粥",
       "text": "母亲喝完粥，在你手里放了颗桃核。她说种在门前吧，来年开了花，也好认回家的路。后来树荫盖住了半边院子。你一直没告诉她那晚去了哪里。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "village",
+        "hero": "fisher",
+        "weather": "fireflies",
+        "targets": []
+      }
     },
     {
       "title": "遂迷不复得路",
       "text": "最后一道鱼尾纹就在眼前，山下却只剩一片深潭。小吏收起长绳，太守命船掉头。你俯身去捞水面的一小团白，原来是几片桃花，裹着一粒新米。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "river",
+        "hero": "fisher",
+        "weather": "mist",
+        "targets": []
+      }
     },
     {
       "title": "无字之岸",
       "text": "官船在岔口打了几个转便回去了。许多年后，你在集市上遇到一个卖桃的老人。他没收你的钱，只把一颗桃剖开给你看。桃核上，刻着一道细细的鱼尾纹。",
-      "choices": []
+      "choices": [],
+      "scene": {
+        "place": "village",
+        "hero": "fisher",
+        "weather": "petals",
+        "targets": []
+      }
     }
   ]
 }

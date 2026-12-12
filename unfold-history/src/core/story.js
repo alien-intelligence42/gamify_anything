@@ -1,3 +1,5 @@
+import { sceneData } from './scene.js';
+
 // Every edge points forward. Min/max depth and reachability can therefore be
 // checked in one pass, even when two branches rejoin later in the story.
 export const MAX_SOURCE = 10000;
@@ -23,6 +25,7 @@ export function validateStory(story, { authored = false } = {}) {
     line(node.text, 360);
     const { choices } = node;
     check(Array.isArray(choices) && choices.length <= 3 && (authored || choices.length !== 1));
+    if (node.scene !== undefined) check(sceneData(node.scene, choices.length));
     if (!choices.length) {
       check(authored || min[i] >= 3);
       endings++;

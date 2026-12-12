@@ -66,6 +66,9 @@ async function publishGame({ meta, pack, main }, shell, reader) {
 // directories, server files or any extra files in a game's directory.
 try {
   await mkdir(join(work, 'assets'));
+  await cp(join(project, 'src/core/scenery'), join(work, 'assets/scenery'), {
+    recursive: true, filter: path => path.endsWith('scenery') || path.endsWith('.webp'),
+  });
   for (const name of ['scenes.webp', 'mountains.webp', 'brush.woff2', 'OFL.txt']) {
     await cp(join(project, 'src/ink/assets', name), join(work, 'assets', name));
   }

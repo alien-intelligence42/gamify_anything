@@ -11,12 +11,46 @@ const dir = 'benchmark-results/ink';
 await mkdir(dir, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const errors = [];
+
+// The interaction button appears only when the player has reached the target.
+// Confirming an action animates the pawn before mounting the next chapter.
+async function choose(page, index, keyboard = false) {
+  const heading = await page.locator('.narrative h2').textContent();
+  const target = page.locator(`.encounter[data-target="${index}"]`);
+  const action = page.locator(`.controls [data-choice="${index}"]`);
+  const pawn = page.locator('.walkway .player');
+  const start = await pawn.evaluate(el => el.style.left);
+  if (keyboard) await page.keyboard.press(String(index + 1));
+  else await target.click();
+  await action.waitFor();
+  assert.equal(await target.getAttribute('aria-pressed'), 'true');
+  assert.notEqual(await pawn.evaluate(el => el.style.left), start);
+  if (keyboard) await page.keyboard.press('e');
+  else await action.click();
+  await page.waitForFunction(before => {
+    const next = document.querySelector('.narrative h2');
+    return next && next.textContent !== before;
+  }, heading);
+}
+
+async function collect(page, name) {
+  const item = page.locator('.encounter[data-target="-1"]');
+  const locked = page.locator('.encounter[data-target="1"].locked');
+  assert.ok(await locked.isVisible());
+  await item.click();
+  const pocket = page.locator('.stage:not(.responding) .pocket');
+  await pocket.waitFor();
+  assert.ok((await pocket.innerText()).includes(name));
+  assert.ok(await item.isHidden());
+  assert.equal(await locked.count(), 0);
+}
+
 try {
   for (const [width, height] of [[1440, 900], [390, 844], [1024, 768], [320, 640], [1366, 768], [844, 390]]) {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: width <= 844 });
     page.setDefaultTimeout(6000);
     const get = s => page.locator(s);
-    const click = action => get('[data-do="' + action + '"]').first().click();
+    const click = action => get('[data-do="' + action + '"]:visible').first().click();
     const snap = tag => page.screenshot({ path: dir + '/' + width + '-' + tag + '.png', animations: 'disabled' });
     const fits = async () => assert.ok(await page.evaluate(() =>
       [...document.querySelectorAll('html,#app,main,dialog')].every(el => el.scrollWidth <= el.clientWidth + 1)), 'Overflow at width ' + width);
@@ -27,31 +61,25 @@ try {
     await page.evaluate(() => document.fonts.ready);
     await fits();
     await snap('home');
+    await get('.generate').click();
+    assert.ok(await get('[role=status]').isVisible());
+    await get('[data-sample="0"]').click();
+    assert.match(await get('#source').inputValue(), /蔺相如/);
+    await get('.generate').click();
+    await get('.walkway .player').waitFor();
+    await fits();
+    await snap('play');
+    await collect(page, '国书');
+    await choose(page, 0);
+    await fits();
     if ([1440,390,320].includes(width)) {
-      await get('.generate').click();
-      assert.ok(await get('[role=status]').isVisible());
-      await get('[data-sample="0"]').click();
-      assert.match(await get('#source').inputValue(), /蔺相如/);
-      await get('.generate').click();
-      await get('.choices').waitFor();
-      await fits();
-      await snap('play');
-      const choice = async n => {
-        const title = await get('.narrative h2').textContent();
-        await page.waitForTimeout(320);
-        await get('[data-choice="' + n + '"]').click();
-        await page.waitForFunction(before => document.querySelector('.narrative h2').textContent !== before, title);
-      };
-      await choice(0);
-      await choice(0);
-      await choice(0);
-      await choice(0);
+      for (let i = 0; i < 3; i++) await choose(page, 0);
       const ending = await get('.narrative h2').textContent();
       assert.match(await get('.end-actions').innerText(), /1 \/ 8/);
       await fits();
       await snap('ending');
       await click('undo');
-      await choice(1);
+      await choose(page, 1);
       assert.notEqual(await get('.narrative h2').textContent(), ending);
       assert.match(await get('.end-actions').innerText(), /2 \/ 8/);
       await click('path');
@@ -77,6 +105,10 @@ try {
         await click('download');
         await (await download).saveAs(resolve(dir, '三顾茅庐.html'));
       }
+      await collect(page, '名帖');
+      await choose(page, 1);
+      assert.match(await get('.narrative h2').textContent(), /第二幕.*名帖/);
+      await click('home');
       await click('library');
       await get('[data-delete="0"]').click();
       await get('[data-confirm="0"]').click();
@@ -106,13 +138,14 @@ try {
   await model.fill('#source', '这段文字不可以进入导出的文件。');
   await model.click('.generate');
   assert.deepEqual(requests, []);
-  await model.click('.brand');
+  await model.click('.reader [data-do="home"]');
   await model.fill('#source', '桃花源测试原文');
   await model.check('#model');
   await model.click('.generate');
-  await model.locator('.choices').waitFor();
+  await model.locator('.walkway .player').waitFor();
   assert.deepEqual(requests, [{source:'桃花源测试原文'}]);
-  await model.click('[data-choice="0"]');
+  assert.equal(await model.evaluate(() => window.injected), undefined);
+  await choose(model, 0);
   await model.click('[data-do="export"]');
   const download = model.waitForEvent('download');
   await model.click('[data-do="download"]');
@@ -125,17 +158,17 @@ try {
   edition.on('pageerror', e => errors.push(e.message));
   edition.on('request', req => { if (req.url().startsWith('http')) errors.push(req.url()); });
   await edition.goto(pathToFileURL(file).href);
-  await edition.locator('.choices').waitFor();
+  await edition.locator('.walkway .player').waitFor();
   assert.equal(await edition.evaluate(() => window.injected), undefined);
   assert.match(await edition.locator('.narrative h2').innerText(), /第一幕/);
   assert.equal(await edition.locator('[data-do="library"]').count(), 0);
-  for(let i=0;i<5 && await edition.locator('.choices').count();i++){
-    await edition.waitForTimeout(320);
-    await edition.keyboard.press('1');
+  for (let i = 0; i < 6 && !await edition.locator('.end-actions').count(); i++) {
+    await choose(edition, 0, true);
   }
   await edition.locator('.end-actions').waitFor();
   await edition.click('[data-do="again"]');
-  await edition.locator('.choices').waitFor();
+  await edition.locator('.encounter[data-target="0"]').waitFor();
+  assert.match(await edition.locator('.narrative h2').innerText(), /第一幕/);
   await edition.close();
   console.log('Model opt-in, offline export and replay passed');
   if (process.argv.includes('--legacy')) {

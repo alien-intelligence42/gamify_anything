@@ -58,10 +58,44 @@ npm run game:new -- spring-letter ./game.json
 
 发布页只打包剧情、插画标识和剧情版本。存档按游戏网址保存在当前浏览器。修改剧本、角色、游戏标题或目标会让新版本从头开始。只改大厅简介、排序或配图会保留进度。
 
+## 为一幕指定场景和道具
+
+如果省略 `scene`，游戏会根据标题、角色、场景正文和每个行动匹配画面。可以在任一场景节点内加 `scene`，只填写想要覆盖的字段。下面的对象可以放在上面渡口那一幕的 `scene` 字段里。
+
+```json
+{
+  "place": "pier",
+  "hero": "keeper",
+  "weather": "mist",
+  "targets": [
+    { "kind": "boat", "name": "末班船" },
+    { "kind": "elder", "name": "等船人" }
+  ],
+  "item": {
+    "kind": "letter",
+    "name": "警报信",
+    "note": "信封上的火漆还完好，可以托等船人带走。",
+    "unlock": 1
+  }
+}
+```
+
+玩家可以直接走到船边登船。要托人送信，玩家先在码头拾取警报信，再走到等船人面前。手动设置了 `scene` 时，只会出现显式指定的拾取物。
+
+| 字段 | 可用值 |
+| --- | --- |
+| `place` | `court` 殿堂、`gate` 城门、`river` 溪岸、`village` 村庄、`study` 书斋、`forest` 山林、`radio` 灯塔室内、`pier` 码头、`city` 夜城、`orbit` 太空舱 |
+| `hero` | `envoy` 使者、`fisher` 渔人、`keeper` 守塔人、`traveler` 旅人 |
+| `weather` | `petals` 落花、`rain` 雨、`fireflies` 萤火、`dust` 浮尘、`snow` 雪、`stars` 星光、`mist` 雾 |
+| `targets` | 按 `choices` 的顺序一一对应。每个 `name` 为 1 至 6 个字，同一幕内互不重复。人物 `kind` 可选 `king`、`scribe`、`elder`，物件类别见下一行 |
+| `item` | 可省略。物件 `kind` 可选 `jade`、`map`、`letter`、`boat`、`tree`、`grain`、`radio`、`lamp`、`box`、`book`、`sign`、`gate`、`stone`、`console`。拾取提示 `note` 最多 70 字。`unlock` 是当前幕被解锁的选项下标，从 0 开始 |
+
+角色和物件可在[人物模块](../src/core/actors.js)和[道具模块](../src/core/props.js)扩充。场景关键词、可选名称和校验规则见[场景解析](../src/core/scene.js)。增加一幅背景时，把 WebP 放进 [scenery](../src/core/scenery/)，在同目录 `index.js` 中导入供单文件使用，并在场景解析里登记名称和默认天气。发布的单款游戏按需加载该幕背景。
+
 ## 复用代码或接入自己的玩法
 
-- [剧情校验与路径回放](../src/core/story.js)和[游戏状态](../src/core/game.js)没有 DOM 依赖。用 `restore(validatePack(pack), progress)` 创建文字游戏，`current(game)` 读取当前幕和足迹，`choose(game, 0)` 选择第一个选项，`rewind(game, 0)` 回到开头。存档只需保留 `path` 和 `found`。切换版本时可参考[独立页面](../src/pages/play.js)。
-- [阅读界面](../src/core/reader.js)接受宿主传入的导航、存档回调和配图。独立网页、工坊和离线文件共用同一套选择与回退逻辑。
+- [剧情校验与路径回放](../src/core/story.js)和[游戏状态](../src/core/game.js)没有 DOM 依赖。用 `restore(validatePack(pack), progress)` 创建游戏，`current(game)` 读取当前幕和足迹，`collect(game, pack.art)` 拾取道具，`choose(game, 0, pack.art)` 尝试第一个行动，`rewind(game, 0)` 回到开头。存档保留 `path`、`found` 和可选的 `itemAt`。切换版本时可参考[独立页面](../src/pages/play.js)。
+- [游戏界面](../src/core/reader.js)接受宿主传入的导航、存档回调和配图。[场景交互](../src/core/stage.js)处理移动、触屏、键盘和拾取。独立网页、工坊和离线文件共用同一套逻辑。
 - 自定义玩法可参考[退潮之前](tide/index.js)。在 `game.json` 里填 `type: "custom"`、`title`、`description`、`art` 和可选的 `order`，同目录放 `index.js`。构建时 esbuild 会独立打包这个入口。可用 `document.querySelector('#app').replaceChildren()` 清空默认载入界面，挂载自己的内容，从 `../../` 返回大厅。使用相对链接，图片和样式通过 [esbuild 已配置的导入类型](../scripts/browser.mjs) 引入。其他文件不会自动复制。
 - [工坊示例](../src/ink/examples.js)固定引用 `wanbi`、`taoyuan` 和 `fog-letter` 三份剧本及其 `source` 原文。新增游戏无需修改示例。更换内置示例时一并检查工坊适配逻辑和测试。自定义入口与工坊同源，请只提交可信代码。剧本、示例原文和打包资源都会被玩家读到，请勿包含密钥或私人材料。
 

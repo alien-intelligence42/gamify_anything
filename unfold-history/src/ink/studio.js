@@ -9,6 +9,7 @@ import brush from './assets/brush.woff2';
 import license from './assets/OFL.txt';
 import { icon, seal } from '../core/art.js';
 import { examples } from './examples.js';
+import { scenery } from '../core/scenery/index.js';
 import { adapt } from './adapt.js';
 import { MAX_SOURCE, follow, validateStory } from '../core/story.js';
 import { books, save, openBook } from './library.js';
@@ -134,6 +135,7 @@ function showGame() {
   $('.workshop').hidden = true;
   reader.open(book, {
     art: art(book),
+    image: place => scenery[place],
     links: edition ? '<span>独立游戏</span>' : `
       <button data-do="home">${icon('back')}返回创作</button>
       <span>${escape(modeOf(book))}</span>
@@ -248,13 +250,13 @@ app.addEventListener('click', e => {
       break;
     case 'help':
       if (edition) {
-        modal('玩法说明', `<div class="guide"><p>点击行动或按数字 1 至 3 作出选择。用「足迹」回到之前的抉择，尝试不同结局。本篇包含虚构情节。</p>
+        modal('玩法说明', `<div class="guide"><p>点地面或按 A、D 移动，点人物与物件可走近。点击行动或按 E 确认。带加号的道具可以拾取。用「足迹」回到之前的抉择，尝试不同结局。本篇包含虚构情节。</p>
           <details><summary>字体许可 · Ma Shan Zheng</summary><pre>${escape(license)}</pre></details></div>`);
         break;
       }
       modal('玩法说明', `<div class="guide"><h3>写下故事</h3>
         <p>粘贴文字、导入 UTF-8 的 TXT 或 Markdown 文件，或用下方示例填入原文。可以单独写一行标题，接着写一行「角色：姓名」指定主角。</p>
-        <h3>亲历抉择</h3><p>点击「生成游戏」直接入戏。点选行动或按数字 1 至 3 推进，打开「足迹」可以回到之前的选择。每局会自动存入本机书架，可随时删除。也可用「导出」保存独立的网页游戏。</p>
+        <h3>亲历抉择</h3><p>点地面或按 A、D 移动。点人物与物件或按数字 1 至 3 走近目标，点击行动或按 E 确认。拾取带加号的道具能开启新行动。打开「足迹」可以回到之前的选择。每局会自动存入本机书架，也可用「导出」保存独立的网页游戏。</p>
         <h3>关于改编</h3><p>本地模式按人物、场景和原文片段套用分支剧本，三个示例配有专门编写的剧情。故事包含虚构推演。原文只保存在当前浏览器。配置模型后，也可以主动选择将原文发送给模型服务改编。</p>
         <details><summary>字体许可 · Ma Shan Zheng</summary><pre>${escape(license)}</pre></details></div>`);
       break;
@@ -262,7 +264,7 @@ app.addEventListener('click', e => {
       modal('故事原文', `<p class="hint">${escape(modeOf(book))} · 游戏包含虚构情节</p><p class="original">${escape(book.source)}</p>
         <button class="secondary" data-do="revise">${icon('pen')}改写原文</button>`);
       break;
-    case 'again': if (dialog.open) { book.path = []; dialog.close(); showGame(); } break;
+    case 'again': if (dialog.open) { book.path = []; delete book.itemAt; dialog.close(); showGame(); } break;
     case 'resume': dialog.close(); showGame(); break;
   }
 });

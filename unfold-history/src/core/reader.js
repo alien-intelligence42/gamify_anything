@@ -1,4 +1,8 @@
-import { current, choose, rewind } from './game.js';
+import { createStage } from './stage.js';
+import { sceneFor } from './scene.js';
+import stageStyle from './stage.css';
+import actorStyle from './actors.css';
+import { artworks, current, choose, rewind, collect } from './game.js';
 import { icon } from './art.js';
 import { escape, chapterLabel } from './chrome.js';
 
@@ -8,13 +12,18 @@ export const count = book => book.story.nodes.filter(n => !n.choices.length).len
 // browser route or storage key is hard-coded in the renderer.
 export function createReader(app, { dialog, modal, playTone }) {
   const reader = app.querySelector('.reader');
-  let book, settings, lastTap = -Infinity;
+  const style = document.createElement('style');
+  style.textContent = actorStyle + stageStyle;
+  document.head.append(style);
+  let book, settings, cleanup;
 
   function showGame() {
+    cleanup?.();
     reader.hidden = false;
     app.classList.add('in-play');
     const { story } = book;
-    const { node, steps } = current(book);
+    const { node, steps, at } = current(book);
+    const scene = sceneFor(story, at, artworks[settings.art]);
     const ended = !node.choices.length;
     const status = settings.persist(book);
     const part = ended ? '结局' : chapterLabel(steps.length);
@@ -24,31 +33,42 @@ export function createReader(app, { dialog, modal, playTone }) {
         ${settings.links}
         <button data-do="path">${icon('route')}足迹</button>
       </div>
-      <article class="chapter art-${settings.art}">
-        <header class="banner">
-          <div class="picture"></div>
+      <article class="chapter${ended ? ' finale' : ''}">
+        <section class="stage" aria-label="可移动场景">
           <div class="intro">
-            <span>你是 · ${escape(story.role)}</span>
             <h1>${escape(story.title)}</h1>
-            <p>${escape(story.goal)}</p>
+            <span>${escape(story.role)}<i></i>${escape(story.goal)}</span>
           </div>
-        </header>
+          <div class="pocket" hidden></div>
+        </section>
         <section class="narrative">
-          <h2 tabindex="-1"><small>${part}</small>${escape(node.title)}</h2>
-          ${steps.length ? `<p class="result">${escape(steps.at(-1).action.effect)}</p>` : ''}
-          <p class="scene-text">${escape(node.text)}</p>
+          <div class="story-copy">
+            <h2 tabindex="-1"><small>${part}</small>${escape(node.title)}</h2>
+            ${steps.length ? `<p class="result">${escape(steps.at(-1).action.effect)}</p>` : ''}
+            <p class="scene-text">${escape(node.text)}</p>
+          </div>
           ${ended ? `<div class="end-actions">
             <p>已解锁 ${book.found.length} / ${count(book)} 个结局</p>
             <button class="primary" data-do="again">再玩一次${icon('arrow')}</button>
             ${settings.ending || ''}
-          </div>` : `<div class="choices">${node.choices.map(({ label }, i) =>
-            `<button data-choice="${i}"><b>${'甲乙丙'[i]}</b><span>${escape(label)}</span>${icon('link')}</button>`).join('')}</div>`}
+          </div>` : '<div class="controls" aria-live="polite"></div>'}
         </section>
       </article>
       <div class="game-footer">
         <button data-do="undo" ${steps.length ? '' : 'disabled'}>${icon('undo')}上一步</button>
         <span>${escape(status)}</span>
       </div>`;
+    cleanup = createStage(reader, {
+      scene, node, pick, playTone,
+      backdrop: settings.image(scene.place),
+      paused: () => dialog.open,
+      hasItem: book.itemAt === at,
+      collect() {
+        if (collect(book, artworks[settings.art])) {
+          reader.querySelector('.game-footer span').textContent = settings.persist(book);
+        }
+      },
+    });
     app.scrollTop = 0;
     reader.querySelector('h2').focus({ preventScroll: true });
     playTone(ended);
@@ -65,41 +85,34 @@ export function createReader(app, { dialog, modal, playTone }) {
   }
 
   function pick(index) {
-    const now = performance.now();
-    if (now - lastTap < 280 || !choose(book, index)) return;
-    lastTap = now;
-    showGame();
+    if (choose(book, index, artworks[settings.art])) showGame();
   }
 
   app.addEventListener('click', e => {
     if (!book) return;
     const el = e.target.closest('button');
     if (!el) return;
-    const { step, choice, do: action } = el.dataset;
+    const { step, do: action } = el.dataset;
     if (el.closest('dialog') === dialog && step !== undefined) {
       dialog.close();
       if (rewind(book, Number(step))) showGame();
       return;
     }
     if (!reader.contains(el)) return;
-    if (choice !== undefined) return pick(Number(choice));
     if (action === 'path') pathModal();
     if (action === 'again' && rewind(book)) showGame();
     if (action === 'undo' && rewind(book, book.path.length - 1)) showGame();
   });
-  document.addEventListener('keydown', e => {
-    if (!book || dialog.open || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (['1', '2', '3'].includes(e.key)) pick(Number(e.key) - 1);
-  });
+
 
   return {
     open(session, options) {
       book = session;
       settings = options;
-      lastTap = -Infinity;
       showGame();
     },
     close() {
+      cleanup?.();
       book = null;
       reader.hidden = true;
       reader.replaceChildren();

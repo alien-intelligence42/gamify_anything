@@ -37,7 +37,7 @@ export function renderHall(games) {
       <h1>开卷入戏</h1>
       <p>选一段故事，<span>走出自己的结局。</span></p>
     </header>
-    ${shelf(games, 'story', '文字冒险', 'scroll')}
+    ${shelf(games, 'story', '画境冒险', 'scroll')}
     ${shelf(games, 'custom', '三维探索', 'book')}
   </main>`;
 }
