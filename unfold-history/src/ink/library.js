@@ -1,4 +1,4 @@
-import { follow, validateStory, MAX_SOURCE } from '../core/story.js';
+import { follow, validateStory, MAX_SOURCE } from '../history/runtime.js';
 
 const key = 'kaijuan-books-v1';
 

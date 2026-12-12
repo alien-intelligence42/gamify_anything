@@ -10,7 +10,7 @@ node_modules/
 .venv/
 __pycache__/
 *.py[cod]
-unfold-history/benchmark-results/
-unfold-history/benchmarks/baselines/
-unfold-history/_site/
-unfold-history/.site-build-*/
+unfold-*/benchmark-results/
+unfold-*/benchmarks/baselines/
+unfold-*/_site/
+unfold-*/.site-build-*/

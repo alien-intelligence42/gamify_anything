@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, extname } from 'node:path';
 import { checkId, project, gameRoot } from './packs.mjs';
-import { storyPack, validatePack } from '../src/core/game.js';
+import { storyPack, validatePack } from '../src/history/runtime.js';
 
 const [, , name, input] = process.argv;
 try {

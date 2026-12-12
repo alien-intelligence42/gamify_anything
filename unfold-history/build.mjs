@@ -1,4 +1,4 @@
-import { browserOptions } from './scripts/browser.mjs';
+import { browserOptions } from '@gamify/engine/build';
 // Bundles src/ into one self-contained HTML file (no network needed to play):
 //   dist/index.html  — for static hosting
 //   开卷.html         — the same file, to double-click and share

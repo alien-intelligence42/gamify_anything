@@ -2,7 +2,7 @@ import { endeavor } from './endeavor.js';
 import { examples } from './examples.js';
 import { voyage } from './voyage.js';
 import { encounter } from './history.js';
-import { MAX_SOURCE, validateStory } from '../core/story.js';
+import { MAX_SOURCE, validateStory } from '../history/runtime.js';
 import { manuscript, expedition, pledge, chronicle } from './paths.js';
 
 // Accept plain text, a title on its own line, or an explicit role. No markup

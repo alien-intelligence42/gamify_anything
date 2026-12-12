@@ -1,25 +1,18 @@
 // The world uses percentages of a single, responsive walkable plane. The host
 // supplies a validated scene, story actions and a callback to leave this room.
-import { actor } from './actors.js';
-import { prop } from './props.js';
 import { escape } from './chrome.js';
 
-const people = new Set(['king', 'scribe', 'elder']);
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = x => Math.max(5, Math.min(95, x));
 const physicalKeys = ['ArrowLeft', 'ArrowRight', 'a', 'A', 'd', 'D'];
 const distance = (a, b) => Math.abs(a - b);
 const marker = '<i aria-hidden="true"></i>';
 
-function object({ name, kind, x, index, item }, place) {
-  const person = people.has(kind);
-  let drawing = kind;
-  if (kind === 'tree' && item) drawing = 'vine';
-  else if (kind === 'tree' && name.includes('桃')) drawing = 'peach';
-  if (kind === 'console' && ['radio', 'pier'].includes(place)) drawing = 'ship-radio';
-  const sprite = person ? actor(kind) : prop(drawing);
-  return `<button type="button" data-target="${index}" data-kind="${kind}"
-    class="encounter ${person ? 'person pawn' : 'thing'}${item ? ' pickup' : ''}"
+function object(target, place, drawTarget) {
+  const { name, kind, x, index, item } = target;
+  const { sprite, person, large } = drawTarget(target, place);
+  return `<button type="button" data-target="${index}" data-kind="${escape(kind)}"
+    class="encounter ${person ? 'person pawn' : 'thing'}${large ? ' large' : ''}${item ? ' pickup' : ''}"
     style="left:${x}%" aria-label="${item ? '拾取' : '走近'}${escape(name)}">
     <span class="sprite${person && x > 50 ? ' mirror' : ''}" aria-hidden="true">${sprite}</span>
     <span class="tag">${item ? '<b>+</b>' : ''}${escape(name)}${marker}</span>
@@ -29,7 +22,7 @@ function object({ name, kind, x, index, item }, place) {
 // Keep the particles independent of character motion. Short, angled rain,
 // drifting petals, pulsing fireflies and distant stars have distinct rhythms.
 function atmosphere(type) {
-  if (reduced()) return '';
+  if (!type || reduced()) return '';
   let seed = 41;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   return Array.from({length: type === 'rain' ? 72 : type === 'mist' ? 5 : 36}, () =>
@@ -37,8 +30,10 @@ function atmosphere(type) {
   ).join('');
 }
 
-export function createStage(root, { scene, node, backdrop, pick, playTone, paused, hasItem, collect }) {
-  const { hero, place, weather, targets, item } = scene;
+export function createStage(root, {
+  scene, node, backdrop, actor, drawTarget, pick, playTone = () => {}, paused = () => false, hasItem, collect,
+}) {
+  const { hero = '', place = '', weather = '', targets = [], item } = scene;
   const stage = root.querySelector('.stage');
   const dock = root.querySelector('.controls');
   const positions = [[], [77], [18, 82], [14, 50, 86]][targets.length];
@@ -49,12 +44,12 @@ export function createStage(root, { scene, node, backdrop, pick, playTone, pause
   const eventScope = new AbortController();
   const on = (elem, event, cb) => elem.addEventListener(event, cb, { signal: eventScope.signal });
   stage.dataset.place = place;
-  stage.style.setProperty('--backdrop', 'url("' + backdrop + '")');
+  if (backdrop) stage.style.setProperty('--backdrop', 'url("' + backdrop + '")');
   stage.insertAdjacentHTML('beforeend', `
-    <div class="atmosphere ${weather}" aria-hidden="true">${atmosphere(weather)}</div>
+    <div class="atmosphere ${escape(weather)}" aria-hidden="true">${atmosphere(weather)}</div>
     <div class="walkway choices">
-      ${objects.map(t => object(t, place)).join('')}
-      <div class="player pawn" data-hero="${hero}" style="left:${x}%" aria-hidden="true">
+      ${objects.map(t => object(t, place, drawTarget)).join('')}
+      <div class="player pawn" data-hero="${escape(hero)}" style="left:${x}%" aria-hidden="true">
         <span class="sprite">${actor(hero)}</span><span class="pointer"></span>
       </div>
     </div>`);
@@ -194,6 +189,7 @@ export function createStage(root, { scene, node, backdrop, pick, playTone, pause
   on(window, 'blur', stop);
   on(document, 'keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || paused() || busy) return;
+    if (e.target.isContentEditable || e.target.matches?.('input, textarea, select')) return;
     if (physicalKeys.includes(e.key)) {
       e.preventDefault();
       aim = chosen = null;
@@ -210,8 +206,13 @@ export function createStage(root, { scene, node, backdrop, pick, playTone, pause
   });
   label();
   return () => {
+    if (eventScope.signal.aborted) return;
     eventScope.abort();
     cancelAnimationFrame(raf);
     clearTimeout(timer);
+    stage.querySelector('.walkway')?.remove();
+    stage.querySelector('.atmosphere')?.remove();
+    if (backdrop) stage.style.removeProperty('--backdrop');
+    stage.classList.remove('responding');
   };
 }

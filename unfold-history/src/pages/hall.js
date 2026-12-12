@@ -1,6 +1,6 @@
-import { icon, seal } from '../core/art.js';
-import { escape } from '../core/chrome.js';
-import { artworks } from '../core/game.js';
+import { icon, escape } from '@gamify/engine/browser';
+import { seal } from '../history/brand.js';
+import { artworks } from '../history/runtime.js';
 
 function cover({ id, title, description, art, role, endings }) {
   const picture = artworks.includes(art) ? art : 'valley';

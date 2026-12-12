@@ -1,20 +1,12 @@
 import { createStage } from './stage.js';
-import { sceneFor } from './scene.js';
-import stageStyle from './stage.css';
-import actorStyle from './actors.css';
-import { artworks, current, choose, rewind, collect } from './game.js';
 import { icon } from './art.js';
 import { escape, chapterLabel } from './chrome.js';
 
 export const count = book => book.story.nodes.filter(n => !n.choices.length).length;
 
-// The host supplies its own navigation, artwork and persistence. No title,
-// browser route or storage key is hard-coded in the renderer.
-export function createReader(app, { dialog, modal, playTone }) {
+// The host loads stage.css and its theme, and supplies the rules and artwork.
+export function createReader(app, { dialog, modal, playTone }, { engine, actor, drawTarget, brand }) {
   const reader = app.querySelector('.reader');
-  const style = document.createElement('style');
-  style.textContent = actorStyle + stageStyle;
-  document.head.append(style);
   let book, settings, cleanup;
 
   function showGame() {
@@ -22,15 +14,15 @@ export function createReader(app, { dialog, modal, playTone }) {
     reader.hidden = false;
     app.classList.add('in-play');
     const { story } = book;
-    const { node, steps, at } = current(book);
-    const scene = sceneFor(story, at, artworks[settings.art]);
+    const { node, steps, at } = engine.current(book);
+    const scene = engine.sceneFor(story, at, settings.art);
     const ended = !node.choices.length;
-    const status = settings.persist(book);
+    const status = settings.persist?.(book) ?? '';
     const part = ended ? '结局' : chapterLabel(steps.length);
-    document.title = story.title + ' · ' + node.title + ' | 开卷';
+    document.title = story.title + ' · ' + node.title + (brand ? ' | ' + brand : '');
     reader.innerHTML = `
       <div class="game-links">
-        ${settings.links}
+        ${settings.links || ''}
         <button data-do="path">${icon('route')}足迹</button>
       </div>
       <article class="chapter${ended ? ' finale' : ''}">
@@ -59,13 +51,13 @@ export function createReader(app, { dialog, modal, playTone }) {
         <span>${escape(status)}</span>
       </div>`;
     cleanup = createStage(reader, {
-      scene, node, pick, playTone,
-      backdrop: settings.image(scene.place),
+      scene, node, pick, playTone, actor, drawTarget,
+      backdrop: settings.image?.(scene.place),
       paused: () => dialog.open,
       hasItem: book.itemAt === at,
       collect() {
-        if (collect(book, artworks[settings.art])) {
-          reader.querySelector('.game-footer span').textContent = settings.persist(book);
+        if (engine.collect(book, settings.art)) {
+          reader.querySelector('.game-footer span').textContent = settings.persist?.(book) ?? '';
         }
       },
     });
@@ -75,7 +67,7 @@ export function createReader(app, { dialog, modal, playTone }) {
   }
 
   function pathModal() {
-    const { steps, node } = current(book);
+    const { steps, node } = engine.current(book);
     modal('故事足迹', `<p class="hint">选中走过的场景，回到那一次抉择。已解锁的结局会保留。</p>
       <ol class="trail">${steps.map(({node:n, action}, i) =>
         `<li><button data-step="${i}">${escape(n.title)}<small>${escape(action.label)}</small></button></li>`).join('')}
@@ -85,7 +77,7 @@ export function createReader(app, { dialog, modal, playTone }) {
   }
 
   function pick(index) {
-    if (choose(book, index, artworks[settings.art])) showGame();
+    if (engine.choose(book, index, settings.art)) showGame();
   }
 
   app.addEventListener('click', e => {
@@ -95,15 +87,14 @@ export function createReader(app, { dialog, modal, playTone }) {
     const { step, do: action } = el.dataset;
     if (el.closest('dialog') === dialog && step !== undefined) {
       dialog.close();
-      if (rewind(book, Number(step))) showGame();
+      if (engine.rewind(book, Number(step))) showGame();
       return;
     }
     if (!reader.contains(el)) return;
     if (action === 'path') pathModal();
-    if (action === 'again' && rewind(book)) showGame();
-    if (action === 'undo' && rewind(book, book.path.length - 1)) showGame();
+    if (action === 'again' && engine.rewind(book)) showGame();
+    if (action === 'undo' && engine.rewind(book, book.path.length - 1)) showGame();
   });
-
 
   return {
     open(session, options) {
@@ -113,6 +104,7 @@ export function createReader(app, { dialog, modal, playTone }) {
     },
     close() {
       cleanup?.();
+      cleanup = null;
       book = null;
       reader.hidden = true;
       reader.replaceChildren();

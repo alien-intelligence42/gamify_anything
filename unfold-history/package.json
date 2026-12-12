@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "开卷 · 文字游戏工坊与三维故事",
+  "description": "开卷 · 横版冒险、创作工坊与三维故事",
   "scripts": {
     "build": "node build.mjs",
     "build:pages": "node scripts/build-pages.mjs",
@@ -24,6 +24,7 @@
     "benchmark:install": "playwright install chromium"
   },
   "dependencies": {
+    "@gamify/engine": "file:../engine",
     "three": "^0.187.0"
   },
   "devDependencies": {

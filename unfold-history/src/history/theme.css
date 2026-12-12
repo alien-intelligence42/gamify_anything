@@ -1,4 +1,5 @@
 /* The workshop is independent of the dark 3D menu and uses local assets. */
+.stage[data-place=radio] .rain { clip-path: inset(0 15% 42% 25%); }
 .studio {
   --ink: #29271f;
   --muted: #736756;

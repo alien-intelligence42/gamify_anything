@@ -1,4 +1,4 @@
-import { graph } from '../core/game.js';
+import { graph } from '../history/runtime.js';
 
 // Export only the public game graph and immutable, bundled application code.
 // Rebuilding from a clean shell avoids copying drafts or other books from DOM.

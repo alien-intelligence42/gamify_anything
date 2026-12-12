@@ -10,13 +10,13 @@ export function chapterLabel(depth) {
   else if (hundreds && ones) label += '零';
   return '第' + label + (ones ? digits[ones] : '') + '幕';
 }
-export const button = (action, label, glyph) => `<button type="button" data-do="${action}" aria-label="${label}" title="${label}">${icon(glyph)}</button>`;
+export const button = (action, label, glyph) => `<button type="button" data-do="${escape(action)}" aria-label="${escape(label)}" title="${escape(label)}">${icon(glyph)}</button>`;
 
-export function setupChrome(app) {
+export function setupChrome(app, { soundKey = 'game-sound' } = {}) {
   const $ = selector => app.querySelector(selector);
   const dialog = $('dialog');
   let sound = true, audio;
-  try { sound = localStorage.getItem('kaijuan-sound') !== 'off'; } catch { /* session only */ }
+  try { sound = localStorage.getItem(soundKey) !== 'off'; } catch { /* session only */ }
 
   function playTone(end = false) {
     if (!sound || !window.AudioContext) return;
@@ -39,6 +39,7 @@ export function setupChrome(app) {
 
   function setSound() {
     const el = $('[data-do="sound"]');
+    if (!el) return;
     el.title = sound ? '关闭音效' : '开启音效';
     el.setAttribute('aria-label', el.title);
     el.innerHTML = icon(sound ? 'sound' : 'mute');
@@ -56,13 +57,12 @@ export function setupChrome(app) {
     if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
   });
 
-
   app.addEventListener('click', e => {
     const action = e.target.closest('button')?.dataset.do;
     if (action === 'close') dialog.close();
     if (action === 'sound') {
       sound = !sound;
-      try { localStorage.setItem('kaijuan-sound', sound ? 'on' : 'off'); } catch { /* session only */ }
+      try { localStorage.setItem(soundKey, sound ? 'on' : 'off'); } catch { /* session only */ }
       setSound(); playTone();
     }
   });

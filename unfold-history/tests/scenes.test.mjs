@@ -2,9 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { adapt } from '../src/ink/adapt.js';
 import { examples } from '../src/ink/examples.js';
-import { sceneData, sceneFor } from '../src/core/scene.js';
-import { validateStory } from '../src/core/story.js';
-import { collect, choose, current, graph, restore, rewind, storyPack, validatePack } from '../src/core/game.js';
+import { sceneData, sceneFor, validateStory, collect, choose, current, graph, restore, rewind, storyPack, validatePack } from '../src/history/runtime.js';
 
 test('all 48 authored scenes survive publication with one target per action', () => {
   const first = [

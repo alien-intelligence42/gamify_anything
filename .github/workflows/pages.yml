@@ -14,9 +14,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: unfold-history
     steps:
       - uses: actions/checkout@v6
         with:
@@ -25,11 +22,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: unfold-history/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm test
       - run: npm run build:pages
-      - run: node scripts/check-pages.mjs --static
+      - run: node unfold-history/scripts/check-pages.mjs --static
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

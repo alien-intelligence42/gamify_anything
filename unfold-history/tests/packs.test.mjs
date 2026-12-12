@@ -4,10 +4,10 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checkId, listGames } from '../scripts/packs.mjs';
-import { current, choose, rewind, restore, storyPack, validatePack } from '../src/core/game.js';
+import { current, choose, rewind, restore, storyPack, validatePack } from '../src/history/runtime.js';
 import { adapt } from '../src/ink/adapt.js';
 import { renderHall } from '../src/pages/hall.js';
-import { chapterLabel } from '../src/core/chrome.js';
+import { chapterLabel } from '@gamify/engine/browser';
 import template from '../templates/story/game.json' with { type: 'json' };
 
 test('chapter names also cover long custom adventures', () => {

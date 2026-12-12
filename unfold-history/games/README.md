@@ -1,6 +1,6 @@
 # 把自己的游戏放进大厅
 
-在 `unfold-history` 目录运行 `npm ci`。每款游戏使用一个目录，目录名就是网址的一部分。使用 1 到 64 个小写英文字母、数字和单连字符，例如 `spring-letter`。连字符须在两个字母或数字之间。保留原目录名能让玩家的旧链接继续生效。
+在仓库根目录运行 `npm ci`，再进入 `unfold-history` 目录执行本页命令。每款游戏使用一个目录，目录名就是网址的一部分。使用 1 到 64 个小写英文字母、数字和单连字符，例如 `spring-letter`。连字符须在两个字母或数字之间。保留原目录名能让玩家的旧链接继续生效。
 
 ## 从文字、模板或工坊开始
 
@@ -90,13 +90,13 @@ npm run game:new -- spring-letter ./game.json
 | `targets` | 按 `choices` 的顺序一一对应。每个 `name` 为 1 至 6 个字，同一幕内互不重复。人物 `kind` 可选 `king`、`scribe`、`elder`，物件类别见下一行 |
 | `item` | 可省略。物件 `kind` 可选 `jade`、`map`、`letter`、`boat`、`tree`、`grain`、`radio`、`lamp`、`box`、`book`、`sign`、`gate`、`stone`、`console`。拾取提示 `note` 最多 70 字。`unlock` 是当前幕被解锁的选项下标，从 0 开始 |
 
-角色和物件可在[人物模块](../src/core/actors.js)和[道具模块](../src/core/props.js)扩充。场景关键词、可选名称和校验规则见[场景解析](../src/core/scene.js)。增加一幅背景时，把 WebP 放进 [scenery](../src/core/scenery/)，在同目录 `index.js` 中导入供单文件使用，并在场景解析里登记名称和默认天气。发布的单款游戏按需加载该幕背景。
+角色和物件可在[人物模块](../src/history/actors.js)和[道具模块](../src/history/props.js)扩充。场景关键词、可选名称和校验规则见[场景解析](../src/history/scene.js)。增加一幅背景时，把 WebP 放进 [scenery](../src/history/scenery/)，在同目录 `index.js` 中导入供单文件使用，并在场景解析里登记名称和默认天气。发布的单款游戏按需加载该幕背景。
 
 ## 复用代码或接入自己的玩法
 
-- [剧情校验与路径回放](../src/core/story.js)和[游戏状态](../src/core/game.js)没有 DOM 依赖。用 `restore(validatePack(pack), progress)` 创建游戏，`current(game)` 读取当前幕和足迹，`collect(game, pack.art)` 拾取道具，`choose(game, 0, pack.art)` 尝试第一个行动，`rewind(game, 0)` 回到开头。存档保留 `path`、`found` 和可选的 `itemAt`。切换版本时可参考[独立页面](../src/pages/play.js)。
-- [游戏界面](../src/core/reader.js)接受宿主传入的导航、存档回调和配图。[场景交互](../src/core/stage.js)处理移动、触屏、键盘和拾取。独立网页、工坊和离线文件共用同一套逻辑。
-- 自定义玩法可参考[退潮之前](tide/index.js)。在 `game.json` 里填 `type: "custom"`、`title`、`description`、`art` 和可选的 `order`，同目录放 `index.js`。构建时 esbuild 会独立打包这个入口。可用 `document.querySelector('#app').replaceChildren()` 清空默认载入界面，挂载自己的内容，从 `../../` 返回大厅。使用相对链接，图片和样式通过 [esbuild 已配置的导入类型](../scripts/browser.mjs) 引入。其他文件不会自动复制。
+- [剧情校验与路径回放](../../engine/story.js)和[游戏状态](../../engine/game.js)没有 DOM 依赖。从[历史项目入口](../src/history/runtime.js)导入以下函数。用 `restore(validatePack(pack), progress)` 创建游戏，`current(game)` 读取当前幕和足迹，`collect(game, pack.art)` 拾取道具，`choose(game, 0, pack.art)` 尝试第一个行动，`rewind(game, 0)` 回到开头。存档保留 `path`、`found` 和可选的 `itemAt`。切换版本时可参考[独立页面](../src/pages/play.js)。
+- [游戏界面](../../engine/browser/reader.js)接受宿主传入的导航、存档回调和配图。[场景交互](../../engine/browser/stage.js)处理移动、触屏、键盘和拾取。独立网页、工坊和离线文件共用同一套逻辑。
+- 自定义玩法可参考[退潮之前](tide/index.js)。在 `game.json` 里填 `type: "custom"`、`title`、`description`、`art` 和可选的 `order`，同目录放 `index.js`。构建时 esbuild 会独立打包这个入口。可用 `document.querySelector('#app').replaceChildren()` 清空默认载入界面，挂载自己的内容，从 `../../` 返回大厅。使用相对链接，图片和样式通过 [esbuild 已配置的导入类型](../../engine/build/browser.js) 引入。其他文件不会自动复制。
 - [工坊示例](../src/ink/examples.js)固定引用 `wanbi`、`taoyuan` 和 `fog-letter` 三份剧本及其 `source` 原文。新增游戏无需修改示例。更换内置示例时一并检查工坊适配逻辑和测试。自定义入口与工坊同源，请只提交可信代码。剧本、示例原文和打包资源都会被玩家读到，请勿包含密钥或私人材料。
 
 ## 发布前自测
@@ -110,4 +110,4 @@ npm run test:pages
 node scripts/check-pages.mjs --legacy
 ```
 
-前三条对应 PR 的内容检查。后面三条安装 Chromium 并检验仓库子路径、手机和电脑页面、刷新续玩、导出和两款三维游戏入口。发布设置见[仓库首页](../../README.md)。
+前三条对应 PR 的内容检查。后面三条安装 Chromium 并检验仓库子路径、手机和电脑页面、刷新续玩、导出和两款三维游戏入口。发布设置见[开卷说明](../README.md#使用-github-pages-发布)。

@@ -1,53 +1,20 @@
-// The same data contract is used by the workshop, standalone player and site.
-// A scene may override just one field. Targets always follow choice order.
+import { createSceneData } from '@gamify/engine';
+
+export const artworks = ['palace', 'valley', 'sea'];
+export const defaultArt = 'valley';
 const climates = {
   court: ['dust'], gate: ['mist', 'dust', 'stars'], study: ['dust'],
   river: ['petals', 'mist', 'fireflies'], village: ['petals', 'fireflies'],
   forest: ['fireflies', 'mist', 'petals'], radio: ['rain', 'mist', 'stars'],
   pier: ['mist', 'rain', 'stars'], city: ['rain', 'stars', 'mist'], orbit: ['stars', 'dust'],
 };
-const heroes = ['envoy', 'fisher', 'keeper', 'traveler'];
-const weatherTypes = ['petals', 'rain', 'fireflies', 'dust', 'snow', 'stars', 'mist'];
-const kinds = ['king', 'scribe', 'elder', 'jade', 'map', 'letter', 'boat', 'tree', 'grain',
+export const places = Object.keys(climates);
+export const heroes = ['envoy', 'fisher', 'keeper', 'traveler'];
+export const weather = ['petals', 'rain', 'fireflies', 'dust', 'snow', 'stars', 'mist'];
+export const characters = ['king', 'scribe', 'elder'];
+export const props = ['jade', 'map', 'letter', 'boat', 'tree', 'grain',
   'radio', 'lamp', 'box', 'book', 'sign', 'gate', 'stone', 'console'];
-const validObject = t => kinds.includes(t?.kind) && typeof t.name === 'string' &&
-  /^[\p{L}\p{N}· -]{1,6}$/u.test(t.name) && t.name.trim().length > 0;
-
-// Only return the small set of fields that the renderer understands. Never
-// forward downloaded properties as HTML, URLs, CSS or drawing instructions.
-export function sceneData(scene, count) {
-  if (!scene || typeof scene !== 'object' || Array.isArray(scene)) return null;
-  const { place, hero, weather, targets, item } = scene;
-  const data = {};
-  if (place !== undefined) {
-    if (typeof place !== 'string' || !Object.hasOwn(climates, place)) return null;
-    data.place = place;
-  }
-  if (hero !== undefined) {
-    if (!heroes.includes(hero)) return null;
-    data.hero = hero;
-  }
-  if (weather !== undefined) {
-    if (!weatherTypes.includes(weather)) return null;
-    data.weather = weather;
-  }
-  if (targets !== undefined) {
-    if (!Array.isArray(targets) || targets.length !== count) return null;
-    data.targets = [];
-    for (const t of targets) {
-      if (!validObject(t) || data.targets.some(other => other.name === t.name.trim())) return null;
-      data.targets.push({ name: t.name.trim(), kind: t.kind });
-    }
-  }
-  if (item !== undefined) {
-    if (!validObject(item) || ['king', 'scribe', 'elder'].includes(item.kind)) return null;
-    const { name, kind, note, unlock } = item;
-    if (typeof note !== 'string' || !note.trim() || [...note].length > 70 || /[<>]/.test(note) ||
-        !Number.isInteger(unlock) || unlock < 0 || unlock >= count) return null;
-    data.item = { name: name.trim(), kind, note: note.trim(), unlock };
-  }
-  return Object.keys(data).length ? data : null;
-}
+export const sceneData = createSceneData({ places, heroes, weather, characters, props });
 
 const settings = [
   ['orbit', /太空|宇航|宇宙|飞船|空间站|星际|星球|银河系|星舰|火星|月球|月面|舷窗|舱门|轨道舱|外星|航天|\b(astronaut|orbit|mars|lunar|spaceship|spacecraft|space station)\b/i],
@@ -185,7 +152,7 @@ function openingItem({ text, choices }) {
   }
 }
 
-export function sceneFor(story, index, art = 'valley') {
+export function sceneFor(story, index, art = defaultArt) {
   const { nodes, title, role, goal } = story;
   const node = nodes[index];
   const explicit = sceneData(node.scene, node.choices.length) || {};

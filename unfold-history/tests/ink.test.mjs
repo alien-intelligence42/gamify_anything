@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { adapt, analyze } from '../src/ink/adapt.js';
 import { examples } from '../src/ink/examples.js';
-import { MAX_SOURCE, follow, validateStory } from '../src/core/story.js';
+import { MAX_SOURCE, follow, validateStory } from '../src/history/runtime.js';
 
 // Explore paths, not just distinct nodes. A scene reached by two different
 // routes must replay both sets of choices and their immediate consequences.

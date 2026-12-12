@@ -1,0 +1,15 @@
+{
+  "name": "gamify-anything",
+  "private": true,
+  "type": "module",
+  "workspaces": ["engine", "unfold-*"],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "test:engine": "npm test --workspace @gamify/engine",
+    "build": "npm run build --workspaces --if-present",
+    "build:pages": "npm run build:pages --workspace unfold-history",
+    "preview:pages": "npm run preview:pages --workspace unfold-history",
+    "preview:math": "node scripts/preview-math.mjs",
+    "test:pages": "npm run test:pages --workspace unfold-history"
+  }
+}

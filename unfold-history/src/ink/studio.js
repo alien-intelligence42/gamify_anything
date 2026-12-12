@@ -1,17 +1,16 @@
 import { downloadEdition, downloadPack } from './download.js';
-import css from '../core/theme.css';
-import { setupChrome, button, escape, chapterLabel } from '../core/chrome.js';
-import { createReader, count } from '../core/reader.js';
-import { artworks, storyPack } from '../core/game.js';
+import css from '../history/theme.css';
+import { button, escape, chapterLabel, count, icon } from '@gamify/engine/browser';
+import { seal } from '../history/brand.js';
+import { artworks, storyPack, MAX_SOURCE, follow, validateStory } from '../history/runtime.js';
+import { createHistoryPlayer } from '../history/player.js';
 import mountains from './assets/mountains.webp';
 import scenes from './assets/scenes.webp';
 import brush from './assets/brush.woff2';
 import license from './assets/OFL.txt';
-import { icon, seal } from '../core/art.js';
 import { examples } from './examples.js';
-import { scenery } from '../core/scenery/index.js';
+import { scenery } from '../history/scenery/index.js';
 import { adapt } from './adapt.js';
-import { MAX_SOURCE, follow, validateStory } from '../core/story.js';
 import { books, save, openBook } from './library.js';
 
 const edition = document.getElementById('edition');
@@ -71,9 +70,8 @@ app.innerHTML = `<header class="mast">
 <dialog aria-labelledby="dialog-title"></dialog>
 <div role="status" class="notice" hidden></div>`;
 const editor = $('#source'), form = $('form');
-const chrome = setupChrome(app);
+const { chrome, reader } = createHistoryPlayer(app);
 const { dialog, modal, playTone } = chrome;
-const reader = createReader(app, chrome);
 
 if (!hosted && !edition && location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname)) {
   fetch('/api/story').then(r => r.ok && r.json()).then(data => {
@@ -134,7 +132,7 @@ function showGame() {
   $('.notice').hidden = true;
   $('.workshop').hidden = true;
   reader.open(book, {
-    art: art(book),
+    art: artworks[art(book)],
     image: place => scenery[place],
     links: edition ? '<span>独立游戏</span>' : `
       <button data-do="home">${icon('back')}返回创作</button>

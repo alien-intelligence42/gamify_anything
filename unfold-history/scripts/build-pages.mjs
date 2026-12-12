@@ -1,18 +1,16 @@
 import { mkdir, readFile, writeFile, cp, mkdtemp, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
-import { escape } from '../src/core/chrome.js';
-import { graph } from '../src/core/game.js';
+import { escape } from '@gamify/engine/browser';
+import { engine } from '../src/history/runtime.js';
 import { renderHall } from '../src/pages/hall.js';
 import { listGames, project } from './packs.mjs';
-import { browserOptions } from './browser.mjs';
+import { browserOptions, digest, serializeGame } from '@gamify/engine/build';
 
 const games = await listGames();
 const output = join(project, '_site');
 const work = await mkdtemp(join(project, '.site-build-'));
 const from = path => readFile(join(project, path), 'utf8');
-const digest = value => createHash('sha256').update(value).digest('hex').slice(0, 16);
 const assetStyle = `@font-face{font-family:Brush;src:url('./brush.woff2') format("woff2");font-display:swap}
 :root{--landscape:url('./mountains.webp');--scenes:url('./scenes.webp')}`;
 
@@ -41,12 +39,10 @@ ${style ? `<link rel="stylesheet" href="${style}">` : ''}
 }
 
 async function publishGame({ meta, pack, main }, shell, reader) {
-  const { id, title, description, art } = meta;
+  const { id, title, description } = meta;
   const dir = 'games/' + id;
   if (pack) {
-    const story = graph(pack);
-    const revision = digest(JSON.stringify(story));
-    const data = JSON.stringify({ story, revision, art }).replaceAll('<', '\\u003c');
+    const data = serializeGame(pack, engine);
     await emit(dir + '/index.html', page(title, description, `<div id="app"></div>
 <script id="game" type="application/json">${data}</script>
 <script src="../../assets/${reader}"></script>`, '../../assets/reader.css'));
@@ -66,7 +62,7 @@ async function publishGame({ meta, pack, main }, shell, reader) {
 // directories, server files or any extra files in a game's directory.
 try {
   await mkdir(join(work, 'assets'));
-  await cp(join(project, 'src/core/scenery'), join(work, 'assets/scenery'), {
+  await cp(join(project, 'src/history/scenery'), join(work, 'assets/scenery'), {
     recursive: true, filter: path => path.endsWith('scenery') || path.endsWith('.webp'),
   });
   for (const name of ['scenes.webp', 'mountains.webp', 'brush.woff2', 'OFL.txt']) {
@@ -76,7 +72,7 @@ try {
   await emit('assets/hall.css', assetStyle + await from('src/pages/hall.css'));
   await emit('index.html', page('游戏大厅', '选择一个故事，直接在浏览器里玩。', renderHall(catalog), './assets/hall.css'));
   await emit('catalog.json', JSON.stringify(catalog, null, 2) + '\n');
-  await emit('assets/reader.css', assetStyle + await from('src/core/theme.css'));
+  await emit('assets/reader.css', assetStyle + await from('src/history/theme.css'));
   const player = await bundle('src/pages/play.js');
   const reader = 'reader-' + digest(player) + '.js';
   await emit('assets/' + reader, player);

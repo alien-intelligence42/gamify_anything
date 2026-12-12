@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月面补给站 · 数学小实验</title>
+<link rel="stylesheet" href="../../engine/browser/stage.css">
+<style>
+  * { box-sizing: border-box }
+  body { --sans: system-ui, sans-serif; --serif: var(--sans); margin: 0; min-height: 100svh;
+    display: grid; place-items: center; background: #090f23; color: #ecfbff; font: 16px/1.65 var(--sans) }
+  main { width: min(100%, 920px); text-align: center }
+  .stage { min-height: clamp(375px, 65svh, 530px); border-radius: 26px;
+    background: radial-gradient(ellipse 82% 34% at 39% 106%, #282e57 78%, #586797 98%, #b7e9ff 99%, transparent 100%),
+      radial-gradient(circle min(5vw, 8svh, 42px) at 89% 16%, #ffdab5, #ff947a 97%, transparent 100%),
+      linear-gradient(#0e1535 10%, #33316a 46%, #c596bf 82%) }
+  .stage::before { background: none }
+  .stage.lit::before { inset: auto auto 52% calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%;
+    background: #a4ffe7; box-shadow: -26cqw 0 #a4ffe7, 26cqw 0 #a4ffe7; filter: drop-shadow(0 0 10px #53ffde) }
+  header { position: relative; z-index: 2; pointer-events: none; padding: 26px 14px 0; text-wrap: balance }
+  small { color: #80f3dc; letter-spacing: .22em }
+  h1 { font-size: clamp(23px, 4vw, 36px); margin: 4px 0 }
+  p { margin: 0 auto; max-width: 34em }
+  button { font: inherit; cursor: pointer }
+  .walkway .tag { font: bold 17px var(--sans); background: #18223c; border-radius: 20px; padding: 4px 12px }
+  .controls { min-height: 86px; display: grid; align-content: center; justify-items: center; gap: 4px }
+  .controls button { background: #83f6d9; border: 0; padding: 12px 22px; border-radius: 24px; color: #122540; font-weight: 700 }
+  .controls kbd { border-color: currentColor }
+  @media (max-height: 460px) and (orientation: landscape) {
+    .stage { min-height: max(264px, 100svh - 76px) }
+    header { padding-top: 8px; font-size: 14px }
+    h1 { font-size: 21px; margin: 0 }
+    .controls { min-height: 76px }
+    .walkway .tag { font-size: 14px; bottom: calc(100% + 18px) }
+  }
+</style>
+<body>
+  <main></main>
+  <script type="module" src="./demo.js"></script>
+</body>
+</html>

@@ -4,8 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile, stat, mkdir } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { project, listGames } from './packs.mjs';
-import { validatePack } from '../src/core/game.js';
-import { sceneFor } from '../src/core/scene.js';
+import { validatePack, sceneFor } from '../src/history/runtime.js';
 
 const site = join(project, '_site');
 const base = 'http://localhost:4174/example/project/';
