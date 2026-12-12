@@ -1,16 +1,106 @@
-# 开卷 · 鸿门
+# 开卷 · 浏览器游戏合集
 
-**一个打开就能玩的《鸿门宴》三维网页游戏。** 扉页主入口是「闯帐」短篇：扮演樊哙，在雨中撞开交戟卫士，推开布帘，走入宴帐与项羽对峙。熟悉操作后约 45–90 秒，实际长度随操作而变。
+从游戏大厅选一款直接玩，也可以把单款游戏的网址发给朋友。三篇文字冒险各有八种结局，支持手机点选和键盘操作。两款三维游戏需要支持 WebGL 2 的浏览器。想把自己的文字做成游戏，可以进入「创作工坊」。
+
+| 入口 | 相对于站点首页的路径 | 玩家身份 |
+| --- | --- | --- |
+| 完璧归赵 | `games/wanbi/` | 蔺相如 |
+| 桃花源记 | `games/taoyuan/` | 武陵渔人 |
+| 雾海来信 | `games/fog-letter/` | 守塔人林岚 |
+| 鸿门宴 | `games/hongmen/` | 樊哙、刘邦 |
+| 退潮之前 | `games/tide/` | 海上中继站的幸存者 |
+| 创作工坊 | `studio/` | 输入文字、生成剧本、试玩和导出 |
+
+## 预览和添加游戏
+
+在仓库根目录使用 Node.js 22 运行以下命令，然后打开 [本机游戏大厅](http://localhost:4174/)。
+
+```sh
+cd unfold-history
+npm ci
+npm run preview:pages
+```
+
+添加文字游戏只需在 `unfold-history/games/<名字>/` 放一个 `game.json`，重新构建后会自动出现在大厅。可以直接使用工坊导出的「JSON 游戏包」，也可以在 `unfold-history` 目录运行 `npm run game:new -- longzhong ./隆中雪.txt`，再编辑生成的剧情和选项。详见[新游戏接入指南](unfold-history/games/README.md)。
+
+## 使用 GitHub Pages 发布
+
+GitHub 为每个仓库提供[一个项目站点](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)。这里让每款游戏拥有独立目录和入口，链接都相对当前页面解析，仓库改名或 fork 后也能沿用。部署成功后，从工作流的 `github-pages` 环境打开大厅，在站点地址后加上表格里的路径即可直达游戏。
+
+1. 仓库管理员在 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。私有仓库需确认组织套餐、Actions 权限和站点可见性。页面可能公开访问，发布前请核对游戏内容和素材授权。参见 [GitHub 发布源设置](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。
+2. [Browser games 工作流](.github/workflows/pages.yml) 会在面向 `main` 的 PR 中测试、构建并检查链接。合并到 `main` 后，工作流才会上传 `unfold-history/_site/` 并部署。也可在 Actions 中选择 `main` 手动重跑。
+3. 发布物为静态网页，无需服务器进程或 API 密钥。线上工坊使用浏览器本地改编，原文和存档留在当前浏览器。导出的剧本可能包含原文片段，提交前请先检查。
+
+## 离线版与文字游戏工坊
+
+双击 [开卷.html](unfold-history/开卷.html)，粘贴一段文字或导入 UTF-8 编码的 TXT、Markdown 文件，点「生成游戏」。你会得到一个有身份、目标和多种结局的角色扮演游戏。输入上限为 10,000 个 UTF-16 代码单元，部分表情符号会占两个位置。
+
+## 从一段文字开始
+
+可以直接输入一段故事，也可以像下面这样在开头单独写一行标题和一行角色。
+
+```text
+隆中雪
+角色：刘备
+刘备三次前往隆中拜访诸葛亮。这一回，先生正在午睡，张飞在门外等得不耐烦了。
+```
+
+- 点击行动或按数字 1 至 3 选择。每局走过 3 至 6 次抉择。点「上一步」或「足迹」可以回到之前的场景，已经解锁的结局会保留。
+- 主界面「我的书架」保存原文、游戏、当前进度和解锁记录，支持续玩和删除。数据保存在当前浏览器，清理网站数据、移动文件或更换浏览器后可能无法读取。存储不可用时仍能在当前页面游玩。
+- 游玩时点「导出」可保存独立 HTML 游戏或用于发布的 JSON 游戏包。导出文件从第一幕开始，包含全篇分支以及其中引用的原文片段。独立 HTML 的进度只在当前页面有效。线上文字游戏按网址分别保存进度，剧本内容更新后会从头开始。
+- 点「试试这些故事」下的插画可填入《完璧归赵》《桃花源记》或《雾海来信》。这三篇配有专门编写的剧本，每篇八种结局。
+
+**离线改编**使用本地规则提取姓名、意图、地点、物件和原文片段，再选用相应的分支剧本。系统为三顾茅庐、负荆请罪、鸿门宴、草船借箭等典故准备了专门情境。缺少人物的文本也能玩，玩家可以作为守卷人保护原稿。相似主题会用到相同的分支，人物判断可能有误，也可能只保留部分情节。历史故事含虚构演绎。文字工坊不需要账号、网络或 WebGL，也不会为新文本生成三维场景。
+
+### 可选的模型改编
+
+如需让模型根据每篇原文另写场景与分支，可以运行本地预览服务。服务仅监听 `127.0.0.1`。启动前在服务端环境中设置以下变量。
+
+| 变量 | 用途 |
+| --- | --- |
+| `STORY_ENDPOINT` | 完整的 Chat Completions 接口 URL，需支持 JSON 对象输出。可用 HTTPS，或使用 `http://127.0.0.1` 上的本机服务。 |
+| `STORY_MODEL` | 模型名称 |
+| `STORY_API_KEY` | 可选的服务端密钥，按服务商要求设置。请勿写入网页或提交到仓库。 |
+
+安装和构建见下文。在 `unfold-history` 目录下运行 `npm run serve`，访问 [本机首页](http://localhost:4173/)。仅当接口和模型均配置时，首页才会显示「使用模型改编」。勾选后点「生成游戏」会向配置的模型服务发送原文。超时或剧本结构不合格时会显示错误，保留输入，可取消勾选后再用本地模式生成。
+
+[插画生成提示词与字体许可](unfold-history/src/ink/assets/README.md)
+
+## 经典游戏 · 鸿门
+
+**一个打开就能玩的《鸿门宴》三维网页游戏。** 鸿门扉页主入口是「闯帐」短篇：扮演樊哙，在雨中撞开交戟卫士，推开布帘，走入宴帐与项羽对峙。熟悉操作后约 45–90 秒，实际长度随操作而变。
 
 「完整故事」仍保留刘邦赴宴、席间应对、剑舞、闯帐与脱身的四幕流程。短篇不读写完整故事存档。
 
+同一扉页的 **「退潮之前」** 是第一人称海上站逃生：寻找保险芯、配平机械装置、修复信号阵列、操作站内终端，逐步打通离站路线。同一座站有三组设备故障配置，共使用 GSM8K、ARC-AGI 和 OSWorld 的九道公开题目。
+
 这一版从零重写，旧版本（水墨、电影、文字原型和上一版 3D）已全部删除，可在 git 历史中找回。
 
-## 打开
+## 打开三维游戏
 
-直接双击 [`unfold-history/开卷.html`](unfold-history/开卷.html)，点击「闯入军门」。单文件包含全部代码，不需要安装、账号或网络（联网时会加载 Google 字体，离线时使用系统字体）。需要支持 WebGL 2 的现代浏览器；建议用电脑和耳机。
+线上版从大厅直达对应游戏。使用单文件时，在工坊首页选择「经典游戏」→「鸿门宴」→「闯入军门」，或打开 `?scene=hongmen`。单文件包含全部代码，不需要安装、账号或网络（联网时会加载 Google 字体，离线时使用系统字体）。需要支持 WebGL 2 的现代浏览器，建议用电脑和耳机。
 
 也可以把 `unfold-history/dist/index.html` 放到任何静态托管上分享。
+
+进入海上站时，在「经典游戏」中点击「退潮之前」，或访问 `http://localhost:4173/?scene=trials`。海上站和鸿门使用同一个单文件入口。
+
+## 退潮之前：海上站逃生
+
+你身处一座海上站，需要恢复设备、穿过断开的通路，最终走到出口。WASD 移动、鼠标观察；靠近物件后按交互提示操作。先找到并拾取保险芯，为机械装置恢复供电，再根据站内记录转动旋钮完成配平，放下通行桥。亲自过桥后，在三维信号设备上调整色块并发送结果，随后操作站内终端恢复通行权限。
+
+一次航程处理一组故障配置，包含一道数学、一道网格规律题和一道桌面操作任务，共三题。题目的结果会改变桥梁、设备或门禁；出口门开启后，还需要实际走过出口，才能完成逃生。三组配置共用同一座站的空间与行进路线，合计九道来源题。旧的分类答题视图不再是默认入口。
+
+浪击不会清空本次已完成的设备状态。本机只保存已完成航程；刷新页面会从当前配置的起点重新开始。海上站记录与鸿门故事存档分开。
+
+| 装置 | 关卡与操作 | 公开来源 |
+| --- | --- | --- |
+| 配平装置 · GSM8K | 3 道数学题改成站内维修情境。读懂数量关系，转动机械旋钮设定数值，让装置配平并打开通路。 | [OpenAI GSM8K](https://github.com/openai/grade-school-math)，MIT |
+| 信号阵列 · ARC-AGI | 3 道网格题成为三维设备上的信号修复。观察全部输入／输出示例，在设备上调好色块后发送；输出尺寸和每格颜色均须正确。 | [François Chollet 的 ARC-AGI-1](https://github.com/fchollet/ARC-AGI)，Apache-2.0 |
+| 站内终端 · OSWorld | 在站内模拟桌面实际完成重命名文件夹、更改默认搜索引擎、从多层目录复制 JPG。选择、输入、保存、复制与粘贴都会改变终端状态，完成目标后恢复门禁。 | [XLANG NLP Lab 的 OSWorld](https://github.com/xlang-ai/OSWorld)，Apache-2.0 |
+
+数学题保留 GSM8K 原题的数值、运算关系与标准答案，展示情境为本项目改编；原题和官方解答仍保存在来源数据中。ARC 保留原始输入、全部训练示例和标准输出，三维设备是交互呈现的改编。OSWorld 保留原任务目标、目录／文件名和原始来源，在站内模拟桌面完成，不访问个人文件或更改真实浏览器设置。这里的 benchmark 指关卡使用的公开题库，逃生记录是玩家游戏进度；下文 `npm run benchmark` 是项目内部回归、性能与画面检查。
+
+固定版本、题目 ID、SHA-256 和翻译说明见 [数学／网格来源锁](unfold-history/src/trials/data/SOURCES.json) 与 [OSWorld 来源及改编说明](unfold-history/src/trials/data/OSWORLD-SOURCES.md)。原许可保留于 [GSM8K（Copyright 2021 OpenAI）](unfold-history/src/trials/data/licenses/GSM8K-LICENSE.txt)、[ARC-AGI](unfold-history/src/trials/data/licenses/ARC-AGI-LICENSE.txt) 和 OSWorld 来源说明（Copyright 2024 XLANG NLP Lab）。
 
 ## 玩法
 
@@ -45,24 +135,51 @@
 
 ## 修改与构建
 
-需要 Node.js：
+以下命令在 Node.js 22 下验证。
 
 ```sh
 cd unfold-history
-npm install
+npm ci
+npm run build:pages # 生成静态站点 _site/
+node scripts/check-pages.mjs --static # 检查目录、链接、剧情与资源
 npm run build      # 生成 dist/index.html 和 开卷.html
-npm test           # 剧情与战斗回归：分支、存档、门禁、盾撞、倒地与开门事件
+npm test           # 剧情、战斗、试炼判定与公开题目数据契约
 npm run serve      # http://localhost:4173
+npm run benchmark:install  # 安装项目评测所需的 Chromium
+npm run test:pages        # 模拟仓库子路径，试玩桌面和手机版并检查 JSON 导出
+node scripts/check-pages.mjs --legacy # 额外检查三维游戏和返回大厅
+npm run test:ink          # 构建并试玩文本游戏，覆盖六种视口、存档、模拟模型和离线导出
+node scripts/check-ink.mjs --legacy  # 额外检查两个三维入口
+npm run benchmark         # 机制、真实输入试玩、性能与固定镜头画面对比
 ```
+
+预览服务运行时，另开终端执行 `npm run test:trials`，调用 `scripts/check-escape.mjs` 验证第一人称逃生流程；具体覆盖和结果以脚本及运行报告为准。旧分类答题视图的 `scripts/check-trials.mjs` 仅保留，不再由此命令执行，其通过结果不代表海上站路线已通过试玩。
+
+项目评测的命令、指标和验收边界见 [benchmarks/README.md](unfold-history/benchmarks/README.md)。结果输出为本地 HTML / JSON 报告，附试玩截图、输入日志、原始帧数据与视觉差异图。像素比较用于发现变化，人物真实度保留人工验收。
+
+复现并校验 GSM8K／ARC 题目导入（Python 3，仅标准库；首次从固定提交下载官方源文件）：
+
+```sh
+cd unfold-history
+python3 scripts/import-reasoning-levels.py --check
+```
+
+去掉 `--check` 可重新生成关卡 JSON 和原许可文件；源文件 SHA-256 不符时导入会失败。已缓存源文件时可加 `--offline` 校验。
 
 | 目录 | 内容 |
 | --- | --- |
+| `src/core/` | 可复用的剧情校验、选择和回退、结局收集、阅读界面与主题 |
+| `games/`、`templates/story/` | 各游戏的剧本或独立程序入口，以及可复制的文字游戏模板 |
+| `src/pages/`、`scripts/build-pages.mjs` | 游戏大厅、独立文字游戏页面、静态发布 |
+| `src/entry.js`、`src/ink/` | 单文件入口、创作界面、规则改编、示例、书架及导出 |
+| `author.mjs`、`server.mjs` | 可选模型接口与本机静态预览 |
 | `src/render/` | 渲染管线（`pipeline.js`）、天空与光照（`sky.js`、`stage.js`）、全局雾与雨湿着色（`hooks.js`）、GPU 贴图生成（`texgen.js`） |
 | `src/world/` | 营地布局（`layout.js`）、地形、帐篷、大帐内景、营寨道具、植被、火与雨等特效、碰撞 |
-| `src/actors/` | 骨骼与陶俑人物生成（`body.js`）、程序动画与姿势（`actor.js`）、人物造型表（`cast.js`） |
+| `src/actors/` | 骨骼与人物生成（`body.js`）、程序动画与姿势（`actor.js`）、人物造型表（`cast.js`） |
 | `src/game/` | 主循环与剧情工具（`game.js`）、输入、镜头、玩家控制、樊哙战斗（`combat.js`）、潜行巡逻（`stealth.js`） |
 | `src/story/` | 纯逻辑的剧情状态与选择（`state.js`，有测试）、四幕剧本（`script.js`）、独立闯帐短篇（`breach.js`） |
 | `src/ui/`、`src/audio/` | 界面样式与组件、合成音频 |
+| `src/trials/` | 海上站逃生入口与交互（`escape.js`）、流程状态（`escape-state.js`）、三维场景（`escape-world.js`）、界面（`escape.css`），以及模拟桌面与公开题目来源 |
 
 调试参数：`?scene=breach&play=1`（直接进入短篇；浏览器首次按键／点击后恢复音频）、`?act=feast`（从某一幕开始：arrive / feast / dance / gate / fankuai / escape）、`&clues=xiangbo,plot`、`&q=fast`。短篇没有自动替玩家盾撞或跳过战斗的通关模式。
 

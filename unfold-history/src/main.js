@@ -1,5 +1,4 @@
 // 开卷 · 鸿门 — boot, title, pause, journal, settings, ending; the frame loop.
-import * as THREE from 'three';
 import { Stage } from './render/stage.js';
 import { UI, esc } from './ui/ui.js';
 import { Audio } from './audio/audio.js';
@@ -7,7 +6,6 @@ import { Game } from './game/game.js';
 import { run, ORDER } from './story/script.js';
 import { prepareBreach, runBreach } from './story/breach.js';
 import * as S from './story/state.js';
-import { G } from './render/hooks.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -22,7 +20,22 @@ function fatal(e) {
 addEventListener('error', (e) => fatal(e.error || e.message));
 addEventListener('unhandledrejection', (e) => fatal(e.reason));
 
-async function boot() {
+// The standalone page navigates to sibling games. Only the offline edition
+// supplies a second world for the existing shared animation loop.
+export function startHongmen(options) {
+  return boot(options).catch(error => {
+    fatal(error);
+    if (options.hallUrl) {
+      const link = document.createElement('a');
+      link.href = options.hallUrl; link.textContent = '回到游戏大厅'; link.className = 'btn';
+      $('#boot').replaceChildren('无法启动鸿门宴，请使用支持 WebGL 2 的浏览器。', link);
+    }
+  });
+}
+
+async function boot({ createTide, hallUrl, studioUrl, tideUrl }) {
+  const hall = hallUrl ? `<a class="btn" data-a="hall" href="${esc(hallUrl)}">回到游戏大厅</a>` : '';
+  const returnToTitle = () => { location.href = hallUrl ? location.pathname : '?scene=hongmen'; };
   const canvas = $('#view');
   const ui = new UI($('#ui'));
   const touch = matchMedia('(pointer: coarse)').matches;
@@ -48,13 +61,13 @@ async function boot() {
 
   prepareBreach(game);
 
-  let last = performance.now();
+  let last = performance.now(), trials = null;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     try {
-      game.update(dt);
-      stage.render(dt);
+      if (trials) trials.render(dt);
+      else { game.update(dt); stage.render(dt); }
     } catch (e) { fatal(e); return; }
     requestAnimationFrame(frame);
   }
@@ -78,20 +91,41 @@ async function boot() {
         <div class="m-premise">帐内，项庄的剑正逼近沛公。<br>帐外，两支戟拦住你的去路。<br><strong>你是樊哙。现在，闯进去。</strong></div>
         <div class="m-actions">
           <button class="btn primary" data-a="breach">闯入军门 <span class="btn-detail">约 1 分钟</span></button>
+          ${createTide ? '<button class="btn trial-entry" data-a="trials">退潮之前 <span class="btn-detail">海上中继站 · 第一人称逃生</span></button>' : ''}
           <button class="btn" data-a="new">完整故事</button>
           ${saved && saved.checkpoint !== 'arrive' && saved.checkpoint !== 'end' ? `<button class="btn" data-a="cont">继续 · ${esc(actName[saved.checkpoint] || '')}</button>` : ''}
           <button class="btn" data-a="keys">操作</button>
           <button class="btn" data-a="set">设置</button>
+          ${hall || '<button class="btn" data-a="studio">文字创作</button>'}
         </div>
+        ${hallUrl ? `<nav class="m-portals"><a href="${esc(studioUrl)}" data-a="studio">文字创作</a>
+          <a href="${esc(tideUrl)}" data-a="trials">退潮之前 · 海上逃生</a></nav>` : ''}
         <div class="m-note">建议佩戴耳机 · WASD 移动 · J / 左键 盾撞<br>据《史记·项羽本纪》改编；雨景与动作细节为演绎。</div>
       </div>`);
     m.classList.add('breach-title');
     m.querySelector('[data-a="breach"]').onclick = () => startBreach();
+    if (createTide) m.querySelector('[data-a="trials"]').onclick = startTrials;
     m.querySelector('[data-a="new"]').onclick = () => start('arrive', S.newState());
     m.querySelector('[data-a="cont"]')?.addEventListener('click', () => start(saved.checkpoint, saved));
     m.querySelector('[data-a="keys"]').onclick = () => keys(title);
+    if (!studioUrl) m.querySelector('[data-a="studio"]').onclick = () => { location.href = location.pathname; };
     m.querySelector('[data-a="set"]').onclick = () => settings(title);
     m.querySelector('.btn.primary').focus();
+  }
+
+  function startTrials() {
+    if (playing || trials) return;
+    ui.closeMenu(); ui.showHud(false); ui.hideComms(); ui.touchMode(false);
+    game.input.releaseLock(); game.input.enabled = false;
+    game.input.down.clear(); game.input.edges.clear();
+    game.paused = true;
+    const exitTrials = () => {
+      trials?.dispose(); trials = null;
+      game.input.enabled = true; game.input.down.clear(); game.input.edges.clear();
+      game.paused = false; last = performance.now();
+      title(); ui.menuEl.querySelector('[data-a="trials"]').focus();
+    };
+    trials = createTide({ root: $('#app'), quality, muted: !!ui.settings.muted, onExit: exitTrials });
   }
 
   function keys(back) {
@@ -159,12 +193,13 @@ async function boot() {
           <button class="btn" data-a="keys">操作</button>
           <button class="btn" data-a="set">设置</button>
           <button class="btn" data-a="quit">回到扉页</button>
+          ${hall}
         </div></div>`, { dim: true });
       m.querySelector('[data-a="resume"]').onclick = () => pause(false);
       m.querySelector('[data-a="journal"]')?.addEventListener('click', () => journal(() => { game.paused = false; pause(true); }));
       m.querySelector('[data-a="keys"]').onclick = () => keys(() => { game.paused = false; pause(true); });
       m.querySelector('[data-a="set"]').onclick = () => settings(() => { game.paused = false; pause(true); });
-      m.querySelector('[data-a="quit"]').onclick = () => { const u = new URL(location.href); u.search = ''; location.href = u.href; };
+      m.querySelector('[data-a="quit"]').onclick = returnToTitle;
       m.querySelector('.btn.primary').focus();
     } else {
       ui.closeMenu();
@@ -199,11 +234,11 @@ async function boot() {
       <h1>${result.won ? '此迫矣。' : '再进一步。'}</h1>
       <p>${result.won ? '臣请入，与之同命。' : '贴近卫士，等他举戟，再侧盾撞开。'}</p>
       <div class="breach-result-note">${result.won ? '你已闯过军门。故事才刚刚开始。' : '帐内的剑舞，还没有停。'}</div>
-      <div class="m-actions"><button class="btn primary" data-a="replay">${result.won ? '再闯一次' : '重试'}</button><button class="btn" data-a="title">返回扉页</button></div>
+      <div class="m-actions"><button class="btn primary" data-a="replay">${result.won ? '再闯一次' : '重试'}</button><button class="btn" data-a="title">返回扉页</button>${hall}</div>
       <div class="m-note">本次 ${result.seconds} 秒 · 短篇体验不影响完整故事存档</div>
     </div>`);
     m.querySelector('[data-a="replay"]').onclick = () => { const u = new URL(location.href); u.searchParams.set('scene', 'breach'); u.searchParams.set('play', '1'); location.href = u.href; };
-    m.querySelector('[data-a="title"]').onclick = () => { const u = new URL(location.href); u.search = ''; location.href = u.href; };
+    m.querySelector('[data-a="title"]').onclick = returnToTitle;
     m.querySelector('.btn.primary').focus();
   }
   async function start(from, state) {
@@ -250,10 +285,11 @@ async function boot() {
         <div class="m-actions">
           <button class="btn primary" data-a="again">再来一次</button>
           <button class="btn" data-a="title">回到扉页</button>
+          ${hall}
         </div>
       </div>`);
     m.querySelector('[data-a="again"]').onclick = () => { try { localStorage.setItem('hongmen-autostart', '1'); } catch { /* */ } location.reload(); };
-    m.querySelector('[data-a="title"]').onclick = () => location.reload();
+    m.querySelector('[data-a="title"]').onclick = returnToTitle;
   }
 
   // test hooks: ?act=feast jumps to a checkpoint; ?auto=1 plays itself (for automated checks)
@@ -266,14 +302,12 @@ async function boot() {
   let autostart = false;
   try { autostart = localStorage.getItem('hongmen-autostart') === '1'; } catch { /* */ }
   const jump = params.get('act');
-  if (params.get('scene') === 'breach' && params.get('play') === '1') startBreach();
+  if (createTide && params.get('scene') === 'trials') startTrials();
+  else if (params.get('scene') === 'breach' && params.get('play') === '1') startBreach();
   else if (jump && ORDER.includes(jump)) {
     let st = S.newState();
     for (const c of (params.get('clues') || '').split(',').filter(Boolean)) st = S.addClue(st, c);
     start(jump, st);
   } else if (autostart) start('arrive', S.newState());
   else title();
-  void G;
 }
-
-boot().catch(fatal);

@@ -1,0 +1,571 @@
+{
+  "schemaVersion": 1,
+  "dataset": "ARC-AGI-1",
+  "split": "training",
+  "source": {
+    "repository": "https://github.com/fchollet/ARC-AGI",
+    "commit": "399030444e0ab0cc8b4e199870fb20b863846f34",
+    "license": "Apache-2.0",
+    "licenseUrl": "https://github.com/fchollet/ARC-AGI/blob/399030444e0ab0cc8b4e199870fb20b863846f34/LICENSE",
+    "licenseLocalPath": "licenses/ARC-AGI-LICENSE.txt",
+    "licenseSha256": "b3a161754ffc20840ccf92aec0fe464fbbcf42f14c22f78a3ec2e98fca3864ca",
+    "attribution": "François Chollet, Abstraction and Reasoning Corpus for Artificial General Intelligence v1",
+    "paper": "https://arxiv.org/abs/1911.01547"
+  },
+  "usageNotice": "精选公开训练题的游戏化练习，不是完整基准评测，也不是未见题成绩。",
+  "translationNotice": "中文题文与解答为本项目翻译，非官方译文；装置标题与操作说明为本项目新增。",
+  "levels": [
+    {
+      "id": "arc-0d3d703e",
+      "sourceId": "0d3d703e",
+      "source": {
+        "path": "data/training/0d3d703e.json",
+        "url": "https://github.com/fchollet/ARC-AGI/blob/399030444e0ab0cc8b4e199870fb20b863846f34/data/training/0d3d703e.json",
+        "rawUrl": "https://raw.githubusercontent.com/fchollet/ARC-AGI/399030444e0ab0cc8b4e199870fb20b863846f34/data/training/0d3d703e.json",
+        "sha256": "2f973e8ba82c693bb2745c27cf7bb99f903aca27571de1333bc7a36f47c85865"
+      },
+      "titleZh": "阵列台·一",
+      "instructionsZh": "观察示例中的输入与输出，找出它们共有的关系，并为待解输入填出对应输出。每个格子和网格尺寸都必须正确。",
+      "train": [
+        {
+          "input": [
+            [
+              3,
+              1,
+              2
+            ],
+            [
+              3,
+              1,
+              2
+            ],
+            [
+              3,
+              1,
+              2
+            ]
+          ],
+          "output": [
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        {
+          "input": [
+            [
+              2,
+              3,
+              8
+            ],
+            [
+              2,
+              3,
+              8
+            ],
+            [
+              2,
+              3,
+              8
+            ]
+          ],
+          "output": [
+            [
+              6,
+              4,
+              9
+            ],
+            [
+              6,
+              4,
+              9
+            ],
+            [
+              6,
+              4,
+              9
+            ]
+          ]
+        },
+        {
+          "input": [
+            [
+              5,
+              8,
+              6
+            ],
+            [
+              5,
+              8,
+              6
+            ],
+            [
+              5,
+              8,
+              6
+            ]
+          ],
+          "output": [
+            [
+              1,
+              9,
+              2
+            ],
+            [
+              1,
+              9,
+              2
+            ],
+            [
+              1,
+              9,
+              2
+            ]
+          ]
+        },
+        {
+          "input": [
+            [
+              9,
+              4,
+              2
+            ],
+            [
+              9,
+              4,
+              2
+            ],
+            [
+              9,
+              4,
+              2
+            ]
+          ],
+          "output": [
+            [
+              8,
+              3,
+              6
+            ],
+            [
+              8,
+              3,
+              6
+            ],
+            [
+              8,
+              3,
+              6
+            ]
+          ]
+        }
+      ],
+      "test": [
+        {
+          "input": [
+            [
+              8,
+              1,
+              3
+            ],
+            [
+              8,
+              1,
+              3
+            ],
+            [
+              8,
+              1,
+              3
+            ]
+          ],
+          "output": [
+            [
+              9,
+              5,
+              4
+            ],
+            [
+              9,
+              5,
+              4
+            ],
+            [
+              9,
+              5,
+              4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arc-3c9b0459",
+      "sourceId": "3c9b0459",
+      "source": {
+        "path": "data/training/3c9b0459.json",
+        "url": "https://github.com/fchollet/ARC-AGI/blob/399030444e0ab0cc8b4e199870fb20b863846f34/data/training/3c9b0459.json",
+        "rawUrl": "https://raw.githubusercontent.com/fchollet/ARC-AGI/399030444e0ab0cc8b4e199870fb20b863846f34/data/training/3c9b0459.json",
+        "sha256": "5f71ebc352e3d8264efe8d10ce7eb0605ffe38fb4b6f94d359e091624af6f826"
+      },
+      "titleZh": "阵列台·二",
+      "instructionsZh": "观察示例中的输入与输出，找出它们共有的关系，并为待解输入填出对应输出。每个格子和网格尺寸都必须正确。",
+      "train": [
+        {
+          "input": [
+            [
+              2,
+              2,
+              1
+            ],
+            [
+              2,
+              1,
+              2
+            ],
+            [
+              2,
+              8,
+              1
+            ]
+          ],
+          "output": [
+            [
+              1,
+              8,
+              2
+            ],
+            [
+              2,
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "input": [
+            [
+              9,
+              2,
+              4
+            ],
+            [
+              2,
+              4,
+              4
+            ],
+            [
+              2,
+              9,
+              2
+            ]
+          ],
+          "output": [
+            [
+              2,
+              9,
+              2
+            ],
+            [
+              4,
+              4,
+              2
+            ],
+            [
+              4,
+              2,
+              9
+            ]
+          ]
+        },
+        {
+          "input": [
+            [
+              8,
+              8,
+              8
+            ],
+            [
+              5,
+              5,
+              8
+            ],
+            [
+              8,
+              5,
+              5
+            ]
+          ],
+          "output": [
+            [
+              5,
+              5,
+              8
+            ],
+            [
+              8,
+              5,
+              5
+            ],
+            [
+              8,
+              8,
+              8
+            ]
+          ]
+        },
+        {
+          "input": [
+            [
+              3,
+              2,
+              9
+            ],
+            [
+              9,
+              9,
+              9
+            ],
+            [
+              2,
+              3,
+              3
+            ]
+          ],
+          "output": [
+            [
+              3,
+              3,
+              2
+            ],
+            [
+              9,
+              9,
+              9
+            ],
+            [
+              9,
+              2,
+              3
+            ]
+          ]
+        }
+      ],
+      "test": [
+        {
+          "input": [
+            [
+              6,
+              4,
+              4
+            ],
+            [
+              6,
+              6,
+              4
+            ],
+            [
+              4,
+              6,
+              7
+            ]
+          ],
+          "output": [
+            [
+              7,
+              6,
+              4
+            ],
+            [
+              4,
+              6,
+              6
+            ],
+            [
+              4,
+              4,
+              6
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arc-5582e5ca",
+      "sourceId": "5582e5ca",
+      "source": {
+        "path": "data/training/5582e5ca.json",
+        "url": "https://github.com/fchollet/ARC-AGI/blob/399030444e0ab0cc8b4e199870fb20b863846f34/data/training/5582e5ca.json",
+        "rawUrl": "https://raw.githubusercontent.com/fchollet/ARC-AGI/399030444e0ab0cc8b4e199870fb20b863846f34/data/training/5582e5ca.json",
+        "sha256": "078a2e47aebcc8f8060312107dc22abde57fc73a632cde723b1e2c73f4ebbaea"
+      },
+      "titleZh": "阵列台·三",
+      "instructionsZh": "观察示例中的输入与输出，找出它们共有的关系，并为待解输入填出对应输出。每个格子和网格尺寸都必须正确。",
+      "train": [
+        {
+          "input": [
+            [
+              4,
+              4,
+              8
+            ],
+            [
+              6,
+              4,
+              3
+            ],
+            [
+              6,
+              3,
+              0
+            ]
+          ],
+          "output": [
+            [
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "input": [
+            [
+              6,
+              8,
+              9
+            ],
+            [
+              1,
+              8,
+              1
+            ],
+            [
+              9,
+              4,
+              9
+            ]
+          ],
+          "output": [
+            [
+              9,
+              9,
+              9
+            ],
+            [
+              9,
+              9,
+              9
+            ],
+            [
+              9,
+              9,
+              9
+            ]
+          ]
+        },
+        {
+          "input": [
+            [
+              4,
+              6,
+              9
+            ],
+            [
+              6,
+              4,
+              1
+            ],
+            [
+              8,
+              8,
+              6
+            ]
+          ],
+          "output": [
+            [
+              6,
+              6,
+              6
+            ],
+            [
+              6,
+              6,
+              6
+            ],
+            [
+              6,
+              6,
+              6
+            ]
+          ]
+        }
+      ],
+      "test": [
+        {
+          "input": [
+            [
+              8,
+              8,
+              6
+            ],
+            [
+              4,
+              6,
+              9
+            ],
+            [
+              8,
+              3,
+              0
+            ]
+          ],
+          "output": [
+            [
+              8,
+              8,
+              8
+            ],
+            [
+              8,
+              8,
+              8
+            ],
+            [
+              8,
+              8,
+              8
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

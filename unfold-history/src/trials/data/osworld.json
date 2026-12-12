@@ -1,0 +1,160 @@
+[
+  {
+    "id": "e0df059f-28a6-4169-924f-b9623e7184cc",
+    "kind": "rename",
+    "title": "整理工作目录",
+    "prompt": "把桌面上的文件夹 todo_list_Jan_1 重命名为 todo_list_Jan_2。",
+    "originalInstruction": "I have a directory named \"todo_list_Jan_1\". Can you help me change its name into \"todo_list_Jan_2\"?",
+    "instruction": "I have a directory named \"todo_list_Jan_1\". Can you help me change its name into \"todo_list_Jan_2\"?",
+    "adapted": true,
+    "adaptation": "用模拟文件管理器完成选择、输入新名称和确认。保留原目录身份及内容；检查新路径存在、旧路径不存在。额外显示的 Documents 和 Downloads 文件夹仅用于桌面布景。",
+    "license": "Apache-2.0",
+    "sourceURL": "https://github.com/xlang-ai/OSWorld/blob/fc31a9049664292fcb35d6e501ee1dc839f2cf6d/evaluation_examples/examples/os/e0df059f-28a6-4169-924f-b9623e7184cc.json",
+    "revision": "fc31a9049664292fcb35d6e501ee1dc839f2cf6d",
+    "source": {
+      "id": "e0df059f-28a6-4169-924f-b9623e7184cc",
+      "url": "https://github.com/xlang-ai/OSWorld/blob/fc31a9049664292fcb35d6e501ee1dc839f2cf6d/evaluation_examples/examples/os/e0df059f-28a6-4169-924f-b9623e7184cc.json",
+      "revision": "fc31a9049664292fcb35d6e501ee1dc839f2cf6d",
+      "license": "Apache-2.0",
+      "originalSource": "https://help.ubuntu.com/lts/ubuntu-help/files-rename.html.en",
+      "sha256": "25813c0c4fac15dafe8721a899b9a8f01582c8f2cce56c3b3d9c7ef8ac6a1dfb"
+    },
+    "originalEvaluator": {
+      "func": "exact_match",
+      "result": {
+        "type": "vm_command_line",
+        "command": "[ -d ~/Desktop/todo_list_Jan_2 ] && echo 'Directory exists.' || echo 'Directory does not exist.'",
+        "shell": true
+      },
+      "expected": {
+        "type": "rule",
+        "rules": {
+          "expected": "Directory exists.\n"
+        }
+      }
+    }
+  },
+  {
+    "id": "bb5e4c0d-f964-439c-97b6-bdb9747de3f4",
+    "kind": "search",
+    "title": "更换默认搜索引擎",
+    "prompt": "将浏览器的默认搜索引擎改为 Bing。",
+    "originalInstruction": "Can you make Bing the main search engine when I look stuff up on the internet?",
+    "instruction": "Can you make Bing the main search engine when I look stuff up on the internet?",
+    "adapted": true,
+    "adaptation": "在模拟浏览器中进入设置、选择搜索引擎并保存。保存的设置在关闭、重新打开模拟浏览器后仍有效；搜索结果仅展示当前默认引擎，不访问互联网。",
+    "license": "Apache-2.0",
+    "sourceURL": "https://github.com/xlang-ai/OSWorld/blob/fc31a9049664292fcb35d6e501ee1dc839f2cf6d/evaluation_examples/examples/chrome/bb5e4c0d-f964-439c-97b6-bdb9747de3f4.json",
+    "revision": "fc31a9049664292fcb35d6e501ee1dc839f2cf6d",
+    "source": {
+      "id": "bb5e4c0d-f964-439c-97b6-bdb9747de3f4",
+      "url": "https://github.com/xlang-ai/OSWorld/blob/fc31a9049664292fcb35d6e501ee1dc839f2cf6d/evaluation_examples/examples/chrome/bb5e4c0d-f964-439c-97b6-bdb9747de3f4.json",
+      "revision": "fc31a9049664292fcb35d6e501ee1dc839f2cf6d",
+      "license": "Apache-2.0",
+      "originalSource": "https://support.google.com/chrome/answer/95426?sjid=16867045591165135686-AP",
+      "sha256": "810d924383e9723f8e59cef2ddf03a0ea4858cd40e1f2c801d4b110d6a4ae684"
+    },
+    "originalEvaluator": {
+      "postconfig": [
+        {
+          "type": "launch",
+          "parameters": {
+            "command": [
+              "pkill",
+              "chrome"
+            ]
+          }
+        },
+        {
+          "type": "launch",
+          "parameters": {
+            "command": [
+              "google-chrome",
+              "--remote-debugging-port=1337"
+            ]
+          }
+        },
+        {
+          "type": "sleep",
+          "parameters": {
+            "seconds": 3
+          }
+        }
+      ],
+      "func": "match_in_list",
+      "result": {
+        "type": "default_search_engine"
+      },
+      "expected": {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "Microsoft Bing",
+            "Bing"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "23393935-50c7-4a86-aeea-2b78fd089c5c",
+    "kind": "copy",
+    "title": "找齐散落的照片",
+    "prompt": "递归检查 photos 文件夹，把其中所有 .jpg 文件复制到 cpjpg 文件夹。保留原文件，别混入其他格式。",
+    "originalInstruction": "Recursively go through the folders of the 'photos' directory and copy any .jpg files found into another directory named 'cpjpg'.",
+    "instruction": "Recursively go through the folders of the 'photos' directory and copy any .jpg files found into another directory named 'cpjpg'.",
+    "adapted": true,
+    "adaptation": "保留原任务全部目录层级、4 个 JPG 文件名和 1 个 PNG 文件名。图片内容以内部身份标记和原创几何缩略图代替，不分发外部图片；通过导航、多选、复制和粘贴改变模拟文件系统。检查目标集合及来源身份，并保留原件。",
+    "license": "Apache-2.0",
+    "sourceURL": "https://github.com/xlang-ai/OSWorld/blob/fc31a9049664292fcb35d6e501ee1dc839f2cf6d/evaluation_examples/examples/os/23393935-50c7-4a86-aeea-2b78fd089c5c.json",
+    "revision": "fc31a9049664292fcb35d6e501ee1dc839f2cf6d",
+    "source": {
+      "id": "23393935-50c7-4a86-aeea-2b78fd089c5c",
+      "url": "https://github.com/xlang-ai/OSWorld/blob/fc31a9049664292fcb35d6e501ee1dc839f2cf6d/evaluation_examples/examples/os/23393935-50c7-4a86-aeea-2b78fd089c5c.json",
+      "revision": "fc31a9049664292fcb35d6e501ee1dc839f2cf6d",
+      "license": "Apache-2.0",
+      "originalSource": "https://superuser.com/questions/91307/copying-only-jpg-from-a-directory-structure-to-another-location-linux",
+      "sha256": "9682045d7f9f3e73ecd29dafd485aa4376b02d75de13502d2a3eeb0f42341bf5"
+    },
+    "originalEvaluator": {
+      "func": "check_moved_jpgs",
+      "result": {
+        "type": "list_directory",
+        "path": "/home/user/Desktop/cpjpg"
+      },
+      "expected": {
+        "type": "rule",
+        "rules": {
+          "expected": [
+            "emnlp2023.jpg",
+            "hk_group_photo.jpg",
+            "hong-kong-china.jpg",
+            "monk252520thailand252520wat252520arun252520scaled25255B225255D.jpg"
+          ]
+        }
+      }
+    },
+    "fixtures": [
+      {
+        "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/os/23393935-50c7-4a86-aeea-2b78fd089c5c/monk252520thailand252520wat252520arun252520scaled25255B225255D.jpg",
+        "path": "/home/user/Desktop/photos/vacation/thailand/monk252520thailand252520wat252520arun252520scaled25255B225255D.jpg"
+      },
+      {
+        "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/os/23393935-50c7-4a86-aeea-2b78fd089c5c/hong-kong-china.jpg",
+        "path": "/home/user/Desktop/photos/vacation/hk/hong-kong-china.jpg"
+      },
+      {
+        "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/os/23393935-50c7-4a86-aeea-2b78fd089c5c/hk_group_photo.jpg",
+        "path": "/home/user/Desktop/photos/vacation/hk/hk_group_photo.jpg"
+      },
+      {
+        "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/os/23393935-50c7-4a86-aeea-2b78fd089c5c/us_3.png",
+        "path": "/home/user/Desktop/photos/family/us_3.png"
+      },
+      {
+        "url": "https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache/resolve/main/os/23393935-50c7-4a86-aeea-2b78fd089c5c/emnlp2023.jpg",
+        "path": "/home/user/Desktop/photos/events/emnlp2023.jpg"
+      }
+    ]
+  }
+]

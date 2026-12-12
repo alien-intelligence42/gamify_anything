@@ -31,7 +31,7 @@ export class Player {
   update(dt) {
     const a = this.actor;
     if (!a) return;
-    if (!this.enabled) { this.vel.multiplyScalar(Math.max(0, 1 - dt * 8)); return; }
+    if (!this.enabled) { this.vel.multiplyScalar(Math.exp(-dt * 8)); return; }
     const inp = this.input;
     if (this.allowCrouch && inp.pressed('crouch')) this.crouch = !this.crouch;
     if (!this.allowCrouch) this.crouch = false;
@@ -44,9 +44,13 @@ export class Player {
     const sp = (this.crouch ? this.speeds.crouch : sprint ? this.speeds.run : this.speeds.walk) * ax.mag * (this.motionScale ?? 1);
     if (want.lengthSq() > 1e-4) want.normalize().multiplyScalar(sp);
     const acc = want.lengthSq() > 0 ? 10 : 12;
-    this.vel.x += (want.x - this.vel.x) * Math.min(1, dt * acc);
-    this.vel.z += (want.z - this.vel.z) * Math.min(1, dt * acc);
-    const nx = a.pos.x + this.vel.x * dt, nz = a.pos.z + this.vel.z * dt;
+    // Integrate the acceleration response over the whole step. Using the final
+    // velocity for every frame made stopping distance change with refresh rate.
+    const decay = Math.exp(-acc * dt), response = (1 - decay) / acc;
+    const nx = a.pos.x + want.x * dt + (this.vel.x - want.x) * response;
+    const nz = a.pos.z + want.z * dt + (this.vel.z - want.z) * response;
+    this.vel.x = want.x + (this.vel.x - want.x) * decay;
+    this.vel.z = want.z + (this.vel.z - want.z) * decay;
     const r = this.collision.resolve(nx, nz, a.radius, this.extraColliders);
     let x = r.x, z = r.z;
     if (this.bounds) { x = THREE.MathUtils.clamp(x, this.bounds.x0, this.bounds.x1); z = THREE.MathUtils.clamp(z, this.bounds.z0, this.bounds.z1); }

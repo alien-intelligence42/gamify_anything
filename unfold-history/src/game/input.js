@@ -21,6 +21,7 @@ export class Input {
     this.stamps = {};
 
     addEventListener('keydown', (e) => {
+      if (!this.enabled) return;
       const a = KEYMAP[e.code];
       if (!a) return;
       if (a === 'journal' || a === 'dodge' || a === 'crouch') e.preventDefault();

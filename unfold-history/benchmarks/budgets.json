@@ -1,0 +1,12 @@
+{
+  "description": "Initial project targets, not claims about every device. Performance is advisory unless --strict-performance is used. Frame intervals include browser pacing; render submission is CPU time, not GPU time.",
+  "warmupMs": 1500,
+  "sampleMs": 3000,
+  "repeats": 2,
+  "profiles": [
+    { "id": "desktop-high-gate", "quality": "high", "scene": "gate", "viewport": { "width": 1280, "height": 800 }, "maxBootMs": 15000, "maxP95FrameMs": 33.4 },
+    { "id": "desktop-high-hall", "quality": "high", "scene": "hall", "viewport": { "width": 1280, "height": 800 }, "maxBootMs": 15000, "maxP95FrameMs": 33.4 },
+    { "id": "desktop-fast-gate", "quality": "fast", "scene": "gate", "viewport": { "width": 1280, "height": 800 }, "maxBootMs": 12000, "maxP95FrameMs": 25 },
+    { "id": "mobile-layout-fast", "quality": "fast", "scene": "gate", "viewport": { "width": 390, "height": 844 }, "touch": true, "maxBootMs": 12000, "maxP95FrameMs": 33.4 }
+  ]
+}

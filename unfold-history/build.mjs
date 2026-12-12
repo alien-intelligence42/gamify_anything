@@ -1,3 +1,4 @@
+import { browserOptions } from './scripts/browser.mjs';
 // Bundles src/ into one self-contained HTML file (no network needed to play):
 //   dist/index.html  — for static hosting
 //   开卷.html         — the same file, to double-click and share
@@ -10,7 +11,7 @@ const dev = watch || process.argv.includes('--dev');
 async function emit(result) {
   const js = result.outputFiles.find((f) => f.path.endsWith('.js')).text.replace(/<\/script/gi, '<\\/script');
   const shell = await readFile(new URL('./src/index.html', import.meta.url), 'utf8');
-  const html = shell.replace('<!--APP-->', () => `<script>${js}</script>`);
+  const html = shell.replace('<!--APP-->', () => `<script id="kaijuan-app">${js}</script>`);
   await mkdir(new URL('./dist/', import.meta.url), { recursive: true });
   await writeFile(new URL('./dist/index.html', import.meta.url), html);
   await writeFile(new URL('./开卷.html', import.meta.url), html);
@@ -18,15 +19,10 @@ async function emit(result) {
 }
 
 const options = {
-  entryPoints: ['src/main.js'],
-  bundle: true,
-  format: 'iife',
-  target: 'es2022',
+  entryPoints: ['src/entry.js'],
+  ...browserOptions,
   minify: !dev,
-  legalComments: 'eof',
-  loader: { '.css': 'text', '.glsl': 'text' },
   define: { __DEV__: String(dev) },
-  write: false,
   outdir: 'dist',
   plugins: [{ name: 'emit', setup(b) { b.onEnd((r) => r.errors.length || emit(r)); } }],
 };

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "dataset": "GSM8K",
+  "split": "train",
+  "source": {
+    "repository": "https://github.com/openai/grade-school-math",
+    "commit": "3101c7d5072418e28b9008a6636bde82a006892c",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/openai/grade-school-math/blob/3101c7d5072418e28b9008a6636bde82a006892c/LICENSE",
+    "licenseLocalPath": "licenses/GSM8K-LICENSE.txt",
+    "licenseSha256": "86bbb73e855821d7c401912fd4bf82e34313e6e3b6fd6f909f2b6cc9e209a53b",
+    "attribution": "Copyright (c) 2021 OpenAI",
+    "paper": "https://arxiv.org/abs/2110.14168"
+  },
+  "usageNotice": "精选公开训练题的游戏化练习，不是完整基准评测，也不是未见题成绩。",
+  "translationNotice": "中文题文与解答为本项目翻译，非官方译文；装置标题与操作说明为本项目新增。",
+  "levels": [
+    {
+      "id": "gsm8k-train-0000",
+      "sourceId": "train:0",
+      "source": {
+        "path": "grade_school_math/data/train.jsonl",
+        "url": "https://github.com/openai/grade-school-math/blob/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/train.jsonl#L1",
+        "rawUrl": "https://raw.githubusercontent.com/openai/grade-school-math/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/train.jsonl",
+        "sha256": "17f347dc51477c50d4efb83959dbb7c56297aba886e5544ee2aaed3024813465",
+        "recordSha256": "e880dec1c0da9391ca7c7657d2d4fa5c03714e3e38815606d7b386da34565db3",
+        "line": 1,
+        "rowIndex": 0
+      },
+      "titleZh": "货账台",
+      "questionZh": "娜塔莉娅在四月向她的48位朋友卖了发夹，五月卖出的发夹数量是四月的一半。四月和五月，她总共卖出了多少个发夹？",
+      "solutionZh": "五月卖出的发夹数为48÷2＝24个。\n四月和五月一共卖出48＋24＝72个发夹。",
+      "unitZh": "个发夹",
+      "question": "Natalia sold clips to 48 of her friends in April, and then she sold half as many clips in May. How many clips did Natalia sell altogether in April and May?",
+      "solution": "Natalia sold 48/2 = <<48/2=24>>24 clips in May.\nNatalia sold 48+24 = <<48+24=72>>72 clips altogether in April and May.\n#### 72",
+      "answer": "72"
+    },
+    {
+      "id": "gsm8k-train-0001",
+      "sourceId": "train:1",
+      "source": {
+        "path": "grade_school_math/data/train.jsonl",
+        "url": "https://github.com/openai/grade-school-math/blob/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/train.jsonl#L2",
+        "rawUrl": "https://raw.githubusercontent.com/openai/grade-school-math/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/train.jsonl",
+        "sha256": "17f347dc51477c50d4efb83959dbb7c56297aba886e5544ee2aaed3024813465",
+        "recordSha256": "239ff1c1c5ecce781a78e3487cab5aa76a5ab80076f77e578bd2529d31c1ced1",
+        "line": 2,
+        "rowIndex": 1
+      },
+      "titleZh": "计时台",
+      "questionZh": "温照看孩子的报酬是每小时12美元。昨天她只照看了50分钟。她赚了多少钱？",
+      "solutionZh": "每分钟的报酬为12÷60＝0.2美元。\n工作50分钟，报酬为0.2×50＝10美元。",
+      "unitZh": "美元",
+      "question": "Weng earns $12 an hour for babysitting. Yesterday, she just did 50 minutes of babysitting. How much did she earn?",
+      "solution": "Weng earns 12/60 = $<<12/60=0.2>>0.2 per minute.\nWorking 50 minutes, she earned 0.2 x 50 = $<<0.2*50=10>>10.\n#### 10",
+      "answer": "10"
+    },
+    {
+      "id": "gsm8k-train-0002",
+      "sourceId": "train:2",
+      "source": {
+        "path": "grade_school_math/data/train.jsonl",
+        "url": "https://github.com/openai/grade-school-math/blob/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/train.jsonl#L3",
+        "rawUrl": "https://raw.githubusercontent.com/openai/grade-school-math/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/train.jsonl",
+        "sha256": "17f347dc51477c50d4efb83959dbb7c56297aba886e5544ee2aaed3024813465",
+        "recordSha256": "3c0af857cb8851bcb0f9b5e470a4707e297f140402c43f4f76be02c0bed2bcd6",
+        "line": 3,
+        "rowIndex": 2
+      },
+      "titleZh": "储金台",
+      "questionZh": "贝蒂正在攒钱买一个100美元的新钱包。她现在只有所需金额的一半。父母决定为此给她15美元，祖父母给她的金额是父母的两倍。贝蒂还需要多少钱才能买到这个钱包？",
+      "solutionZh": "贝蒂原来有100÷2＝50美元。\n祖父母给她15×2＝30美元。\n她还需要100－50－30－15＝5美元。",
+      "unitZh": "美元",
+      "question": "Betty is saving money for a new wallet which costs $100. Betty has only half of the money she needs. Her parents decided to give her $15 for that purpose, and her grandparents twice as much as her parents. How much more money does Betty need to buy the wallet?",
+      "solution": "In the beginning, Betty has only 100 / 2 = $<<100/2=50>>50.\nBetty's grandparents gave her 15 * 2 = $<<15*2=30>>30.\nThis means, Betty needs 100 - 50 - 30 - 15 = $<<100-50-30-15=5>>5 more.\n#### 5",
+      "answer": "5"
+    }
+  ]
+}
