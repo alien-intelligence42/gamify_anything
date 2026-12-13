@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { sheet, rod, rope, box, merge, instanced, rng } from './geo.js';
 import { TENTS, GREAT_TENT as GT } from './layout.js';
+import { motif } from './brocade.js';
 
 // ------------------------------------------------------------------ soldier tent (unit: w 4.4, d 5.6, h 2.7)
 function soldierTentParts() {
@@ -89,6 +90,7 @@ export function buildGreatTent(M) {
   g.position.set(GT.x, 0, GT.z);
   g.name = 'great-tent';
   const outer = [], inner = [], wood = [], lacq = [], cord = [], trim = [];
+  const silk = [], red = [], gilt = [], dark = [];
   const hx = w / 2, hz = d / 2;
 
   // roof: two slopes, ridge sagging between the posts, scalloped valance at the eave
@@ -144,18 +146,62 @@ export function buildGreatTent(M) {
     [-6.7, -6.45, 2.8, 4.9], [-2.55, -2.3, 3.8, 6.4], [2.3, 2.55, 3.8, 6.4], [6.45, 6.7, 2.8, 4.9],
   ]));
 
-  // posts: lacquered red; two rows plus the ridge posts inside each gable
+  // The east ridge rests on a lintel and jambs, leaving the centre of the door clear.
   const posts = [];
   for (const x of [-8, 0, 8]) for (const z of [-7.2, 7.2]) posts.push([x, z, eave + (ridge - eave) * (1 - 7.2 / hz) - 0.1]);
-  posts.push([-hx + 0.6, 0, ridge - 0.25], [hx - 0.6, 0, ridge - 0.25]);
+  posts.push([-hx + 0.6, 0, ridge - 0.25]);
+  wood.push(box(0.28, 0.25, door + 0.9, hx - 0.3, 4.14, 0));
+  for (const s of [-1, 1]) {
+    posts.push([hx - 0.3, s * (door / 2 + 0.18), 4.28]);
+    wood.push(rod([hx - 0.3, 4.19, s * (door / 2 + 0.18)], [hx - 0.3, ridge - 0.32, 0], 0.12, 0.11, 8));
+  }
   for (const [x, z, top] of posts) {
     lacq.push(rod([x, 0, z], [x, top, z], 0.17, 0.15, 12));
     lacq.push(box(0.5, 0.18, 0.5, x, 0.09, z)); // plinth
+    for (const y of [0.42, top - 0.26]) {
+      dark.push(rod([x, y - 0.17, z], [x, y + 0.17, z], 0.205, 0.205, 10));
+      for (const h of [y - 0.17, y + 0.14]) gilt.push(rod([x, h, z], [x, h + 0.037, z], 0.21, 0.21, 10, true));
+    }
   }
   // beams
   wood.push(rod([-hx, ridge - 0.25, 0], [hx, ridge - 0.25, 0], 0.16, 0.16, 8));
-  for (const x of [-8, 0, 8]) wood.push(rod([x, eave + 1.9, -7.2], [x, eave + 1.9, 7.2], 0.12, 0.12, 6));
-  for (const z of [-7.2, 7.2]) wood.push(rod([-hx + 0.3, eave + 1.9, z], [hx - 0.3, eave + 1.9, z], 0.12, 0.12, 6));
+  for (const x of [-8, 0, 8]) for (const z of [-7.2, 7.2]) {
+    wood.push(rod([x, 5.3, 0], [x, 4.52, z], 0.12, 0.12, 8));
+  }
+  for (const z of [-7.2, 7.2]) wood.push(rod([-hx, 4.52, z], [hx, 4.52, z], 0.12, 0.12, 6));
+  // Heavy silk loops over the purlins. The embroidered hem follows each
+  // curved edge, while smaller folds catch light near the gathering points.
+  const swag = (x, y, z, span, sag, alongX = false) => {
+    const panel = (from, to) => sheet((u, v, p) => {
+      const t = from + (to - from) * v;
+      const centre = Math.sin(Math.PI * u);
+      const slope = alongX ? 0 : 0.78 * (z < 0 ? 1 - u : u);
+      const height = y - slope - sag * (0.55 + 0.45 * centre + 0.46 * t) * centre - t * 0.22;
+      const depth = 0.17 * Math.sin(Math.PI * t * 4 + 0.8 * centre) * centre + 0.09 * Math.sin(u * 29) * (1 - centre);
+      const offset = (u - 0.5) * span;
+      p.set(x + (alongX ? offset : depth), height, z + (alongX ? depth : offset));
+    }, 18, from ? 1 : 6);
+    red.push(panel(0, 0.78));
+    silk.push(motif(panel(0.78, 1), 'band'));
+  };
+  for (const x of [-8, 0, 8]) {
+    for (const s of [-1, 1]) {
+      const z = s * 7.2;
+      dark.push(box(0.57, 0.25, 0.57, x, 4.5, z));
+      wood.push(rod([x, 3.84, z], [x, 4.66, z - s * 1.15], 0.095, 0.12, 6));
+      swag(x, 5.26, z * 0.5, 7.2, x === -8 ? 0.88 : 0.72);
+      // Tied folds narrow at the gold sash, then pool lightly on the floor.
+      red.push(sheet((u, v, p) => {
+        const width = 0.39 + (v < 0.4 ? 0.58 : 2.35) * Math.abs(0.4 - v);
+        p.set(x + 0.2 + Math.sin(u * 23) * width * 0.1, 0.19 + v * 4.27, z + s * ((u - 0.5) * width + 0.21));
+      }, 16, 5));
+      gilt.push(rod([x + 0.14, 1.89, z + s * 0.19], [x + 0.14, 2.04, z + s * 0.19], 0.31, 0.31, 10, true));
+      gilt.push(rod([x + 0.4, 1.38, z], [x + 0.4, 1.92, z], 0.046, 0.02, 6));
+    }
+    dark.push(rod([x, 4.75, 0], [x, 5.36, 0], 0.13, 0.16, 8));
+    gilt.push(rod([x, 4.54, 0], [x, 4.79, 0], 0.028, 0.15, 8, true));
+  }
+  for (const s of [-1, 1]) for (const x of [-4, 4]) swag(x, 4.51, s * 7.2, 8, 0.94, true);
   // wall posts round the edge
   for (let i = 0; i <= 8; i++) {
     const x = -hx + (i / 8) * w;
@@ -170,13 +216,27 @@ export function buildGreatTent(M) {
     const y = eave + 0.5 - 0.9 * v - 0.18 * Math.sin(Math.PI * u) * v;
     t.set(x, y, z);
   }, 12, 6, aw / 2, ad / 2));
-  trim.push(sheet((u, v, t) => {
+  silk.push(motif(sheet((u, v, t) => {
     const z = (u - 0.5) * aw;
-    const scal = 0.1 * Math.abs(Math.sin(u * Math.PI * 9));
-    t.set(hx + ad, eave - 0.4 - (0.45 - scal) * v, z);
-  }, 36, 1, aw / 2, 0.3));
+    const scal = 0.12 * Math.abs(Math.sin(u * Math.PI * 9));
+    t.set(hx + ad + 0.06 * Math.sin(57 * u), eave - 0.4 - 0.17 * Math.sin(Math.PI * u) - (0.44 + scal) * (1 - v), z);
+  }, 54, 2), 'band'));
   for (const s of [-1, 1]) {
     lacq.push(rod([hx + ad, 0, s * aw / 2], [hx + ad, eave - 0.35, s * aw / 2], 0.1, 0.09, 10));
+    // Plain forked tails between the outer standards and the embroidered door.
+    dark.push(sheet((u, v, p) => {
+      const y = 0.55 + 3.65 * v + (1 - v) * (1 - Math.abs(2 * u - 1)) * 0.7;
+      p.set(hx + 0.19 + 0.062 * Math.sin(18 * u + v), y, s * (6.13 + 1.74 * u));
+    }, 16, 3));
+    for (const dz of [-0.63, 0.63]) red.push(sheet((u, v, p) => {
+      p.set(hx + 0.27 + 0.043 * Math.sin(v * 5), 0.78 + 3.42 * v, s * (7 + dz + (u - 0.5) * 0.135));
+    }, 1, 5));
+    wood.push(rod([hx + 0.15, 4.2, s * 7 - 1.1], [hx + 0.15, 4.2, s * 7 + 1.1], 0.062, 0.062, 8));
+    red.push(sheet((u, v, t) => {
+      const z = s * (aw / 2 - u * 0.8 * (0.72 + Math.abs(v - 0.46)));
+      t.set(hx + ad + 0.055 * Math.sin(19 * u + v * 2), 0.18 + v * 2.76, z);
+    }, 16, 6));
+    for (const y of [0.46, 2.6]) gilt.push(rod([hx + ad, y, s * aw / 2], [hx + ad, y + 0.08, s * aw / 2], 0.126, 0.126, 10, true));
     cord.push(rope([hx + ad, eave - 0.4, s * aw / 2], [hx + ad + 2.6, 0, s * (aw / 2 + 1.2)], 0.06, 0.015));
   }
   // guy ropes along the sides
@@ -195,12 +255,16 @@ export function buildGreatTent(M) {
   const trimMat = M.lacquerRedOut;
   const meshes = [
     outerMesh,
+    new THREE.Mesh(merge(silk), M.brocade),
+    new THREE.Mesh(merge(red), M.vermilion),
+    new THREE.Mesh(merge(dark), M.blueBlack),
+    new THREE.Mesh(merge(gilt), M.gilt),
     new THREE.Mesh(merge(trim), M.trimCloth ?? trimMat),
     new THREE.Mesh(merge(wood), M.timberIn),
     new THREE.Mesh(merge(lacq), M.lacquerRed),
     new THREE.Mesh(merge(cord), M.rope),
   ];
-  meshes.forEach((m) => { m.castShadow = true; m.receiveShadow = true; g.add(m); });
+  meshes.forEach((m) => { m.castShadow = m.material !== M.gilt; m.receiveShadow = true; g.add(m); });
   g.userData.inner = inner;
   return g;
 }

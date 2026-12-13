@@ -227,6 +227,7 @@ export class Game {
 
     // post
     const pp = this.stage.pipeline.params;
+    pp.focus = this.rig.shot && this.ui.comms.classList.contains('on') ? cp.distanceTo(this.rig.look) : 0;
     this.letterboxV = (this.letterboxV ?? 0) + ((this.letterboxWant ?? 0) - (this.letterboxV ?? 0)) * Math.min(1, rawDt * 3);
     pp.letterbox = this.letterboxV;
     pp.sat = THREE.MathUtils.lerp(1, 0.55, this.slowFx ?? 0);

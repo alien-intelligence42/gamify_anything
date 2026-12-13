@@ -20,6 +20,7 @@ export function prepareBreach(game) {
   stand(c.fankuai, -7.5, 0.65, W);
   c.fankuai.base = 'guard';
   stand(c.zhangliang, -9.2, -2.2, E);
+  c.zhangliang.group.visible = false;
   game.gateGuards.slice(0, 2).forEach((a, i) => {
     stand(a, -15.1, i ? 0.85 : -0.85, E);
     a.base = 'holdJi'; a.play('levelJi', { hold: true });
@@ -57,19 +58,22 @@ export function prepareBreach(game) {
     } };
   }
   game.systems.add(game.breachGrounding);
-  game.setLight(0.52, true);
+  game.setLight(0.57, true);
   G.uRain.value = 0.85;
   game.stage.pipeline.params.grain = 0.016;
-  game.stage.pipeline.params.bloom = 0.035;
-  game.stage.pipeline.params.vol = 0.14;
+  game.stage.pipeline.params.bloom = 0.052;
+  game.stage.pipeline.params.vol = 0.085;
   // Local lighting keeps the shield, faces and doorway readable against the storm.
   if (!game.breachLights) {
     const lights = new THREE.Group(); lights.name = 'breach-lighting';
-    const fill = new THREE.HemisphereLight(0x8299b1, 0x21130c, 0.55);
+    const fill = new THREE.HemisphereLight(0x82bada, 0x331f21, 0.85);
     lights.add(fill);
-    const key = new THREE.SpotLight(0xffc28e, 65, 22, 0.72, 0.9, 1.7);
+    const key = new THREE.SpotLight(0xffad63, 98, 22, 0.78, 0.9, 1.7);
     key.position.set(-12.5, 4.8, -4.5); key.target.position.set(-14.8, 1.1, 0);
     lights.add(key, key.target);
+    const rim = new THREE.SpotLight(0xff913e, 74, 10, 0.86, 0.85, 1.75);
+    rim.position.set(-10.4, 3, 2.6); rim.target.position.set(-7.8, 1.3, -0.1);
+    lights.add(rim, rim.target);
     const doorway = new THREE.PointLight(0xffad60, 28, 12, 1.8);
     doorway.position.set(-28.4, 2.8, -2.6); lights.add(doorway);
     const king = new THREE.PointLight(0xffd5af, 12, 9, 1.6);
@@ -80,8 +84,9 @@ export function prepareBreach(game) {
   game.player.control(c.fankuai);
   game.cinematic(true);
   game.letterboxWant = 0;
-  game.shot([-2.4, 2.3, 6.3], [-16, 1.6, -0.5], {
-    fov: 40, dur: 55, to: V(-4.1, 2.05, 5.2), lookTo: V(-17.5, 1.5, -0.3),
+  game.shot([-3.2, 1.71, 2.85], [-16, 1.29, 0.80], {
+    fov: 41, dur: 32, to: V(-3.72, 1.51, 2.63), lookTo: V(-16, 1.32, 0.7),
+    portrait: { pos: V(-2.7, 2.1, 2.05), look: V(-16, -0.95, 0.1), fov: 59 },
   });
 }
 
@@ -92,19 +97,32 @@ export async function runBreach(game) {
   const state = game.breach = { phase: 'approach', contacts: 0, opened: false, started };
   ui.root.classList.add('breach-mode');
   ui.showHud(true); ui.setAct('闯 帐'); ui.objective('');
-  ui.breachHint('帐内剑舞未停', '你是樊哙。沛公命悬一线。');
+  ui.breachHint('', '');
   ui.touchButtons(['bash', 'dodge']);
   game.tension = 0.45;
   game.cinematic(true);
-  game.shot([-5.3, 1.7, 3.1], [-9.0, 1.5, -0.6], {
-    fov: 42, dur: 4.5, to: V(-6.2, 1.62, 2.6), lookTo: V(-10.5, 1.5, -0.2),
+  c.zhangliang.group.visible = true;
+  game.shot([-7.15, 1.59, -0.42], [-9.2, 1.48, -1.94], {
+    fov: 25, dur: 3.6, to: V(-7.46, 1.63, -0.65), lookTo: V(-9.2, 1.53, -2.08),
+    portrait: { pos: V(-7.3, 1.61, -0.55), look: V(-9.2, 1.47, -2.14), fov: 32 },
   });
+  fk.lookAt = head(c.zhangliang);
   c.zhangliang.lookAt = head(fk);
+  c.zhangliang.talking = 1;
   ui.caption('张良', '甚急！今者项庄拔剑舞，其意常在沛公也。');
   await game.wait(3.6);
+  c.zhangliang.talking = 0;
+  // Stay on the same side of the line between the speakers for the reverse angle.
+  game.shot([-8.08, 1.71, -1.92], [-7.64, 1.66, 0.65], {
+    fov: 25, dur: 2.8, to: V(-8.02, 1.68, -1.69), lookTo: V(-7.60, 1.68, 0.65),
+    portrait: { pos: V(-8.08, 1.68, -1.91), look: V(-7.53, 1.56, 0.65), fov: 32 },
+  });
+  fk.talking = 1;
   ui.caption('樊哙', '此迫矣！臣请入，与之同命。');
   audio.breath?.(0.35);
   await game.wait(2.8);
+  fk.talking = 0;
+  fk.lookAt = null;
   ui.hideComms();
   c.zhangliang.lookAt = null;
   c.zhangliang.walkTo([[-8.8, -4.8]], { speed: 1.2 });
@@ -112,13 +130,14 @@ export async function runBreach(game) {
   game.player.allowCrouch = false;
   game.player.speeds = { walk: 2.0, run: 3.5, crouch: 1.0 };
   game.player.bounds = { x0: -53, x1: -5, z0: -2.1, z1: 2.1 };
-  game.rig.distWant = 2.65;
+  game.rig.distWant = 3.05;
   game.rig.shoulder = 0.55;
-  game.rig.height = 1.52;
-  game.rig.followFov = 48;
+  game.rig.height = 1.42;
+  game.rig.followFov = 51;
   game.rig.setBehind(fk, 0.10);
   game.play(); game.rig.snap = true;
-  ui.breachHint('闯过军门', 'WASD 移动 · 鼠标转向 · J / 左键 盾撞 · 空格 闪避');
+  const touch = game.input.touch;
+  ui.breachHint('闯过军门', touch ? '左侧摇杆移动 · 滑动画面转向' : 'WASD 移动 · 鼠标转向 · J / 左键 盾撞 · 空格 闪避');
   state.phase = 'gate';
   const fight = new GateFight({
     hero: fk, guards: game.gateGuards.slice(0, 2), input: game.input,
@@ -134,7 +153,7 @@ export async function runBreach(game) {
     onGateOpen: () => {
       state.opened = true;
       game.player.bounds.z0 = -4.5; game.player.bounds.z1 = 4.5;
-      ui.breachHint('门开了，冲进帐中', '向前移动 · Shift 疾行');
+      ui.breachHint('门开了，冲进帐中', touch ? '向前推动摇杆' : '向前移动 · Shift 疾行');
       game.tension = 0.8;
     },
   });
@@ -149,7 +168,7 @@ export async function runBreach(game) {
     fight.hurt = 0;
     if (!warned && fk.pos.x < -11.2) {
       warned = true; ui.caption('卫士', '止！');
-      ui.breachHint('等他举戟，贴近盾撞', 'J / 左键 盾撞 · 空格 闪避');
+      ui.breachHint('等他举戟，贴近盾撞', touch ? '轻触右侧按钮' : 'J / 左键 盾撞 · 空格 闪避');
       state.clearCaptionAt = game.time + 1.2;
     }
     if (state.clearCaptionAt && game.time > state.clearCaptionAt) { ui.hideComms(); state.clearCaptionAt = 0; }
@@ -191,12 +210,12 @@ export async function runBreach(game) {
   c.xiangyu.play('hilt', { hold: true, fade: 0.9 });
   audio.suspend?.(16);
   game.rig.setBehind(fk, 0.035);
-  game.rig.distWant = 2.15;
+  game.rig.distWant = 2.85;
   game.rig.shoulder = 0.47;
-  game.rig.followFov = 44;
+  game.rig.followFov = 48;
   game.play();
   state.phase = 'hall';
-  ui.breachHint('西向而立，直视项王', 'WASD 向帐内走去');
+  ui.breachHint('西向而立，直视项王', touch ? '推动摇杆向帐内走去' : 'WASD 向帐内走去');
   // Turn heads toward the approaching player, not a stale point at the doorway.
   const attention = { update() {
     for (const k of ['xiangyu', 'xiangbo', 'fanzeng', 'liubang', 'xiangzhuang']) c[k].lookAt = head(fk);
@@ -216,8 +235,10 @@ export async function runBreach(game) {
     fov: 35, dur: 5, to: V(-47.4, 1.35, 0.25), lookTo: V(-50.5, 1.26, -1.4),
   });
   await game.wait(1.5);
+  c.xiangyu.talking = 1;
   ui.caption('项羽', '客何为者？');
   await game.wait(2.8);
+  c.xiangyu.talking = 0;
   ui.hideComms();
   game.shot([-47.2, 1.65, -1.8], [fk.pos.x, 1.65, fk.pos.z], {
     fov: 34, dur: 4.5, to: V(-46.6, 1.62, -1.3), lookTo: V(fk.pos.x, 1.65, fk.pos.z),

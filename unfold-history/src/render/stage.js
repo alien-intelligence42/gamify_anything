@@ -17,9 +17,9 @@ export function lightAt(t) {
     sunColor: new THREE.Color().setRGB(1.0, THREE.MathUtils.lerp(0.56, 0.32, k), THREE.MathUtils.lerp(0.30, 0.14, k)),
     sunIntensity: 7.5 * (1 - THREE.MathUtils.smoothstep(t, 0.25, 0.62)),
     skySun: new THREE.Color(28, 13, 5.5).multiplyScalar(THREE.MathUtils.lerp(1, 0.05, k)),
-    deck: new THREE.Color(0.105, 0.112, 0.125).multiplyScalar(THREE.MathUtils.lerp(1, 0.14, k)),
-    fog: new THREE.Color(0.15, 0.155, 0.17).multiplyScalar(THREE.MathUtils.lerp(1, 0.1, k)).lerp(new THREE.Color(0.01, 0.014, 0.022), k * 0.5),
-    fogSun: new THREE.Color(1.15, 0.52, 0.22).multiplyScalar(THREE.MathUtils.lerp(1, 0.08, k)),
+    deck: new THREE.Color(0.065, 0.15, 0.245).multiplyScalar(THREE.MathUtils.lerp(1, 0.18, k)),
+    fog: new THREE.Color(0.13, 0.24, 0.32).multiplyScalar(THREE.MathUtils.lerp(1, 0.19, k)),
+    fogSun: new THREE.Color(0.91, 0.38, 0.13).lerp(new THREE.Color(0.045, 0.083, 0.132), k),
     exposure: THREE.MathUtils.lerp(1.0, 1.5, k),
   };
 }

@@ -1,4 +1,5 @@
 // 开卷 · 鸿门 — boot, title, pause, journal, settings, ending; the frame loop.
+import './ui/fonts.js';
 import { Stage } from './render/stage.js';
 import { UI, esc } from './ui/ui.js';
 import { Audio } from './audio/audio.js';
@@ -85,22 +86,23 @@ async function boot({ createTide, hallUrl, studioUrl, tideUrl }) {
   function title() {
     const m = ui.menu(`
       <div class="m-title">
-        <div class="m-eyebrow">开卷 · 鸿门</div>
-        <div class="m-word">闯帐</div>
-        <div class="m-sub">HONGMEN · THE THRESHOLD</div>
-        <div class="m-premise">帐内，项庄的剑正逼近沛公。<br>帐外，两支戟拦住你的去路。<br><strong>你是樊哙。现在，闯进去。</strong></div>
-        <div class="m-actions">
-          <button class="btn primary" data-a="breach">闯入军门 <span class="btn-detail">约 1 分钟</span></button>
-          ${createTide ? '<button class="btn trial-entry" data-a="trials">退潮之前 <span class="btn-detail">海上中继站 · 第一人称逃生</span></button>' : ''}
-          <button class="btn" data-a="new">完整故事</button>
-          ${saved && saved.checkpoint !== 'arrive' && saved.checkpoint !== 'end' ? `<button class="btn" data-a="cont">继续 · ${esc(actName[saved.checkpoint] || '')}</button>` : ''}
-          <button class="btn" data-a="keys">操作</button>
-          <button class="btn" data-a="set">设置</button>
-          ${hall || '<button class="btn" data-a="studio">文字创作</button>'}
-        </div>
-        ${hallUrl ? `<nav class="m-portals"><a href="${esc(studioUrl)}" data-a="studio">文字创作</a>
-          <a href="${esc(tideUrl)}" data-a="trials">退潮之前 · 海上逃生</a></nav>` : ''}
-        <div class="m-note">建议佩戴耳机 · WASD 移动 · J / 左键 盾撞<br>据《史记·项羽本纪》改编；雨景与动作细节为演绎。</div>
+        <nav class="m-portals" aria-label="游戏导航">
+          ${hall}
+          ${studioUrl ? `<a href="${esc(studioUrl)}" data-a="studio">创作工坊</a>` : '<button data-a="studio">创作工坊</button>'}
+          ${tideUrl ? `<a href="${esc(tideUrl)}" data-a="trials">退潮之前</a>` : createTide ? '<button data-a="trials">退潮之前</button>' : ''}
+        </nav>
+        <section class="m-prologue">
+          <div class="m-eyebrow">汉元年冬　·　鸿门</div>
+          <h1 class="m-word">鸿门宴<span aria-hidden="true">开卷</span></h1>
+          <p class="m-premise">项庄舞剑，意在沛公。<br>你是樊哙，须在剑落之前闯进大帐。</p>
+          <div class="m-actions">
+            <button class="btn primary" data-a="breach">闯入军门 <span class="btn-detail">约 1 分钟</span></button>
+            ${saved && saved.checkpoint !== 'arrive' && saved.checkpoint !== 'end' ? `<button class="btn" data-a="cont">继续 · ${esc(actName[saved.checkpoint] || '')}</button>` : ''}
+            <button class="btn" data-a="new">完整故事</button>
+          </div>
+          <div class="m-tools"><button data-a="keys">操作</button><button data-a="set">设置</button></div>
+        </section>
+        <div class="m-note">据《史记·项羽本纪》改编</div>
       </div>`);
     m.classList.add('breach-title');
     m.querySelector('[data-a="breach"]').onclick = () => startBreach();
@@ -132,14 +134,19 @@ async function boot({ createTide, hallUrl, studioUrl, tideUrl }) {
     const m = ui.menu(`<div class="m-panel">
       <div class="k-mono">CONTROLS</div><div class="m-h">操作</div>
       <div class="m-keys">
+        ${touch ? `
+        <span class="key">左侧摇杆</span><span>移动</span>
+        <span class="key">滑动画面</span><span>转动视角</span>
+        <span class="key">右下角</span><span>盾撞、闪避，或按剧情提示交互</span>
+        <span class="key">右上角</span><span>暂停</span>` : `
         <span class="key">WASD</span><span>移动（Shift 疾行）</span>
         <span class="key">鼠标</span><span>转动视角（点击画面锁定鼠标，Esc 释放）</span>
         <span class="key">空格</span><span>闪避</span>
         <span class="key">J / 左键</span><span>樊哙：盾撞（卫士出手前撞他，必倒）</span>
         <span class="key">K / 右键</span><span>樊哙：剑击（打断）</span>
-        <span class="key">Esc / P</span><span>暂停</span>
+        <span class="key">Esc / P</span><span>暂停</span>`}
       </div>
-      <p class="m-note">完整故事另有：E 交互、C 蹲伏、1–3 选择对白、L 气满怒喝、Tab 手记。短篇闯帐中，走到帐帘前会自动推帘。</p>
+      <p class="m-note">${touch ? '完整故事中，轻触选项回应人物对白。' : '完整故事另有：E 交互、C 蹲伏、1–3 选择对白、L 气满怒喝、Tab 手记。'}短篇闯帐中，走到帐帘前会自动推帘。</p>
       <div class="m-actions"><button class="btn primary" data-a="back">返回</button></div></div>`, { dim: true });
     m.querySelector('[data-a="back"]').onclick = back;
   }

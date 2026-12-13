@@ -191,7 +191,7 @@ function rainMesh(count) {
       ${SHELTER}
       void main() {
         vUv = uv;
-        vec3 vel = vec3( 1.6, -9.0 - aRnd.w * 2.0, -0.6 );
+        vec3 vel = vec3( 1.6, -9.0 - aRnd.w * 2.0, -2.5 );
         vec3 p0 = aRnd.xyz * uBox;
         vec3 p = p0 + vel * uTime;
         // wrap round the camera
@@ -200,8 +200,8 @@ function rainMesh(count) {
         vec3 dir = normalize( vel );
         vec3 toCam = normalize( cameraPosition - p );
         vec3 side = normalize( cross( dir, toCam ) );
-        float len = 0.55 + aRnd.w * 0.2;
-        float w = 0.006 * ( 1.0 + length( p - cameraPosition ) * 0.03 );
+        float len = 0.27 + aRnd.w * 0.21;
+        float w = 0.010 * ( 1.0 + length( p - cameraPosition ) * 0.04 );
         vec3 v = p + side * position.x * w * keep + dir * position.y * len * keep;
         vRainWorld = v;
         vDir = normalize( p - cameraPosition );
@@ -217,8 +217,8 @@ function rainMesh(count) {
         float a = smoothstep( 0.5, 0.0, abs( vUv.x - 0.5 ) ) * smoothstep( 0.0, 0.3, vUv.y ) * smoothstep( 1.0, 0.7, vUv.y );
         // drops light up when you look toward the sun: forward scatter
         float fwd = pow( max( dot( vDir, uSunDir ), 0.0 ), 10.0 );
-        vec3 col = uFogCol * 0.9 + uFogSunCol * ( 0.25 + fwd * 2.5 );
-        gl_FragColor = vec4( col * a * vA * 0.16, 1.0 );
+        vec3 col = uFogCol * 1.4 + uFogSunCol * ( 0.28 + fwd * 1.25 );
+        gl_FragColor = vec4( col * a * vA * 0.30, 1.0 );
       }`,
     transparent: true,
     blending: THREE.AdditiveBlending,
@@ -424,7 +424,7 @@ export class Effects {
       const base = f.kind === 'brazier' ? 55 : f.kind === 'lamp' ? 9 : 22;
       l.intensity = base * fl * (f.dim ?? 1);
       l.distance = f.kind === 'lamp' ? 9 : 24;
-      l.color.setRGB(1, 0.5 + 0.05 * fl, 0.2);
+      l.color.setRGB(1, 0.32 + 0.06 * fl, 0.082);
     });
   }
 }

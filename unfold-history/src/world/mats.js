@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { surface } from '../render/texgen.js';
 import { patchWet } from '../render/hooks.js';
+import { brocade } from './brocade.js';
 
 let M = null;
 
@@ -23,6 +24,10 @@ function std(renderer, name, { nScale = 1, ...opts } = {}, wet = {}) {
 export function materials(renderer) {
   if (M) return M;
   M = {
+    brocade: brocade(),
+    gilt: new THREE.MeshStandardMaterial({ color: 0xe9ad55, metalness: 0.48, roughness: 0.34, emissive: 0x41210b }),
+    blueBlack: new THREE.MeshStandardMaterial({ color: 0x172735, roughness: 0.52, side: THREE.DoubleSide }),
+    vermilion: new THREE.MeshStandardMaterial({ color: 0xc61e10, roughness: 0.74, side: THREE.DoubleSide, emissive: 0x310603 }),
     canvas: std(renderer, 'canvas', { side: THREE.DoubleSide }, { porosity: 0.9 }),
     canvasDry: std(renderer, 'canvas', { side: THREE.DoubleSide }, { porosity: 0.9, cover: 1 }),
     darkcloth: std(renderer, 'darkcloth', { side: THREE.DoubleSide }, { porosity: 0.8 }),

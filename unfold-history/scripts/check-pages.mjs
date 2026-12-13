@@ -132,6 +132,17 @@ try {
         await page.click('[data-game="' + id + '"]');
         await page.locator(selector).waitFor({ timeout: 90000 });
         assert.equal(await page.locator('#fatal').count(), 0);
+        const fonts = await page.evaluate(async id => {
+          const samples = id === 'hongmen'
+            ? ['.breach-title h1', '.comms-t']
+            : ['.escape-start h1', '.escape-radio p'];
+          return Promise.all(samples.map(async selector => {
+            const family = getComputedStyle(document.querySelector(selector)).fontFamily.split(',')[0];
+            const loaded = await document.fonts.load(`24px ${family}`, id === 'hongmen' ? '鸿门宴' : '退潮之前');
+            return loaded[0]?.family;
+          }));
+        }, id);
+        assert.deepEqual(fonts, ['KaijuanXing', 'KaijuanSong'], id + ' title and dialogue fonts');
         await page.click(selector);
         await page.waitForURL(base);
         console.log('Returned from', id);

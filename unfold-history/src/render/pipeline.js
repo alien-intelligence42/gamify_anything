@@ -171,6 +171,8 @@ uniform float uLetterbox;
 uniform float uGrain;
 uniform float uTime;
 uniform vec2 uRes;
+uniform float uNear;
+uniform float uFocus;
 uniform vec2 uSunUv;
 uniform float uSunOnScreen;
 uniform vec3 uSunTint;
@@ -201,16 +203,48 @@ float luma( vec3 c ) { return dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ); }
 float hash( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }
 vec3 toSRGB( vec3 c ) { return mix( c * 12.92, 1.055 * pow( c, vec3( 1.0 / 2.4 ) ) - 0.055, step( 0.0031308, c ) ); }
 
+// Draw on the far side of a silhouette so narrow features keep their colour.
+// Perspective depth is affine across a plane. The second difference therefore
+// rejects flat receding ground, even at a grazing angle.
+float inkLine(vec2 uv) {
+  vec2 px = clamp(uRes.y / 790.0, 1.0, 2.0) / uRes;
+  float d = texture(tDepth, uv).r;
+  float dx = 2.0*d - texture(tDepth, uv+vec2(px.x,0)).r - texture(tDepth, uv-vec2(px.x,0)).r;
+  float dy = 2.0*d - texture(tDepth, uv+vec2(0,px.y)).r - texture(tDepth, uv-vec2(0,px.y)).r;
+  float stroke = max(dx,dy);
+  float threshold = max(uNear / 1600.0, (1.0-d) * 0.028);
+  return smoothstep(threshold, 3.0*threshold, stroke) * smoothstep(uNear/75.0, uNear/16.0, 1.0-d+stroke);
+}
+
+// On dialogue shots only, wash out the distant scenery without pulling the
+// speaker's silhouette into it. The same depth test also softens distant ink.
+float defocus(vec2 uv) {
+  return 1.0 - smoothstep(0.36,0.94,(1.0-texture(tDepth,uv).r)*uFocus/uNear);
+}
+
 void main() {
   vec2 uv = vUv;
   vec2 cc = uv - 0.5;
   float r2 = dot( cc, cc );
   // radial chromatic aberration (tiny; grows when hurt)
-  float ca = ( 0.0012 + uHurt * 0.004 ) * r2 * 4.0;
+  float ca = uHurt * 0.004 * r2 * 4.0;
   vec3 col;
   col.r = texture( tScene, uv - cc * ca ).r;
   col.g = texture( tScene, uv ).g;
   col.b = texture( tScene, uv + cc * ca ).b;
+  float wash = uFocus > 0.0 ? defocus(uv) : 0.0;
+  if (wash > 0.01) {
+    vec2 delta = vec2(uRes.y / uRes.x, 1.0) * 0.0042 * wash;
+    float weight = 1.0;
+    for(int i=0; i<10; i++) {
+      float a = float(i)*2.4;
+      vec2 p = uv + delta * vec2(cos(a),sin(a)) * sqrt((float(i)+0.5)*0.1);
+      float w = defocus(p);
+      col += texture(tScene,p).rgb * w;
+      weight += w;
+    }
+    col /= weight;
+  }
 
   // occlusion belongs to ambient light: fade it out on brightly lit pixels
   if ( uUseAO > 0.5 ) {
@@ -242,24 +276,26 @@ void main() {
   vec3 shadowTint = vec3( 0.86, 1.0, 1.04 );
   vec3 highTint = vec3( 1.06, 1.0, 0.9 );
   m *= mix( shadowTint, highTint, smoothstep( 0.05, 0.6, l ) );
-  // lifted, slightly teal blacks
-  m = m * 0.975 + vec3( 0.010, 0.016, 0.019 );
+  // Blue-black ink, warm paper and restrained mid-tone washes.
+  m = pow(max(m, 0.0), vec3(1.09,1.04,1.0));
+  m += vec3(0.0025,0.007,0.013) * (1.0 - smoothstep(0.0,0.32,l));
   // saturation (gameplay driven)
-  m = mix( vec3( luma( m ) ), m, uSat );
+  m = mix( vec3( luma( m ) ), m, uSat * 1.14 );
+  m = mix(m, vec3(0.002,0.004,0.009), inkLine(uv) * 0.82 * (1.0-wash));
   // vignette
   float vig = 1.0 - smoothstep( 0.25, 0.95, r2 * ( 1.6 + uVignette ) );
   m *= mix( 1.0, vig, 0.55 + uHurt * 0.3 );
   m = mix( m, m * vec3( 1.2, 0.55, 0.5 ), uHurt * smoothstep( 0.1, 0.6, r2 ) * 0.7 );
 
   vec3 s = toSRGB( clamp( m, 0.0, 1.0 ) );
-  // animated, luminance-weighted film grain
-  float gr = hash( uv * uRes + fract( uTime * 13.7 ) * 91.0 ) - 0.5;
+  // static paper grain, less visible in highlights
+  float gr = hash( floor(uv * uRes) ) - 0.5;
   s += gr * uGrain * ( 0.9 - 0.6 * luma( s ) );
   // dither against banding in sky gradients
   s += ( hash( uv * uRes + 3.1 ) - 0.5 ) / 255.0;
-  // letterbox
-  float bar = uLetterbox * 0.115;
-  if ( uv.y < bar || uv.y > 1.0 - bar ) s = vec3( 0.0 );
+  // Fade to ink under subtitles, keeping the speaker's upper body in view.
+  float framing = max(1.0-smoothstep(0.02,0.25,uv.y), smoothstep(0.83,1.0,uv.y)*0.65);
+  s = mix(s,vec3(0.013,0.028,0.047),framing*uLetterbox*0.94);
   gl_FragColor = vec4( s, 1.0 );
 }
 `;
@@ -294,6 +330,7 @@ export class Pipeline {
     const h = Math.floor(this.renderer.domElement.clientHeight * pr) || 2;
     this.w = w; this.h = h;
     const high = this.quality === 'high';
+    this.gtao = null;
 
     this.depth = new THREE.DepthTexture(w, h, THREE.FloatType);
     this.sceneRT = new THREE.WebGLRenderTarget(w, h, {
@@ -358,6 +395,8 @@ export class Pipeline {
       uExposure: { value: 1 }, uBloom: { value: 0.05 }, uSat: { value: 1 }, uVignette: { value: 0 },
       uHurt: { value: 0 }, uLetterbox: { value: 0 }, uGrain: { value: 0.035 }, uTime: G.uTime,
       uRes: { value: new THREE.Vector2(w, h) },
+      uNear: { value: this.camera.near },
+      uFocus: { value: 0 },
       uSunUv: { value: new THREE.Vector2() }, uSunOnScreen: { value: 0 }, uSunTint: { value: new THREE.Color(1, 0.6, 0.3) },
     });
   }
@@ -456,6 +495,7 @@ export class Pipeline {
     if (sun) cu.uSunTint.value.copy(sun.color).multiplyScalar(sun.intensity * 0.12);
 
     cu.uExposure.value = params.exposure;
+    cu.uFocus.value = params.focus ?? 0;
     cu.uBloom.value = params.bloom;
     cu.uSat.value = params.sat;
     cu.uVignette.value = params.vignette;

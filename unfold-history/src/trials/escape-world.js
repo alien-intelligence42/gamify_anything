@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createWeather } from './escape-weather.js';
+import { dressStation } from './escape-station.js';
 
 const COLORS = [0x202831, 0x278bda, 0xe45850, 0x3eaa72, 0xe9c94b, 0x929da6, 0xc65c9b, 0xe38b43, 0x66ccd7, 0x923b50];
 const COLOR_NAMES = ['黑', '蓝', '红', '绿', '黄', '灰', '品红', '橙', '青', '栗红'];
@@ -12,7 +14,7 @@ const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 /** The host owns puzzle rules, keyboard/pointer events, and the animation loop. */
 export function createEscapeWorld(canvas, { quality = 'high', onInteract = () => {} } = {}) {
   const high = quality !== 'fast';
-  const resources = { geometries: new Set(), materials: new Set(), textures: new Set() };
+  const resources = { geometries: new Set(), materials: new Set(), textures: new Set(), instances: new Set() };
   const occluders = [];
   const targets = new Map();
   const motionQuery = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -22,6 +24,12 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
   let bridgeReady = false, hitCycle = -1, impact = 0;
   let yaw = 0, pitch = 0, moveX = 0, moveZ = 0, walking = 0;
   let width = 1, height = 1;
+  let preview = false, previewBlend = 0;
+  const previewPos = new THREE.Vector3();
+  function setPreview(on) {
+    preview = Boolean(on);
+    if (preview || reducedMotion) previewBlend = preview ? 1 : 0;
+  }
   let state = { phase: '', fuse: 'floor', digits: [0, 0], bridge: false, arcGrid: Array.from({ length: 3 }, () => [0, 0, 0]), arcInput: [], arcTrain: [], arcSolved: false, terminal: false, door: false, alarm: 0, ending: false, ink: null, clue: null };
   const position = new THREE.Vector3(0, PLAYER_HEIGHT, 8);
   const raycaster = new THREE.Raycaster();
@@ -50,7 +58,7 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
   const room = new RoomEnvironment();
   const environment = pmrem.fromScene(room, 0.06);
   scene.environment = environment.texture;
-  scene.environmentIntensity = 0.34;
+  scene.environmentIntensity = 0.29;
   room.dispose(); pmrem.dispose();
 
   const geometry = value => { resources.geometries.add(value); return value; };
@@ -119,10 +127,10 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
   }
   const aggregate = new THREE.CanvasTexture(textureCanvas); aggregate.colorSpace = THREE.SRGBColorSpace;
   aggregate.wrapS = aggregate.wrapT = THREE.RepeatWrapping; aggregate.repeat.set(2, 2); resources.textures.add(aggregate);
-  const concrete = material({ color: 0x89938d, map: aggregate, bumpMap: aggregate, bumpScale: 0.025, roughness: 0.8 });
-  const darkConcrete = material({ color: 0x45565a, map: aggregate, roughness: 0.67, metalness: 0.04 });
-  const steel = material({ color: 0x344953, roughness: 0.39, metalness: 0.85 });
-  const wornSteel = material({ color: 0x728082, map: aggregate, roughness: 0.43, metalness: 0.72 });
+  const concrete = material({ color: 0x537587, map: aggregate, bumpMap: aggregate, bumpScale: 0.025, roughness: 0.8 });
+  const darkConcrete = material({ color: 0x445c6c, map: aggregate, roughness: 0.67, metalness: 0.04 });
+  const steel = material({ color: 0x3f6271, roughness: 0.36, metalness: 0.74 });
+  const wornSteel = material({ color: 0x7fadb6, map: aggregate, roughness: 0.48, metalness: 0.46 });
   const black = material({ color: 0x111d24, roughness: 0.62, metalness: 0.22 });
   const rubber = material({ color: 0x131a1e, roughness: 0.94, metalness: 0 });
   const brass = material({ color: 0x9c7542, roughness: 0.37, metalness: 0.79 });
@@ -135,12 +143,14 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
   const lampGreen = material({ color: 0x99e0c6, emissive: 0x63cdb1, emissiveIntensity: 0.3, roughness: 0.35 });
   const lampBlue = material({ color: 0xa4e1e5, emissive: 0x67d2df, emissiveIntensity: 1, roughness: 0.3 });
 
-  const moon = new THREE.DirectionalLight(0x91bad0, 1.25); moon.position.set(-8, 16, -16); scene.add(moon);
-  scene.add(new THREE.HemisphereLight(0x9cb7c7, 0x1a292c, 1.05));
-  const key = new THREE.SpotLight(0xffd4a1, 115, 20, 0.95, 0.65, 1.5);
+  const moon = new THREE.DirectionalLight(0xafdaff, 1.7); moon.position.set(17, 10, -9); scene.add(moon);
+  scene.add(new THREE.HemisphereLight(0x98bcdb, 0x304956, 1.15));
+  const key = new THREE.SpotLight(0xffc185, 79, 20, 0.96, 0.71, 1.5);
   key.position.set(-2.9, 4.2, 5.3); key.target.position.set(0, 0.6, 2.3); key.castShadow = true;
   key.shadow.mapSize.set(high ? 1024 : 512, high ? 1024 : 512); key.shadow.normalBias = 0.035; key.shadow.bias = -0.0003;
   scene.add(key, key.target);
+  const socketLight = new THREE.PointLight(0xffbc73, 6, 4.3, 1.6); socketLight.position.set(-3.02, 2.72, 2.07); scene.add(socketLight);
+  const linkLight = new THREE.PointLight(0x86d9fa, 7, 5.6, 1.6); linkLight.position.set(0, 3.15, 0.98); scene.add(linkLight);
   const controlLight = new THREE.PointLight(0xb7dbe1, 25, 11, 1.6); controlLight.position.set(-0.3, 3.7, -9.5); scene.add(controlLight);
   const deskLight = new THREE.PointLight(0xffbb73, 8, 5, 1.5); deskLight.position.set(3.5, 2.4, -10.6); scene.add(deskLight);
   const exitLight = new THREE.PointLight(0x8fe7ca, 4, 7, 1.5); exitLight.position.set(0, 2.4, -16.5); scene.add(exitLight);
@@ -154,25 +164,24 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
   box(9.4, 4.8, 0.3, concrete, scene, [0, 2.25, 9.45], 0.04);
   for (const [center, length] of [[4.65, 9.6], [-10.05, 10]]) {
     for (const side of [-1, 1]) {
-      box(0.3, 1.1, length, concrete, scene, [side * 4.55, 0.53, center], 0.035);
+      box(0.3, 0.58, length, concrete, scene, [side * 4.55, 0.27, center], 0.035);
       box(0.3, 1.05, length, concrete, scene, [side * 4.55, 4.02, center], 0.035);
-      box(0.035, 2.4, length - 0.3, glass, scene, [side * 4.53, 2.25, center], 0.005);
+      box(0.035, 2.96, length - 0.3, glass, scene, [side * 4.53, 2.03, center], 0.005);
       for (let j = 0; j <= 4; j++) box(0.38, 4.5, 0.14, steel, scene, [side * 4.5, 2.24, center - length / 2 + j * length / 4], 0.02);
-      box(0.38, 0.1, length, steel, scene, [side * 4.5, 2.45, center], 0.01);
+      box(0.38, 0.1, length, steel, scene, [side * 4.5, 3.02, center], 0.01);
     }
-    for (let j = -3; j <= 3; j++) box(8.7, 0.008, 0.018, steel, scene, [0, -0.018, center + j * 1.2], 0.002);
     for (const x of [-3, 0, 3]) box(0.17, 0.22, length, steel, scene, [x, 4.35, center], 0.02);
   }
   for (const z of [0.03, -5.05]) {
     for (const side of [-1, 1]) {
       box(3.25, 4.6, 0.3, concrete, scene, [side * 3, 2.25, z], 0.04);
-      box(0.16, 3.25, 0.38, yellow, scene, [side * 1.38, 1.6, z], 0.02);
+      box(0.16, 3.25, 0.38, orange, scene, [side * 1.38, 1.6, z], 0.02);
     }
     box(2.8, 1.35, 0.35, concrete, scene, [0, 3.9, z], 0.035);
     box(2.65, 0.12, 0.45, steel, scene, [0, 3.2, z], 0.02);
   }
-  sign('外桥  /  CROSSING', 2.25, 0.32, scene, [0, 3.65, 0.2], '#e7c78d');
-  sign('控制区  /  RELAY', 2.2, 0.32, scene, [0, 3.65, -4.86], '#bde5e3');
+  sign('外桥  /  CROSSING', 2.25, 0.32, scene, [0, 3.65, 0.31], '#e7c78d');
+  sign('控制区  /  RELAY', 2.2, 0.32, scene, [0, 3.65, -4.77], '#bde5e3');
   for (const [x, z] of [[-3.8, 5.6], [3.8, 2], [-3.8, -8], [3.8, -12]]) {
     const fixture = group([x, 3.35, z]);
     box(0.42, 0.23, 0.17, steel, fixture, [0, 0, 0]);
@@ -197,7 +206,7 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
   for (const x of [-1.08, 1.08]) for (const z of [-0.37, 0.37]) box(0.1, 0.84, 0.1, steel, bench, [x, 0.42, z], 0.018);
   box(1.95, 0.06, 0.72, steel, bench, [0, 0.26, 0]);
   box(0.62, 0.22, 0.45, orange, bench, [-0.75, 1.05, -0.12], 0.035);
-  const fuse = target(group([0.2, 1.12, 0.14], bench), 'fuse', '拿起备用保险丝', () => state.fuse === 'floor');
+  const fuse = target(group([0.2, 1.12, 0.14], bench), 'fuse', '拿起备用保险芯', () => state.fuse === 'floor');
   const fuseBody = cylinder(0.105, 0.46, ivory, fuse); fuseBody.rotation.z = Math.PI / 2;
   for (const x of [-0.24, 0.24]) { const cap = cylinder(0.11, 0.12, brass, fuse, [x, 0, 0]); cap.rotation.z = Math.PI / 2; }
   sign('FUSE · 40A', 0.35, 0.095, fuse, [0, 0, 0.107], '#20343a', '#d9dbcf');
@@ -208,7 +217,7 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
   const socketCabinet = group([-2.8, 1.5, 1.3]);
   box(1.12, 1.82, 0.58, steel, socketCabinet, [0, 0, -0.12], 0.055);
   box(1.01, 1.66, 0.065, wornSteel, socketCabinet, [0, 0, 0.21], 0.035);
-  const socket = target(group([0, 0.06, 0.28], socketCabinet), 'socket', () => state.fuse === 'installed' ? '供电已恢复' : '装入保险丝');
+  const socket = target(group([0, 0.06, 0.28], socketCabinet), 'socket', () => state.fuse === 'installed' ? '供电已恢复' : '装入保险芯');
   box(0.67, 0.53, 0.08, black, socket);
   for (const x of [-0.24, 0.24]) box(0.14, 0.32, 0.15, ivory, socket, [x, 0, 0.06], 0.025);
   const installedFuse = group([0, 0, 0.13], socket);
@@ -230,7 +239,8 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
     const wheel = target(group([(i - 0.5) * 0.66, 0.14, 0.34], ballast), i ? 'wheel-ones' : 'wheel-tens', i ? '调整个位' : '调整十位');
     const dial = cylinder(0.265, 0.16, black, wheel); dial.rotation.x = Math.PI / 2;
     ring(0.235, 0.024, brass, wheel, [0, 0, 0.09]);
-    const number = display(0.31, 0.33, wheel, [0, 0, 0.098], { pixels: 256, background: '#10191d', light: true });
+    const number = display(0.414, 0.414, wheel, [0, 0, 0.096], { pixels: 256, background: '#10191d', light: true });
+    number.node.material.alphaTest = 0.45;
     wheelDisplays.push(number);
     sign(i ? '个位' : '十位', 0.34, 0.1, ballast, [(i - 0.5) * 0.66, -0.24, 0.28], '#c6d3cf');
   }
@@ -238,7 +248,7 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
   box(0.8, 0.32, 0.1, yellow, launch, [0, 0, 0], 0.05);
   sign('确认配平', 0.69, 0.18, launch, [0, 0, 0.057], '#20292a', '#dcb045');
   const bridgeStatus = display(1.18, 0.18, ballast, [0, -0.99, 0.28], { pixels: 512, background: '#132126', light: true });
-  const ledger = target(group([1.06, 0.02, 0.2], ballast), 'ledger', '阅读配平记录');
+  const ledger = target(group([1.212, 0.02, 0.2], ballast), 'ledger', '阅读配平记录');
   box(0.75, 1.09, 0.05, brass, ledger, [0, 0, 0], 0.035);
   const ledgerPage = display(0.69, 0.97, ledger, [0, -0.02, 0.032], { pixels: 768, background: '#d8d2bd' });
   box(0.24, 0.06, 0.05, steel, ledger, [0, 0.5, 0.045], 0.01);
@@ -277,14 +287,28 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
     const keyGroup = target(group([0.31 + (i % 3) * 0.3, -0.05 - Math.floor(i / 3) * 0.3, 0.15], arc), `arc-${i}`, `调整第 ${Math.floor(i / 3) + 1} 行第 ${i % 3 + 1} 列`);
     const surface = material({ color: COLORS[0], roughness: 0.32, metalness: 0.15, emissive: COLORS[0], emissiveIntensity: 0.09 }); arcKeyMaterials.push(surface);
     box(0.267, 0.267, 0.085, surface, keyGroup, [0, 0, 0], 0.035);
-    arcKeyDisplays.push(display(0.19, 0.18, keyGroup, [0, 0, 0.049], { pixels: 128, background: '#202831', light: true }));
+    const label = display(.19,.18,keyGroup,[0,0,.049], { pixels:128, light:true });
+    label.node.material.transparent = true;
+    arcKeyDisplays.push(label);
+  }
+  function keyLabel(ctx, cw, ch, digit) {
+    // A backlit inset follows the exact palette of the sample grids.
+    ctx.clearRect(0,0,cw,ch);
+    ctx.fillStyle = `#${COLORS[digit].toString(16).padStart(6, '0')}`;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(0,0,cw,ch,16); else ctx.rect(0,0,cw,ch); ctx.fill();
+    ctx.fillStyle = [3,4,5,7,8].includes(digit) ? '#10232a' : '#fffdf0';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `600 ${Math.floor(ch*.56)}px ui-monospace,monospace`;
+    ctx.fillText(String(digit), cw/2, ch*.54);
   }
   const inkLamps = [];
   for (let i = 0; i < 10; i++) {
     const ink = target(group([-1.35 + i * 0.3, -0.97, 0.15], arc), `ink-${i}`, `选择${COLOR_NAMES[i]}色 ${i}`);
     const surface = material({ color: COLORS[i], roughness: 0.35, metalness: 0.12, emissive: COLORS[i], emissiveIntensity: 0 }); inkLamps.push(surface);
     box(0.24, 0.21, 0.07, surface, ink, [0, 0, 0], 0.026);
-    sign(String(i), 0.1, 0.105, ink, [0, -0.01, 0.041], '#f3f1e4', `#${COLORS[i].toString(16).padStart(6, '0')}`);
+    const label = display(.175,.15,ink,[0,0,.039], { pixels:128, light:true });
+    label.node.material.transparent = true;
+    label.redraw((ctx, w, h) => keyLabel(ctx, w, h, i));
   }
   const arcCheck = target(group([1.31, -0.39, 0.15], arc), 'arc-check', '验证信号规律');
   box(0.27, 0.54, 0.08, brass, arcCheck, [0, 0, 0], 0.035);
@@ -321,49 +345,32 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
     box(0.055, 0.6, 0.1, wornSteel, leaf, [-side * 0.46, 1.51, 0.12], 0.02);
     return { leaf, side };
   });
-  sign('05  撤离码头  /  EXIT', 2.3, 0.3, scene, [0, 3.66, -14.8], '#d2e9d6');
+  sign('05  撤离码头  /  EXIT', 2.3, 0.3, scene, [0, 3.66, -14.72], '#d2e9d6');
   const exitIndicator = box(1.2, 0.055, 0.05, lampRed, scene, [0, 3.18, -14.62], 0.015);
   box(2.9, 0.3, 6, wornSteel, scene, [0, -0.16, -18.05], 0.025);
   for (const side of [-1, 1]) {
     for (const z of [-15.4, -17, -18.6, -20.6]) cylinder(0.035, 1.1, steel, scene, [side * 1.32, 0.55, z], 12);
     box(0.065, 0.065, 5.6, wornSteel, scene, [side * 1.32, 1.1, -18], 0.015);
   }
-  box(2.6, 0.4, 1.5, orange, scene, [0, -0.15, -21.1], 0.17);
-  box(1.6, 0.42, 0.85, ivory, scene, [0, 0.2, -21.3], 0.14);
-  cylinder(0.055, 2.2, steel, scene, [0, 1.4, -20.5]);
-  const beacon = mesh(geometry(new THREE.SphereGeometry(0.13, 12, 8)), lampGreen, scene, [0, 2.55, -20.5]);
+  box(2.6, 0.8, 4.6, orange, scene, [0, -0.35, -22.8], 0.17);
+  box(1.94, 1.49, 1.94, ivory, scene, [0, 0.77, -22.95], 0.12);
+  box(2.14, 0.14, 2.1, orange, scene, [0, 1.53, -22.95], 0.055);
+  ring(.218, .048, orange, scene, [.55, .542, -21.9]);
+  sign('RESCUE   03', .77, .185, scene, [-.47, .54, -21.968], '#e8e8d5', '#25424f');
+  cylinder(0.037, 1.02, steel, scene, [0, 2.03, -22.14]);
+  const beacon = mesh(geometry(new THREE.SphereGeometry(0.09, 12, 8)), lampGreen, scene, [0, 2.55, -22.14]);
 
   // Open sea, slow storm clouds, rain and a directional wave crossing the bridge.
-  const seaGeometry = geometry(new THREE.PlaneGeometry(150, 150, high ? 90 : 45, high ? 90 : 45));
-  const seaMaterial = new THREE.ShaderMaterial({
-    uniforms: { time: { value: 0 }, flash: { value: 0 } },
-    vertexShader: `uniform float time; varying vec3 world; varying vec3 n; void main(){vec3 p=position;float a=p.x*.26+time*.9;float b=p.y*.19-time*.63;p.z=sin(a)*.24+sin(b)*.3+sin(p.x*.69+p.y*.37+time*1.4)*.08;n=normalize(vec3(-cos(a)*.0624,-cos(b)*.057,1.));vec4 w=modelMatrix*vec4(p,1.);world=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: `uniform float time;uniform float flash;varying vec3 world;varying vec3 n;void main(){vec3 normal=normalize(vec3(n.x,n.z,-n.y));vec3 eye=normalize(cameraPosition-world);float fresnel=pow(1.-max(dot(normal,eye),0.),3.);float spec=pow(max(dot(reflect(normalize(vec3(.3,-.7,.5)),normal),eye),0.),70.);float ripple=sin(world.x*.85+world.z*.4+time)*sin(world.z*.52-time*.7);vec3 col=mix(vec3(.012,.043,.06),vec3(.12,.20,.24),fresnel)+spec*.22+ripple*.008+flash*.15;gl_FragColor=vec4(col,1.);}`,
-  }); resources.materials.add(seaMaterial);
-  const sea = mesh(seaGeometry, seaMaterial, scene, [0, -2.8, -5], false); sea.rotation.x = -Math.PI / 2; sea.castShadow = sea.receiveShadow = false;
-  const skyMaterial = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false,
-    uniforms: { time: { value: 0 }, flash: { value: 0 } },
-    vertexShader: 'varying vec3 direction;void main(){direction=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 direction;uniform float time;uniform float flash;float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}void main(){vec3 d=normalize(direction);vec2 uv=d.xz/(abs(d.y)+.38)*2.;uv.x+=time*.008;float cloud=noise(uv)*.55+noise(uv*2.1)*.28+noise(uv*4.2)*.17;vec3 c=mix(vec3(.025,.06,.09),vec3(.14,.20,.23),cloud);c=mix(c,vec3(.035,.08,.11),smoothstep(.1,-.4,d.y));c+=flash*.25;gl_FragColor=vec4(c,1.);}`,
-  }); resources.materials.add(skyMaterial);
-  const sky = mesh(geometry(new THREE.SphereGeometry(90, 28, 16)), skyMaterial, scene, [0, 0, 0], false); sky.castShadow = sky.receiveShadow = false;
+  const { update: weather, sprayMaterial } = createWeather({ scene, resources, geometry, mesh, random, high });
+  const sweep = dressStation({ scene, resources, geometry, material, basic, random, glass });
   const rainCount = high ? 480 : 180, rainPositions = new Float32Array(rainCount * 6);
   const rainSeeds = Array.from({ length: rainCount }, () => [random() * 25 - 12.5, random() * 12, random() * 40 - 22]);
   const rainGeometry = geometry(new THREE.BufferGeometry()); rainGeometry.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
   const rainMaterial = new THREE.LineBasicMaterial({ color: 0xc3dde3, transparent: true, opacity: 0.23, depthWrite: false }); resources.materials.add(rainMaterial);
   const rain = new THREE.LineSegments(rainGeometry, rainMaterial); rain.frustumCulled = false; scene.add(rain);
   const spray = group([0, 0, -2.5]);
-  const sprayMaterial = basic({ color: 0xb9e4e5, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-  for (let i = 0; i < 9; i++) { const sheet = mesh(planeGeometry, sprayMaterial, spray, [i * 0.45 - 1.8, 0.9, 0], false); sheet.scale.set(0.7, 2.4 + random()); sheet.rotation.y = 0.5; sheet.castShadow = false; }
+  for (let i = 0; i < 9; i++) { const sheet = mesh(planeGeometry, sprayMaterial, spray, [i * 0.45 - 1.8, 0.9, 0], false); sheet.scale.set(1.4, 3.2 + random()); sheet.rotation.y = 0.5; sheet.castShadow = false; }
   spray.visible = false;
-  // Offshore antenna silhouettes make the room read as a working relay station.
-  for (const x of [-9, 11]) {
-    cylinder(0.14, 11, steel, scene, [x, 2.5, -12], 12);
-    for (let y = 1; y < 8; y += 1.6) box(2.2, 0.055, 0.055, steel, scene, [x, y, -12]);
-    mesh(geometry(new THREE.SphereGeometry(0.09, 10, 6)), lampRed, scene, [x, 8.1, -12]);
-  }
-
   const obstacles = [
     [-3.59, -0.81, 4.88, 6.12], // bench
     [-3.48, -2.12, 0.82, 1.77], // fuse cabinet
@@ -400,7 +407,19 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
   }
   function updateDisplays() {
     for (let i = 0; i < 2; i++) wheelDisplays[i].redraw((ctx, cw, ch) => {
-      ctx.font = `500 ${Math.floor(ch * 0.8)}px ui-monospace,monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = state.fuse === 'installed' ? '#f0d19e' : '#8d9a95'; ctx.fillText(String(state.digits?.[i] ?? 0), cw / 2, ch * 0.55);
+      const value = state.digits?.[i] ?? 0;
+      const on = state.fuse === 'installed';
+      ctx.clearRect(0,0,cw,ch); ctx.save(); ctx.translate(cw/2,ch/2);
+      ctx.fillStyle = '#10191d'; ctx.beginPath(); ctx.arc(0,0,cw/2,0,TAU); ctx.fill();
+      for (let k = 0; k < 40; k++) {
+        const selected = k === value * 4;
+        ctx.fillStyle = selected ? '#ffaf38' : k%4 ? '#4b6065' : '#adbdbe';
+        ctx.fillRect(selected ? -5 : -2, -ch/2+5, selected ? 10 : 4, k%4 ? 9 : 21);
+        ctx.rotate(TAU/40);
+      }
+      ctx.font = `500 ${Math.floor(ch * .53)}px ui-monospace,monospace`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = on ? '#ffd998' : '#95a6a3';
+      ctx.fillText(String(value),0,ch*.04); ctx.restore();
     });
     bridgeStatus.redraw((ctx, cw, ch) => { ctx.fillStyle = state.bridge ? '#a9e5c4' : '#c7a77a'; ctx.font = `500 ${Math.floor(ch * 0.55)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(state.bridge ? '配平完成 · 外桥展开' : state.fuse === 'installed' ? '液压就绪 · 等待配平' : '离线 · 检查应急供电', cw / 2, ch / 2, cw * 0.94); });
     ledgerPage.redraw((ctx, cw, ch) => {
@@ -428,13 +447,9 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
       const value = Array.isArray(state.arcGrid?.[0]) ? state.arcGrid[Math.floor(i / 3)]?.[i % 3] : state.arcGrid?.[i];
       const digit = clamp(Number(value) || 0, 0, 9), color = COLORS[digit]; arcKeyMaterials[i].color.setHex(color); arcKeyMaterials[i].emissive.setHex(color);
       arcKeyMaterials[i].emissiveIntensity = state.arcSolved ? 0.35 : 0.09;
-      arcKeyDisplays[i].redraw((ctx, cw, ch) => {
-        ctx.fillStyle = `#${color.toString(16).padStart(6, '0')}`; ctx.fillRect(0, 0, cw, ch);
-        ctx.fillStyle = '#f3f2e9'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `500 ${Math.floor(ch * 0.56)}px ui-monospace,monospace`;
-        ctx.shadowColor = '#07151c'; ctx.shadowBlur = 3; ctx.fillText(String(digit), cw / 2, ch * 0.53); ctx.shadowBlur = 0;
-      });
+      arcKeyDisplays[i].redraw((ctx, w, h) => keyLabel(ctx, w, h, digit));
     }
-    for (let i = 0; i < 10; i++) inkLamps[i].emissiveIntensity = state.ink === i ? 0.7 : 0;
+    for (let i = 0; i < 10; i++) inkLamps[i].emissiveIntensity = state.ink === i ? 0.85 : 0.18;
     arcStatus.redraw((ctx, cw, ch) => { ctx.fillStyle = state.arcSolved ? '#a9e5c4' : '#b5c9c8'; ctx.font = `${Math.floor(ch * 0.62)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(state.arcSolved ? '信号已恢复 · 终端连通' : '观察示例 → 选色 → 调整输出 → 校验', cw / 2, ch / 2, cw * 0.96); });
     terminalDisplay.redraw((ctx, cw, ch) => {
       ctx.fillStyle = state.arcSolved ? '#9cdec7' : '#809b9e'; ctx.font = `500 ${Math.floor(cw * 0.046)}px ui-monospace,monospace`; ctx.textAlign = 'left';
@@ -530,7 +545,7 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
   function project(id) {
     if (disposed) return null;
     const entry = targets.get(id); if (!entry || !entry.enabled() || !nodeVisible(entry.node)) return null;
-    scene.updateMatrixWorld(true); camera.updateMatrixWorld();
+    camera.updateMatrixWorld();
     // Group origins are deliberately placed on their usable surfaces.
     entry.node.getWorldPosition(scratch);
     if (id === 'terminal') scratch.y += 1.65;
@@ -538,7 +553,7 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
     const distance = scratch.distanceTo(camera.position);
     scratch2.copy(scratch).project(camera);
     const rect = canvas.getBoundingClientRect();
-    return { id, x: rect.left + (scratch2.x + 1) * rect.width / 2, y: rect.top + (1 - scratch2.y) * rect.height / 2, distance, visible: scratch2.z >= -1 && scratch2.z <= 1 && Math.abs(scratch2.x) <= 1 && Math.abs(scratch2.y) <= 1, reachable: distance <= REACH };
+    return { id, x: rect.left + (scratch2.x + 1) * rect.width / 2, y: rect.top + (1 - scratch2.y) * rect.height / 2, distance, behind: scratch2.z > 1, visible: scratch2.z >= -1 && scratch2.z <= 1 && Math.abs(scratch2.x) <= 1 && Math.abs(scratch2.y) <= 1, reachable: distance <= REACH };
   }
   function getPosition() { return { x: position.x, y: position.y, z: position.z, yaw, pitch }; }
   function resize() {
@@ -581,14 +596,26 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
       camera.position.y += bob;
       camera.rotation.set(pitch + (reducedMotion ? 0 : Math.sin(elapsed * 28) * impact * 0.025), yaw, reducedMotion ? 0 : Math.sin(elapsed * 23) * impact * 0.018, 'YXZ');
     }
+    // Keep the establishing shot independent of the player's heading. A
+    // reduced-motion start returns immediately to the normal interaction ray.
+    if (!preview) previewBlend = reducedMotion ? 0 : Math.max(0, previewBlend - delta * 1.6);
+    if (previewBlend) {
+      const portrait = camera.aspect < .9;
+      const t = previewBlend ** 2 * (3 - 2 * previewBlend);
+      const drift = reducedMotion ? 0 : Math.sin(elapsed * .22) * .032;
+      previewPos.set(portrait ? 2.16 : 1.65, 1.95, (portrait ? 7.62 : 7.8) + drift);
+      camera.position.lerp(previewPos, t);
+      camera.rotation.y += t * ((portrait ? -1.04 : -.69) + drift - camera.rotation.y);
+      camera.rotation.x += t * ((portrait ? -.15 : -.055) - camera.rotation.x);
+    }
     // Fit the full 3.42 m cabinet with a little margin, including in portrait.
     const targetFov = focused === 'arc'
       ? Math.max(68, 2 * THREE.MathUtils.radToDeg(Math.atan(1.78 / (2.6 * camera.aspect))))
-      : focused ? (camera.aspect < 0.8 ? 90 : 62) : 68;
-    if (Math.abs(camera.fov - targetFov) > 0.01) { camera.fov += (targetFov - camera.fov) * (reducedMotion ? 1 : 1 - Math.exp(-delta * 10)); camera.updateProjectionMatrix(); }
+      : focused ? (camera.aspect < 0.8 ? 90 : 62) : 68 - (camera.aspect < .9 ? 4 : 10) * previewBlend;
+    if (Math.abs(camera.fov - targetFov) > 0.01) { camera.fov += (targetFov - camera.fov) * (preview || reducedMotion ? 1 : 1 - Math.exp(-delta * 10)); camera.updateProjectionMatrix(); }
     const flashPhase = elapsed % 19;
     const flash = reducedMotion ? 0 : flashPhase > 15.9 && flashPhase < 16.16 ? Math.max(0, Math.sin((flashPhase - 15.9) * 45)) * 0.75 : 0;
-    lightning.intensity = flash * 1.7; seaMaterial.uniforms.time.value = elapsed; seaMaterial.uniforms.flash.value = flash; skyMaterial.uniforms.time.value = elapsed; skyMaterial.uniforms.flash.value = flash;
+    lightning.intensity = flash * 1.7; weather(elapsed, flash, camera); sweep(reducedMotion ? 0 : elapsed);
     for (let i = 0; i < rainCount; i++) {
       const [x, y, z] = rainSeeds[i], yy = (y - elapsed * (reducedMotion ? 3 : 7)) % 12;
       const py = yy < 0 ? yy + 12 : yy;
@@ -602,7 +629,7 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
     spray.visible = hazard.active;
     if (hazard.active) {
       const t = (waveTime % 12 - 10.5) / 1.5;
-      spray.position.x = -5 + t * 10; sprayMaterial.opacity = Math.sin(t * Math.PI) * 0.23;
+      spray.position.x = -5 + t * 10; sprayMaterial.uniforms.strength.value = Math.sin(t * Math.PI) * 0.66;
     }
     beacon.scale.setScalar(1 + (reducedMotion ? 0 : Math.sin(elapsed * 2) * 0.05));
     renderer.render(scene, camera);
@@ -614,6 +641,7 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
     disposed = true; active = false;
     motionQuery?.removeEventListener?.('change', onMotionChange);
     scene.environment = null; scene.clear(); targets.clear(); occluders.length = 0;
+    for (const value of resources.instances) value.dispose();
     for (const value of resources.geometries) value.dispose();
     for (const value of resources.materials) value.dispose();
     for (const value of resources.textures) value.dispose();
@@ -622,5 +650,5 @@ export function createEscapeWorld(canvas, { quality = 'high', onInteract = () =>
     key.shadow.dispose(); environment.dispose(); renderer.dispose();
   }
   resize(); setState({});
-  return { setState, setMove, look, setActive, focus, unfocus, getTarget, interact, pick, project, getPosition, getHazard, render, resize, dispose };
+  return { setState, setPreview, setMove, look, setActive, focus, unfocus, getTarget, interact, pick, project, getPosition, getHazard, render, resize, dispose };
 }

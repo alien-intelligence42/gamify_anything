@@ -1,7 +1,7 @@
 // Camera: an over-the-shoulder follow rig for play, and authored shots for the story.
 import * as THREE from 'three';
 
-const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
+const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _dir = new THREE.Vector3();
 const ease = (t) => t * t * (3 - 2 * t);
 
 export class Rig {
@@ -32,9 +32,9 @@ export class Rig {
   setBehind(actor, pitch = 0.12) { this.yaw = actor.yaw + Math.PI; this.pitch = pitch; }
 
   // authored shot: from → to over dur seconds; positions and look targets are Vector3 or functions
-  cut(pos, look, { fov = 45, dur = 0, to = null, lookTo = null, ease: e = true } = {}) {
+  cut(pos, look, { fov = 45, dur = 0, to = null, lookTo = null, ease: e = true, portrait = null } = {}) {
     this.mode = 'shot';
-    this.shot = { pos: pos.clone(), look: look.clone(), to: to?.clone() ?? null, lookTo: lookTo?.clone() ?? null, t: 0, dur, e };
+    this.shot = { pos: pos.clone(), look: look.clone(), to: to?.clone() ?? null, lookTo: lookTo?.clone() ?? null, t: 0, dur, e, fov, portrait };
     this.fovWant = fov;
     if (!this.blend) this.fov = fov;
   }
@@ -54,6 +54,7 @@ export class Rig {
 
   update(dt, lookInput) {
     const cam = this.camera;
+    const narrow = 1 - THREE.MathUtils.smoothstep(cam.aspect, 0.48, 1.22);
     if (this.mode === 'follow' && this.target) {
       if (lookInput) {
         this.yaw -= lookInput.x * 0.0024;
@@ -61,14 +62,15 @@ export class Rig {
       }
       const a = this.target;
       const inside = this.indoor(a.pos.x, a.pos.z);
-      const want = this.distWant * (inside ? 0.8 : 1);
-      this.dist += (want - this.dist) * Math.min(1, dt * 4);
+      const want = this.distWant * (inside ? 0.88 : 1) * (1 + narrow * 0.23);
+      this.dist = this.snap ? want : THREE.MathUtils.damp(this.dist, want, 5, dt);
+      this.fovWant = (this.followFov ?? 52) + narrow * 14;
       const crouch = a.crouchW ?? 0;
       const pivot = _v.copy(a.pos).add(_w.set(0, this.height - crouch * 0.35 + (a.sitW ?? 0) * -0.5, 0));
       // shoulder offset to the right of the view
       const right = _w.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
-      pivot.addScaledVector(right, this.shoulder);
-      const dir = new THREE.Vector3(Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), Math.cos(this.yaw) * Math.cos(this.pitch));
+      pivot.addScaledVector(right, this.shoulder * (1 - narrow * 0.45));
+      const dir = _dir.set(Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), Math.cos(this.yaw) * Math.cos(this.pitch));
       // keep the boom out of walls: march along it in the ground plane
       let d = this.dist;
       if (this.collision) {
@@ -84,10 +86,10 @@ export class Rig {
       const gy = this.heightAt(p.x, p.z) + 0.35;
       if (p.y < gy) p.y = gy;
       if (inside) p.y = Math.min(p.y, 6.5);
-      if (this.snap) { this.pos.copy(p); this.look.copy(pivot); this.snap = false; }
+      if (this.snap) { this.pos.copy(p); this.look.copy(pivot); this.fov = this.fovWant; this.snap = false; }
       else {
-        this.pos.lerp(p, Math.min(1, dt * 14));
-        this.look.lerp(pivot, Math.min(1, dt * 16));
+        this.pos.lerp(p, 1 - Math.exp(-dt * 16));
+        this.look.lerp(pivot, 1 - Math.exp(-dt * 18));
       }
       // look a little past the pivot so the character sits low-left of centre
       cam.position.copy(this.pos);
@@ -99,6 +101,11 @@ export class Rig {
       const e = s.e ? ease(k) : k;
       const p = s.to ? _v.copy(s.pos).lerp(s.to, e) : _v.copy(s.pos);
       const l = s.lookTo ? _w.copy(s.look).lerp(s.lookTo, e) : _w.copy(s.look);
+      if (s.portrait) {
+        p.lerp(s.portrait.pos, narrow);
+        l.lerp(s.portrait.look, narrow);
+        this.fov = this.fovWant = THREE.MathUtils.lerp(s.fov, s.portrait.fov, narrow);
+      }
       cam.position.copy(p);
       this.look.copy(l);
       this.pos.copy(p);
@@ -112,6 +119,5 @@ export class Rig {
       cam.rotateZ((Math.random() - 0.5) * this.shake * 0.01);
       this.shake = Math.max(0, this.shake - dt * 3);
     }
-    void _m; void _q;
   }
 }

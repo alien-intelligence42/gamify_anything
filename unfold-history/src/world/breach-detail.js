@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { GREAT_TENT as GT } from './layout.js';
 import { rod, rope, box, merge, rng, sheet } from './geo.js';
+import { motif } from './brocade.js';
 
 export function createBreachDetail(scene, world) {
   const group = new THREE.Group();
@@ -35,20 +36,20 @@ export function createBreachDetail(scene, world) {
 
   // A pair of heavy cloth panels can be drawn aside for the reveal. Their lower
   // edges respond most to the wind; opening gathers fabric into deep vertical folds.
-  const clothMat = new THREE.MeshStandardMaterial({
-    color: 0x6a3930, map: M.canvas.map, normalMap: M.canvas.normalMap,
-    roughness: 0.83, side: THREE.DoubleSide, vertexColors: true,
-    envMapIntensity: 0.65,
-  });
+  const clothMat = M.brocade.clone();
+  clothMat.vertexColors = true;
+  clothMat.normalMap = M.canvas.normalMap;
   clothMat.normalScale.set(0.45, 0.45);
   ownedMaterials.push(clothMat);
   const panels = [-1, 1].map((side) => {
-    const geometry = sheet((u, v, p) => p.set(doorX, 0.19 + 3.76 * v, side * (0.03 + u * 3.45)), 28, 18, 1.8, 2.0);
+    const geometry = sheet((u, v, p) => p.set(doorX, 0.19 + 3.76 * v, side * (0.03 + u * 3.45)), 28, 18);
+    const folds = geometry.attributes.uv.clone();
+    motif(geometry, 'door');
     const colors = [];
     for (let i = 0; i < geometry.attributes.position.count; i++) {
       const y = geometry.attributes.position.getY(i);
-      const u = geometry.attributes.uv.getX(i) / 1.8;
-      const darkHem = y < 0.36 || u < 0.025 || u > 0.975;
+      const u = folds.getX(i);
+      const darkHem = y < 0.28 || u < 0.025 || u > 0.975;
       const mud = THREE.MathUtils.smoothstep(y, 0.19, 1.0);
       const c = new THREE.Color(darkHem ? 0x35231a : 0xffffff);
       c.multiplyScalar(0.5 + mud * 0.5);
@@ -58,7 +59,7 @@ export function createBreachDetail(scene, world) {
     geometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
     const mesh = add(geometry, clothMat);
     mesh.frustumCulled = false;
-    return { mesh, side };
+    return { mesh, side, folds };
   });
 
   // Flattened straw, splintered timber and small stones, kept clear of the route.
@@ -99,10 +100,10 @@ export function createBreachDetail(scene, world) {
   const update = (dt = 0) => {
     time += dt;
     openness += (target - openness) * (1 - Math.exp(-dt * 4.8));
-    for (const { mesh, side } of panels) {
-      const positions = mesh.geometry.attributes.position, uv = mesh.geometry.attributes.uv;
+    for (const { mesh, side, folds } of panels) {
+      const positions = mesh.geometry.attributes.position;
       for (let i = 0; i < positions.count; i++) {
-        const u = uv.getX(i) / 1.8, v = uv.getY(i) / 2;
+        const u = folds.getX(i), v = folds.getY(i);
         const low = 1 - v;
         const pleat = Math.sin(u * Math.PI * 16 + 0.3) * (0.025 + openness * 0.17);
         const gust = Math.sin(time * 1.3 + u * 5 + side) * Math.sin(time * 0.71 + side) * low * low * 0.08;
