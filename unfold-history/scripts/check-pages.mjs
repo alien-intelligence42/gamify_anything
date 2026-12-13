@@ -47,6 +47,31 @@ const dir = join(project, 'benchmark-results/pages');
 await mkdir(dir, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const errors = [];
+
+async function checkCloseups(page) {
+  await page.goto(direct('hongmen') + '?act=gate&q=fast');
+  const panel = key => page.locator(`.story-panels[data-speaker="${key}"]`);
+  const click = key => page.locator(`[data-a="${key}"]`).click();
+  await panel('zhangliang').waitFor();
+  await page.keyboard.press('KeyP');
+  await click('set');
+  await page.locator('[data-k=closeup][data-v=scene]').click();
+  await panel('zhangliang').waitFor({ state: 'detached' });
+  await page.locator('[data-k=closeup][data-v=paint]').click();
+  // The full line normally ends in less than four seconds. Pause must hold it.
+  await page.waitForTimeout(4000);
+  assert.equal(await page.locator('.comms.on .comms-who').textContent(), '张良');
+  await click('back');
+  await click('resume');
+  await panel('zhangliang').waitFor();
+  await page.waitForTimeout(450);
+  await page.keyboard.press('Space');
+  await panel('fankuai').waitFor();
+  await page.waitForTimeout(450);
+  await page.keyboard.press('Space');
+  await page.locator('.story-panels[data-speaker]').waitFor({ state: 'detached' });
+  console.log('Passed illustrated dialogue, settings, pause and skip');
+}
 try {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 500 });
@@ -147,6 +172,7 @@ try {
         await page.waitForURL(base);
         console.log('Returned from', id);
       }
+      await checkCloseups(page);
     }
     console.log('Passed', width, '×', height);
     await page.close();

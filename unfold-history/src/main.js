@@ -40,7 +40,10 @@ async function boot({ createTide, hallUrl, studioUrl, tideUrl }) {
   const canvas = $('#view');
   const ui = new UI($('#ui'));
   const touch = matchMedia('(pointer: coarse)').matches;
-  if (touch) document.documentElement.classList.add('is-touch');
+  if (touch) {
+    document.documentElement.classList.add('is-touch');
+    ui.comms.querySelector('.comms-skip').textContent = '轻触对白继续';
+  }
   const quality = params.get('q') || ui.settings.quality || (touch ? 'fast' : 'high');
   ui.settings.quality = quality;
 
@@ -68,7 +71,12 @@ async function boot({ createTide, hallUrl, studioUrl, tideUrl }) {
     last = now;
     try {
       if (trials) trials.render(dt);
-      else { game.update(dt); stage.render(dt); }
+      else {
+        game.update(dt);
+        // The illustrated page is opaque. Keep the game clock and audio alive
+        // but don't spend a full WebGL frame rendering behind a still.
+        if (!ui.panels.el.hasAttribute('data-speaker')) stage.render(dt);
+      }
     } catch (e) { fatal(e); return; }
     requestAnimationFrame(frame);
   }
@@ -157,6 +165,7 @@ async function boot({ createTide, hallUrl, studioUrl, tideUrl }) {
     const m = ui.menu(`<div class="m-panel">
       <div class="k-mono">SETTINGS</div><div class="m-h">设置</div>
       <div class="m-row"><span>画质</span>${seg('quality', [['high', '精细'], ['fast', '流畅']])}</div>
+      <div class="m-row"><span>剧情特写</span>${seg('closeup', [['paint', '绘卷'], ['scene', '三维']])}</div>
       <div class="m-row"><span>完整故事对白速度</span>${seg('textSpeed', [[0.75, '慢'], [1, '中'], [1.5, '快']])}</div>
       <div class="m-row"><span>声音</span>${seg('muted', [[false, '开'], [true, '关']])}</div>
       <div class="m-actions"><button class="btn primary" data-a="back">返回</button></div></div>`, { dim: true });
@@ -166,6 +175,7 @@ async function boot({ createTide, hallUrl, studioUrl, tideUrl }) {
       if (k === 'muted') v = v === 'true';
       s[k] = v; ui.saveSettings();
       if (k === 'quality') stage.setQuality(v);
+      if (k === 'closeup') ui.panels.show(ui.panels.key, v === 'paint');
       if (k === 'muted') audio.setMuted(v);
       settings(back);
     });

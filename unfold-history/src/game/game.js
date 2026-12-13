@@ -185,6 +185,7 @@ export class Game {
   // ------------------------------------------------------------------ frame
   update(rawDt) {
     if (this.paused) return;
+    this.ui.advanceDialogue(rawDt);
     // time scale: slow motion from perfect dodges, hit-stop on blows
     let ts = this.timeScale;
     if (this.hitstopT > 0) { this.hitstopT -= rawDt; ts *= this.hitstopScale; }

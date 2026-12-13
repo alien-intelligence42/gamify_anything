@@ -128,15 +128,46 @@ const featured = s => s.id === 'fankuai' || s.id === 'xiangyu';
 
 // ---------------------------------------------------------------- body parts
 
+// Two tapering strokes of a cloud. map() wraps them over the garment and
+// returns its bone weights, so there is no separate object or decal pass.
+function cloud(bld, colour, map) {
+  for (const path of [
+    [[-1,-.35],[-.72,-.18],[-.42,-.11],[-.54,.04],[-.42,.22],[-.18,.2],[-.08,.45],[.14,.53],
+      [.39,.43],[.47,.21],[.7,.23],[.88,.05],[.79,-.15],[.54,-.16],[.42,-.02],[.5,.075],[.63,.04]],
+    [[-.92,-.51],[-.35,-.28],[.05,-.22],[.22,-.04],[.11,.1],[-.04,.02],[.02,-.09]],
+    [[.23,-.23],[.49,-.36],[.74,-.37],[1,-.26]],
+  ]) {
+    const curve = new THREE.CatmullRomCurve3(path.map(([x,y]) => V(x,y,0)));
+    const points = curve.getPoints((path.length-1)*3);
+    points.forEach((p,i) => {
+      const n = points[Math.min(i+1,points.length-1)].clone().sub(points[Math.max(0,i-1)]).normalize();
+      const w = .012 + .045 * Math.sin(Math.PI*i/(points.length-1)) ** .55;
+      const k = bld.count;
+      for (const side of [-1,1]) {
+        const [point,weights] = map(p.x-side*n.y*w,p.y+side*n.x*w);
+        bld.vert(point,V(0,0,1),[p.x,p.y],colour,weights);
+      }
+      if (i) bld.idx.push(k-2,k-1,k, k,k-1,k+1);
+    });
+  }
+}
+
 // The robe (or tunic): one loft from the neck to the hem, weighted spine → hips → skirt/thighs.
 function robe(bld, s) {
   const hem = s.hem ?? 0.06;             // hem height (0.06 floor-length, 0.5 knee-length tunic)
   const girth = s.girth ?? 1;
   const trim = new THREE.Color(s.trim ?? '#1a1210');
   const base = new THREE.Color(s.robe ?? '#6b5a48');
+  const scholar = s.id === 'zhangliang';
+  const gold = new THREE.Color(scholar ? '#e1ba74' : '#c5a464');
+  const lining = new THREE.Color(scholar ? '#fff1d6' : '#e3d4b1');
   const ys = [1.515, 1.49, 1.45, 1.4];
   for (let y = 1.37; y > hem; y -= 0.025) ys.push(y);
   if (ys[ys.length - 1] > hem + 0.01) ys.push(hem);
+  if (scholar || featured(s)) {
+    ys.push(hem+.053, hem+.062, hem+.066, hem+.071, hem+.078);
+    ys.sort((a,b) => b-a);
+  }
   const rad = (y) => {
     // [a (side), b (front/back)]
     const pts = [[1.515, 0.062, 0.062], [1.49, 0.085, 0.08], [1.45, 0.16, 0.1], [1.4, 0.2, 0.125], [1.3, 0.185, 0.13], [1.18, 0.17, 0.125], [1.06, 0.155, 0.12], [0.98, 0.165, 0.13], [0.9, 0.19, 0.15], [0.78, 0.205, 0.165], [0.62, 0.215, 0.18], [0.46, 0.23, 0.2], [0.3, 0.25, 0.22], [0.16, 0.27, 0.24], [0.06, 0.285, 0.255]];
@@ -153,13 +184,16 @@ function robe(bld, s) {
     a *= girth; b *= girth;
     const tunic = hem > 0.3;
     if (tunic && y < 0.9) { a *= 0.92; b *= 0.9; }
+    if (scholar) a *= 1 + .1*sstep(.95,.11,y);
     return {
       c: V(0, y, 0.0),
       a, b: b + belly * 0.5,
       off: (th) => {
         // Folds are actual silhouettes: compressed at the belt, deeper at the hem.
         const hang = sstep(1.03, hem, y);
-        const fold = (Math.sin(th * 12 + y * 2.8) * 0.006 + Math.sin(th * 21 - y * 3.5) * 0.0025) * (0.4 + hang * 1.6);
+        const fold = scholar
+          ? (.009*Math.sin(8*th+1.9*y) + .004*Math.sin(13*th-y*2))*(.24+hang*1.65)
+          : (Math.sin(th * 12 + y * 2.8) * 0.006 + Math.sin(th * 21 - y * 3.5) * 0.0025) * (0.4 + hang * 1.6);
         const chestFold = Math.sin(th * 7 + y * 24) * 0.003 * sstep(1.48, 1.1, y) * sstep(0.98, 1.12, y);
         return V(Math.cos(th) * (fold + chestFold), 0, Math.sin(th) * (fold + chestFold) + Math.max(0, Math.sin(th)) * belly * 0.5);
       },
@@ -178,11 +212,12 @@ function robe(bld, s) {
       },
       col: (th) => {
         // borders (緣): at the hem, and the crossed collar running from the left shoulder to the right hip
+        if ((scholar || featured(s)) && Math.abs(y-hem-.064)<.004) return scholar ? gold : new THREE.Color(s.piping);
         if (y - hem < 0.075) return trim;
-        if (featured(s) && y - hem < 0.1) return new THREE.Color(s.piping);
         if (s.armour && y > 1.44) return trim;
         if (!s.armour && y > 1.5) return new THREE.Color('#e3d4b1');
         if (s.belt && Math.abs(y - 1.03) < 0.035) return new THREE.Color(s.belt);
+        if (scholar) return tint(base,.65+.42*sstep(.16,1.35,y)+.16*Math.sin(th*8+1.9*y));
         return tint(base, 0.89 + Math.sin(th * 12 + y * 2.8) * sstep(0.95, hem, y) * 0.17);
       },
     };
@@ -190,17 +225,38 @@ function robe(bld, s) {
   loft(bld, rings, { seg: (s.silk || featured(s)) ? 64 : 48, vScale: 2, uScale: 3 });
   if (s.armour) return;
   // The silk lapels are actual folded edges with a light inner lining.
-  const gold=new THREE.Color('#c5a464'), lining=new THREE.Color('#e3d4b1');
+  if (scholar) {
+    // Match the height, folds and skin weights of the adjacent silk rings.
+    const embroider = (angle, height, arc, size) => cloud(bld, gold, (x,v) => {
+      const th = angle + x*arc, y = height + size*v;
+      const i = rings.findIndex(r => r.c.y <= y);
+      const hi = rings[i-1], lo = rings[i];
+      const at = r => V((r.a+.004)*Math.cos(th),r.c.y,(r.b+.004)*Math.sin(th)).add(r.off(th));
+      return [at(hi).lerp(at(lo),(hi.c.y-y)/(hi.c.y-lo.c.y)),lo.w(th)];
+    });
+    embroider(2.24,1.322,.35,.065);
+    embroider(1.02,1.237,-.39,.065);
+    embroider(1.5*Math.PI,1.343,.62,.092);
+    for (let i=0;i<6;i++) embroider(i*Math.PI/3+.48,hem+.139,.39,.081);
+    loft(bld,[[1.072,.002,trim],[1.065,.009,gold],[1.061,.009,gold],[1.055,.01,trim],
+      [1.015,.012,new THREE.Color(s.belt)],[1.006,.01,trim],[1,.009,gold],[.994,.005,trim]].map(([y,r,colour])=>{
+      const [a,b] = rad(y);
+      return { c:V(0,y,0), a:a+r, b:b+r, col:()=>colour, w:()=>lerpW(B.spine,B.chest,sstep(1,1.2,y)) };
+    }),{seg:48});
+  }
   for (const side of [-1,1]) {
     const rows=[];
     for (let i=0;i<=24;i++) {
       const t=i/24, y=1.506-t*(side===1 ? .45 : .127), [a,b]=rad(y);
-      const x=side*(.044-(1.506-y)*.35), w=.021;
+      const x=side*(.044-(1.506-y)*.35), w=scholar ? .032 : .021;
       const z=u=>b*Math.sqrt(Math.max(.08,1-(u/a)**2))+.008+(side===1 ? .009 : 0);
       const weights = y>1.46 ? lerpW(B.chest,B.neck,sstep(1.46,1.52,y)) : lerpW(B.spine,B.chest,sstep(1,1.2,y));
       rows.push([V(x,y,z(x)),V(w,0,(z(x+w)-z(x-w))*.5),V(0,0,.004),weights]);
     }
-    ribbon(bld,rows,[[-1,lining],[-.7,lining],[-.6,trim],[-.44,gold],[-.34,trim],[.8,trim],[.92,gold],[1,trim]]);
+    const colours = scholar
+      ? [[-1,lining],[-.38,lining],[-.28,trim],[.6,trim],[.7,gold],[.84,gold],[.92,trim],[1,trim]]
+      : [[-1,lining],[-.7,lining],[-.6,trim],[-.44,gold],[-.34,trim],[.8,trim],[.92,gold],[1,trim]];
+    ribbon(bld,rows,scholar && side<0 ? colours.map(([u,c])=>[-u,c]).reverse() : colours);
   }
   // Ivory under-collar meets the crossed edges below the throat.
   const inset=[];
@@ -208,11 +264,12 @@ function robe(bld, s) {
     const t=i/10, y=1.507-t*.129, [,b]=rad(y);
     inset.push([V(0,y,b+.004),V(.034*(1-t),0,0),V(0,0,.002),lerpW(B.chest,B.neck,sstep(1.46,1.52,y))]);
   }
-  ribbon(bld,inset,[[-1,trim],[0,lining],[1,trim]]);
+  ribbon(bld,inset,scholar ? [[-1,lining],[0,tint(lining,.84)],[1,lining]] : [[-1,trim],[0,lining],[1,trim]]);
 }
 
 // Sleeves: shoulder to wrist; Han robes have deep hanging cuffs (袂)
 function sleeves(bld, s) {
+  const scholar = s.id === 'zhangliang';
   const wide = s.sleeve ?? 1;
   const base = new THREE.Color(s.robe ?? '#6b5a48');
   const trim = new THREE.Color(s.trim ?? '#1a1210');
@@ -228,6 +285,12 @@ function sleeves(bld, s) {
       { c: el.clone().lerp(wr, 0.55), d: dF, a: 0.07 + 0.05 * (wide - 1), b: 0.08 + 0.1 * (wide - 1), t: 0.75, drop: 0.05 * (wide - 1) },
       { c: wr.clone().add(V(0, 0.03, 0)), d: dF, a: 0.075 + 0.06 * (wide - 1), b: 0.085 + 0.13 * (wide - 1), t: 1, drop: 0.07 * (wide - 1) },
     ];
+    // A deeper, softly rounded bag behind the scholar's wrist unfolds below
+    // the forearm as he raises his hand. Keep the opening clear at the palm.
+    if (scholar) {
+      pts[4].a = .109; pts[4].b = .164; pts[4].c.z -= .041;
+      pts[5].a = .125; pts[5].b = .196; pts[5].c.z -= .073;
+    }
     // Bunch the fabric at the elbow and turn the woven edge back inside the cuff.
     const seam = (from, to, t, scale, colour) => {
       const a = pts[from], b = pts[to];
@@ -238,7 +301,15 @@ function sleeves(bld, s) {
         t: mix(a.t, b.t), drop: mix(a.drop || 0, b.drop || 0), colour,
       };
     };
-    const edge = s.piping ? new THREE.Color(s.piping) : tint(base, 1.4);
+    const edge = scholar ? new THREE.Color('#dab067') : s.piping ? new THREE.Color(s.piping) : tint(base, 1.4);
+    const cuff = scholar ? [
+      seam(4,5,.28,1.01), seam(4,5,.35,1.01,trim), seam(4,5,.42,1.02,edge),
+      seam(4,5,.46,1.02,edge), seam(4,5,.51,1.02,trim), seam(4,5,.88,1,trim),
+      seam(4,5,.93,1,edge), pts[5], seam(4,5,.98,.92,new THREE.Color('#eeddc2')), seam(4,5,.81,.86,trim),
+    ] : [
+      seam(4,5,.51,1.01), seam(4,5,.55,1.02,edge), seam(4,5,.60,1.02,trim),
+      seam(4,5,.86,1.01,trim), seam(4,5,.90,1.01,edge), pts[5], seam(4,5,.97,.88,trim),
+    ];
     const rings = [
       { ...pts[0], c:sh.clone().add(V(-side*.067,.042,0)), a:.03,b:.029 },
       { ...pts[0], c:sh.clone().add(V(-side*.051,.033,0)), a:.045,b:.054 },
@@ -246,24 +317,23 @@ function sleeves(bld, s) {
       { ...pts[0], c:sh.clone().add(V(-side*.025,.004,0)), a:.067,b:.074 },
       { ...pts[1], c:sh.clone().add(V(-side*.017,-.015,0)), a:.071 },
       { ...pts[1], c:sh.clone().add(V(-side*.009,-.041,0)), a:.073 },
-      pts[2], seam(2,3,.51,1.1), seam(2,3,.65,.94), seam(2,3,.79,1.15), pts[3],
-      seam(3,4,.18,.94), seam(3,4,.32,1.10), pts[4],
-      seam(4,5,.51,1.01), seam(4,5,.55,1.02,edge), seam(4,5,.60,1.02,trim),
-      seam(4,5,.86,1.01,trim), seam(4,5,.90,1.01,edge), pts[5], seam(4,5,.97,.88,trim),
+      pts[2], seam(2,3,.51,1.1), seam(2,3,.65,scholar ? 1.05 : .94), seam(2,3,.79,1.15), pts[3],
+      seam(3,4,.18,scholar ? 1.04 : .94), seam(3,4,.32,1.10), pts[4], ...cuff,
     ].map((p) => ({
       c: p.c, d: p.d, a: p.a, b: p.b,
       // hanging cuff: the sleeve bag falls toward the floor (local -y), i.e. sags on its "back" side here
       off: (th) => {
         const fold = Math.sin(th * 7 + p.t * 5) * (0.003 + p.t * 0.003);
         const crease = Math.exp(-((p.t - .48) ** 2) * 85) * Math.sin(th * 2 + p.t * 6) * .018;
-        return V(Math.cos(th) * fold, crease - (p.drop ?? 0) * Math.max(0, -Math.cos(th)), Math.sin(th) * fold);
+        const sag = scholar ? (.5-.5*Math.sin(th)) : Math.max(0, -Math.cos(th));
+        return V(Math.cos(th) * fold, crease - (p.drop ?? 0) * sag, Math.sin(th) * fold);
       },
       w: () => p.t < .15
         ? lerpW(B['shoulder'+L],B['upperArm'+L],sstep(.05,-.065,p.c.y-sh.y))
         : lerpW(B['upperArm'+L],B['foreArm'+L],sstep(.37,.63,p.t)),
       col: th => tint(p.colour ?? (p.t > .9 ? trim : base), .89 + .12 * Math.sin(th * 7 + p.t * 5)),
     }));
-    loft(bld, rings, { seg: 24, vScale: 2, cap0:true });
+    loft(bld, rings, { seg: scholar ? 32 : 24, vScale: 2, cap0:true });
   }
 }
 
@@ -434,6 +504,7 @@ function armour(bld, cloth, s) {
     return [key[key.length - 1][1], key[key.length - 1][2]];
   };
   const weightsAt = (y) => y >= 1.2 ? [[B.chest, 1]] : y >= 1.0 ? lerpW(B.spine, B.chest, sstep(1, 1.2, y)) : y >= 0.9 ? lerpW(B.hips, B.spine, sstep(0.9, 1, y)) : [[B.hips, 0.65], [B.skirt, 0.35]];
+  if (featured(s)) return layeredArmour(bld, cloth, s, radAt, weightsAt);
   const tile = (centre, right, up, normal, hw, hh, colour, weights) => {
     const bevel = 0.0012, thickness = 0.0017, cut = Math.min(hw, hh) * 0.22;
     const poly = [[-hw+cut,-hh],[hw-cut,-hh],[hw,-hh+cut],[hw,hh-cut],[hw-cut,hh],[-hw+cut,hh],[-hw,hh-cut],[-hw,-hh+cut]];
@@ -459,7 +530,7 @@ function armour(bld, cloth, s) {
     }
     for (let i=tie; i<tie+6; i+=2) bld.idx.push(i,i+2,i+1, i+1,i+2,i+3);
   };
-  const n=featured(s)?32:28, step=0.048;
+  const n=28, step=0.048;
   for (let row=0;row<14;row++) {
     const y=1.416-row*step, [aa,bb]=radAt(y), a=aa*k+0.007, b=bb*k+0.01;
     for (let j=0;j<n;j++) {
@@ -500,38 +571,126 @@ function armour(bld, cloth, s) {
   band(.79, [[.009,.006,leather],[-.004,.01,cord],[-.01,.009,edge],[-.018,.004,leather]]);
   band(1.032, [[.048,.005,leather],[.042,.015,cord],[.032,.02,edge],[.027,.022,leather],
     [0,.024,leather],[-.02,.024,leather],[-.025,.023,edge],[-.032,.022,cord],[-.044,.008,leather]]);
-  if (!featured(s)) return;
-  const fabric = new THREE.Color(s.plume ? '#623728' : '#b33421');
-  const colours = [[-1,leather],[-.88,edge],[-.78,fabric],[-.3,tint(fabric,.64)],[.2,tint(fabric,1.2)],
-    [.76,fabric],[.86,edge],[1,leather]];
+}
+
+// Broad overlapping courses for the two principal silhouettes. Each course
+// shares normals across the curved side and carries recessed vertical joins.
+function layeredArmour(bld, cloth, s, radAt, weightsAt) {
+  const king = s.id === 'xiangyu', k = s.girth;
+  const plate = new THREE.Color(s.plate), gold = new THREE.Color(s.piping);
+  const fabric = new THREE.Color(s.cord), leather = new THREE.Color(s.belt);
+  const dark = tint(plate,.42), glint = tint(plate,1.72);
+  const bounds = [1.424,1.323,1.235,1.15,1.064,.974,.877,.777];
+  for (let row=1;row<bounds.length;row++) {
+    const top = bounds[row-1], bottom = bounds[row];
+    const profile = [
+      [top,.001,dark], [top-.009,.003,tint(plate,.76)], [bottom+.011,.008,plate],
+      [bottom+.006,.009,glint], [bottom+.003,.009,plate], [bottom,.003,dark],
+    ];
+    loft(bld, profile.map(([y,r,colour]) => {
+      const [a,b] = radAt(y);
+      // Sixteen large sections, with a shallow V toward the spine.
+      const groove = th => Math.sin(8*th)**12;
+      return {
+        c:V(0,y,.005), a:a*k+.007+r, b:b*k+.01+r,
+        off:th => V(-.003*Math.cos(th)*groove(th),-.011*Math.abs(Math.sin(th))**6,-.003*Math.sin(th)*groove(th)),
+        col:th => tint(colour,1+.11*Math.cos(4*th)-.57*groove(th)),
+        w:()=>weightsAt(y),
+      };
+    }), {seg:128});
+  }
+
+  // Curved shoulder guards sit under a raised gilt edge. Their lowest point
+  // follows the outer upper arm when it swings away from the torso.
+  for (const side of [1,-1]) {
+    const L = side>0 ? 'L' : 'R', sh = REST['upperArm'+L];
+    const arm = B['upperArm'+L], shoulder = B['shoulder'+L];
+    const cap = [
+      [.063,.018,leather], [.056,.066,plate], [.04,.093,glint], [.032,.098,gold],
+      [.025,.099,dark], [-.015,.104,plate], [-.03,.112,glint], [-.034,.107,dark],
+      [-.064,.108,plate], [-.079,.116,glint], [-.085,.11,dark],
+      [-.108,.116,plate], [-.117,.121,gold], [-.125,.12,gold], [-.133,.115,fabric], [-.14,.103,leather],
+    ];
+    loft(bld, cap.map(([dy,r,colour]) => ({
+      c:sh.clone().add(V(side*.009,dy,0)), a:r*(king ? 1.09 : 1), b:r*.96,
+      col:()=>colour, w:()=>lerpW(arm,shoulder,.2*sstep(.02,.055,dy)),
+      off:th=>V(0,-.021*side*Math.cos(th)*sstep(.062,-.035,dy),0),
+    })), {seg:32,cap0:true});
+  }
+
+  const band = profile => loft(cloth, profile.map(([y,r,colour]) => {
+    const [a,b] = radAt(Math.min(y,1.44));
+    return { c:V(0,y,.005), a:a*k+.007+r, b:b*k+.01+r,
+      off:th=>V(0,-.011*Math.abs(Math.sin(th))**6,0), col:()=>colour, w:()=>weightsAt(y) };
+  }), {seg:56});
+  band([[1.448,-.006,leather],[1.436,.009,plate],[1.429,.013,gold],[1.423,.013,gold],[1.413,.01,dark]]);
+  band([[.80,.009,dark],[.79,.014,fabric],[.783,.014,gold],[.777,.012,gold],[.769,.004,leather]]);
+  band([[1.08,.009,dark],[1.072,.022,gold],[1.065,.025,leather],[1.034,.027,leather],
+    [1.021,.027,tint(leather,1.36)],[1.002,.025,leather],[.995,.024,gold],[.987,.022,fabric],[.978,.008,dark]]);
+
+  const colours = [[-1,leather],[-.91,gold],[-.82,gold],[-.73,fabric],[-.39,tint(fabric,.68)],
+    [.13,tint(fabric,1.34)],[.65,fabric],[.81,gold],[.91,gold],[1,leather]];
   for (const face of [-1,1]) {
-    // Fan Kuai's diagonal sash and Xiang Yu's paired gold-edged shoulder bands.
-    for (const side of s.plume ? [-1,1] : [1]) {
+    const depth = (x,y,r) => {
+      const [a,b] = radAt(Math.min(y,1.44));
+      return .005 + face*(b*k+.01+r)*Math.sqrt(Math.max(.05,1-(x/(a*k+.007+r))**2));
+    };
+    // Paired gold cloud hooks on the king's black cuirass. Fan Kuai's
+    // single diagonal leaves space for a larger embroidered cloud.
+    for (const side of king ? [-1,1] : [-1]) {
+      cloud(cloth,gold,(u,v)=>{
+        const x = side*(king ? .038+.035*u : .09+.06*u);
+        const y = king ? 1.288+v*.061 : 1.316+v*.071;
+        return [V(x,y,depth(x,y,.015)),weightsAt(y)];
+      });
+    }
+    for (const side of king ? [-1,1] : [1]) {
       const rows = [];
-      for (let i=0;i<=14;i++) {
-        const t = i/14, y = 1.443 - t*.387, [a,b] = radAt(Math.min(1.44,y));
-        const x = side * (s.plume ? .117-.045*t : .126-.249*t);
-        const depth = u => face * ((b*k+.01)*Math.sqrt(1-(u/(a*k+.007))**2)+.014-.011*t**8);
-        const w = s.plume ? .021 : .034;
-        rows.push([V(x, y, depth(x)+.005), V(w,0,(depth(x+w)-depth(x-w))*.5), V(0,0,face*.006), weightsAt(y)]);
+      for (let i=0;i<=24;i++) {
+        const t = i/24, y = 1.441 - t*.386;
+        const x = side*(king ? .133-.067*t : .135-.26*t+.008*Math.sin(t*Math.PI));
+        const w = king ? .029 : .048-.006*t, r = .019-.011*t**10;
+        const left = depth(x-w,y,r), right = depth(x+w,y,r), z = (left+right)/2;
+        rows.push([V(x,y,z),V(w,0,(right-left)/2),V(0,0,depth(x,y,r)-z+face*.006),weightsAt(y)]);
+      }
+      // Wrap the woven edge over the shoulder to meet its other half.
+      const [p,width,lift,weights] = rows[0];
+      for (let i=1;i<=7;i++) {
+        const angle = i*Math.PI/14, t = Math.cos(angle), up = Math.sin(angle);
+        rows.unshift([
+          V(p.x,p.y+.056*up,.005+(p.z-.005)*t),
+          V(width.x,-side*.003*up,width.z*t),V(0,.005*up,lift.z*t),weights,
+        ]);
       }
       ribbon(cloth, rows, colours);
-      if (!s.plume) {
-        // A small, nested bronze lozenge where the sash crosses the breast.
-        const [centre] = rows[5];
-        const v = cloth.count, weights = weightsAt(centre.y);
-        const diamond = [[0,.053],[.036,0],[0,-.053],[-.036,0]];
-        for (const [scale, c] of [[1,leather],[.88,edge],[.70,leather],[.39,cord],[.27,edge],[.02,edge]]) {
-          const start = cloth.count;
-          diamond.forEach(([x,y],j) => {
-            const p = centre.clone().add(V(x*scale,y*scale,face*(.014+.009*(1-scale))));
-            cloth.vert(p, V(0,0,face), [x,y], c, weights);
-            if (start === v) return;
-            const a=start+j, b=start+(j+1)%4;
-            cloth.idx.push(a-4,b-4,a, b-4,b,a);
-          });
-        }
+    }
+    // The ornament follows the curve of the chest, including the back view.
+    const cx = king ? 0 : .021, cy = king ? 1.185 : 1.259;
+    const base = cloth.count;
+    for (const [scale,colour] of [[1,leather],[.86,gold],[.68,gold],[.56,leather],[.33,fabric],[.14,gold]]) {
+      const start = cloth.count;
+      [[0,.057],[.042,0],[0,-.057],[-.042,0]].forEach(([dx,dy],j) => {
+        const x=cx+dx*scale, y=cy+dy*scale;
+        cloth.vert(V(x,y,depth(x,y,.029+.008*(1-scale))),V(0,0,face),[dx,dy],colour,weightsAt(y));
+        if (start===base) return;
+        const a=start+j, b=start+(j+1)%4;
+        cloth.idx.push(a-4,b-4,a, b-4,b,a);
+      });
+    }
+    cloth.idx.push(cloth.count-4,cloth.count-3,cloth.count-2,cloth.count-2,cloth.count-1,cloth.count-4);
+
+    // Two unequal tails fold back over the armour skirt from the waist.
+    if (!king && face<0) for (const side of [-1,1]) {
+      const rows = [];
+      for (let i=0;i<=20;i++) {
+        const t=i/20, y=1.05-(side<0 ? .351 : .474)*t;
+        const x=-.126 + side*(.012+.069*t)+.017*Math.sin(4*t);
+        const w=(side<0 ? .024 : .033)*(1-.3*t);
+        const z=depth(x,Math.max(y,.78),.038+.012*Math.sin(6*t));
+        const weights = y>.89 ? weightsAt(y) : [[B.hips,.65],[B.skirt,.35]];
+        rows.push([V(x,y,z),V(w,side*.02*t**7,(depth(x+w,.8,.04)-depth(x-w,.8,.04))*.5),V(0,0,-.007),weights]);
       }
+      ribbon(cloth,rows,colours);
     }
   }
 }

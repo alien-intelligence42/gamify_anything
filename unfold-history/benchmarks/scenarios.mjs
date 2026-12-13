@@ -90,9 +90,28 @@ async function clickNavigation(page, driver, selector) {
   return until(page, (s) => s.ready, 'reload', { wallMs: 90000 });
 }
 
+async function checkPanel(page, key, name) {
+  const image = page.locator(`.story-panels[data-speaker="${key}"] img.current`);
+  await image.waitFor();
+  assert.equal(await image.getAttribute('data-portrait'), key);
+  assert.ok(await image.evaluate(img => img.complete && img.naturalWidth > 0));
+  const byline = page.locator('.comms.on .comms-who');
+  assert.equal(await byline.textContent(), name);
+  const box = await byline.boundingBox();
+  assert.ok(box.height > box.width * 2, 'The name should be a single vertical column');
+  const text = await page.locator('.comms-t').boundingBox();
+  assert.ok(box.y >= 0 && box.y + box.height < text.y && text.y + text.height <= page.viewportSize().height);
+}
+
 async function startBreach(page, driver, options) {
   await driver.click('[data-a="breach"]', options);
-  return until(page, (s) => s.phase === 'gate' && s.enabled, 'short-scene introduction', { wallMs: 45000, gameSeconds: 12 });
+  if (options?.touch) {
+    await checkPanel(page, 'zhangliang', '张良');
+    await checkPanel(page, 'fankuai', '樊哙');
+  }
+  const gate = await until(page, (s) => s.phase === 'gate' && s.enabled, 'short-scene introduction', { wallMs: 45000, gameSeconds: 12 });
+  assert.equal(await page.locator('.story-panels[data-speaker]').count(), 0, 'Illustration still active during play');
+  return gate;
 }
 
 async function makeRealStorySave(page, driver) {
@@ -236,6 +255,7 @@ export async function runGameplayScenarios({ browser, baseURL, outDir, recordCas
     await until(page, (s) => s.phase === 'confrontation', 'walk across the hall', { wallMs: 45000, gameSeconds: 25 });
     await driver.keys([]);
     await snap('king');
+    await checkPanel(page, 'xiangyu', '项羽');
     const complete = await until(page, (s) => s.phase === 'complete', 'final exchange', { wallMs: 30000, gameSeconds: 15 });
     await page.locator('.breach-result').waitFor({ state: 'visible' });
     await snap('complete');

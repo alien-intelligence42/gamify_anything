@@ -1,5 +1,6 @@
 // HUD, subtitles, choices, menus. Everything the story awaits returns a Promise.
 import css from './ui.css';
+import { StoryPanels } from '../story/panels.js';
 
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -10,7 +11,8 @@ export class UI {
     style.textContent = css;
     document.head.appendChild(style);
     this.root = root;
-    this.settings = { textSpeed: 1, ...this.loadSettings() };
+    this.settings = { textSpeed: 1, closeup: 'paint', ...this.loadSettings() };
+    this.panels = new StoryPanels();
 
     // HUD
     this.hud = h('div', 'hud');
@@ -43,9 +45,9 @@ export class UI {
 
     this.menuEl = h('div', 'menu');
     this.breachEl = h('div', 'breach-hint', '<div class="breach-task"></div><div class="breach-controls"></div>');
-    root.append(this.hud, this.cb, this.st, this.qteEl, this.comms, this.choiceEl, this.touch, this.breachEl, this.menuEl);
+    root.append(this.hud, this.cb, this.st, this.qteEl, this.panels.el, this.comms, this.choiceEl, this.touch, this.breachEl, this.menuEl);
 
-    this.skipWaiters = [];
+    this.lines = new Set();
     this.choiceResolve = null;
     this.choiceSel = 0;
     addEventListener('keydown', (e) => this.onKey(e), true);
@@ -63,12 +65,9 @@ export class UI {
     this.breachEl.querySelector('.breach-controls').textContent = controls;
     this.breachEl.classList.toggle('on', !!task);
   }
-  caption(who, text) {
-    this.comms.querySelector('.comms-who').textContent = who;
-    const t = this.comms.querySelector('.comms-t');
-    t.classList.remove('narr'); t.textContent = text;
+  caption(who, text, panel) {
+    this.line(who, text, { panel });
     this.comms.querySelector('.comms-skip').style.visibility = 'hidden';
-    this.comms.classList.add('on');
   }
   showHud(on = true) { this.hud.classList.toggle('on', on); }
   objective(t, s = '') {
@@ -110,27 +109,45 @@ export class UI {
   }
 
   // ------------------------------------------------------------ comms
-  // say(who, text) — resolves when read (time scales with length) or skipped
-  say(who, text, { whisper = false, narr = false, hold = 0 } = {}) {
+  line(who, text, { whisper = false, narr = false, panel }) {
+    this.panels.show(panel, this.settings.closeup === 'paint');
     const w = this.comms.querySelector('.comms-who');
     w.textContent = who || '';
     w.style.display = who ? '' : 'none';
     w.classList.toggle('whisper', whisper);
     const t = this.comms.querySelector('.comms-t');
-    t.textContent = text;
+    if (panel) {
+      // Prefer line breaks at punctuation without inserting spaces in the text.
+      t.replaceChildren(...text.split(/(?<=[，。！？])/u).map(phrase => {
+        const span = h('span');
+        span.textContent = phrase;
+        return span;
+      }));
+    } else t.textContent = text;
     t.classList.toggle('narr', narr);
     this.comms.classList.add('on');
-    const ms = hold || Math.min(9000, 1400 + text.length * 115) / this.settings.textSpeed;
-    return new Promise((resolve) => {
-      let done = false;
-      const finish = () => { if (done) return; done = true; clearTimeout(timer); resolve(); };
-      const timer = setTimeout(finish, ms);
-      // ignore the skip input for a moment so a held key doesn't eat lines
-      setTimeout(() => this.skipWaiters.push(finish), 250);
-    });
   }
-  hideComms() { this.comms.classList.remove('on'); }
-  skip() { const w = this.skipWaiters; this.skipWaiters = []; w.forEach((f) => f()); }
+  // say(who, text) — resolves when read (time scales with length) or skipped
+  say(who, text, opts = {}) {
+    this.line(who, text, opts);
+    const ms = opts.hold || Math.min(9000, 1400 + text.length * 115) / this.settings.textSpeed;
+    return new Promise(resolve => this.lines.add({ elapsed: 0, ms, resolve }));
+  }
+  // Keep the page and the spoken line together while the player is in settings.
+  advanceDialogue(dt, skip = false) {
+    for (const line of this.lines) {
+      line.elapsed += dt * 1000;
+      if (line.elapsed >= line.ms || (skip && line.elapsed >= 250)) {
+        this.lines.delete(line);
+        line.resolve();
+      }
+    }
+  }
+  hideComms() {
+    this.comms.classList.remove('on');
+    this.panels.show(null, false);
+  }
+  skip() { if (!this.menuOpen) this.advanceDialogue(0, true); }
 
   // ------------------------------------------------------------ choices
   choose(prompt, options, { timeout = 0 } = {}) {
@@ -180,7 +197,7 @@ export class UI {
       if (e.key === 'Enter') { this.pick(this.choiceSel); e.preventDefault(); e.stopPropagation(); return; }
       return;
     }
-    if ((e.key === ' ' || e.key === 'Enter') && this.comms.classList.contains('on') && this.skipWaiters.length && !this.combatActive) {
+    if ((e.key === ' ' || e.key === 'Enter') && !this.menuOpen && this.comms.classList.contains('on') && this.lines.size && !this.combatActive) {
       this.skip();
       e.preventDefault();
     }

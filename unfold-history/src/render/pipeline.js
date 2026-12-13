@@ -207,7 +207,7 @@ vec3 toSRGB( vec3 c ) { return mix( c * 12.92, 1.055 * pow( c, vec3( 1.0 / 2.4 )
 // Perspective depth is affine across a plane. The second difference therefore
 // rejects flat receding ground, even at a grazing angle.
 float inkLine(vec2 uv) {
-  vec2 px = clamp(uRes.y / 790.0, 1.0, 2.0) / uRes;
+  vec2 px = clamp(uRes.y / 565.0, 1.0, 2.75) / uRes;
   float d = texture(tDepth, uv).r;
   float dx = 2.0*d - texture(tDepth, uv+vec2(px.x,0)).r - texture(tDepth, uv-vec2(px.x,0)).r;
   float dy = 2.0*d - texture(tDepth, uv+vec2(0,px.y)).r - texture(tDepth, uv-vec2(0,px.y)).r;
@@ -280,17 +280,25 @@ void main() {
   m = pow(max(m, 0.0), vec3(1.09,1.04,1.0));
   m += vec3(0.0025,0.007,0.013) * (1.0 - smoothstep(0.0,0.32,l));
   // saturation (gameplay driven)
-  m = mix( vec3( luma( m ) ), m, uSat * 1.14 );
-  m = mix(m, vec3(0.002,0.004,0.009), inkLine(uv) * 0.82 * (1.0-wash));
+  m = mix( vec3( luma( m ) ), m, uSat );
+  // Pool blue and grey in the distant washes, preserving cinnabar and lamp light.
+  float cool = 1.0 - smoothstep(0.01, 0.14, m.r - m.b);
+  float mist = (1.0 - smoothstep(0.0, uNear / 18.0, 1.0-texture(tDepth,uv).r)) * cool;
+  m = mix(m, vec3(0.19,0.28,0.35), 0.27 * mist * smoothstep(0.018,0.19,l));
+  m = mix(m, vec3(0.001,0.003,0.006), inkLine(uv) * 0.93 * (1.0-wash));
   // vignette
   float vig = 1.0 - smoothstep( 0.25, 0.95, r2 * ( 1.6 + uVignette ) );
   m *= mix( 1.0, vig, 0.55 + uHurt * 0.3 );
   m = mix( m, m * vec3( 1.2, 0.55, 0.5 ), uHurt * smoothstep( 0.1, 0.6, r2 ) * 0.7 );
 
   vec3 s = toSRGB( clamp( m, 0.0, 1.0 ) );
-  // static paper grain, less visible in highlights
-  float gr = hash( floor(uv * uRes) ) - 0.5;
-  s += gr * uGrain * ( 0.9 - 0.6 * luma( s ) );
+  // The printed page has tinted fibres, with less pigment in the highlights.
+  vec2 paper = floor(uv * uRes);
+  float gr = hash(paper) - 0.5;
+  float fibre = hash(floor(paper * vec2(0.22,0.61))) - 0.5;
+  vec3 ink = vec3(0.029,0.046,0.062), parchment = vec3(1.0,0.93,0.861);
+  s = ink + s * (parchment - ink);
+  s += (gr * 1.5 + fibre * 0.67) * uGrain * (0.68 + 0.65 * luma(s));
   // dither against banding in sky gradients
   s += ( hash( uv * uRes + 3.1 ) - 0.5 ) / 255.0;
   // Fade to ink under subtitles, keeping the speaker's upper body in view.

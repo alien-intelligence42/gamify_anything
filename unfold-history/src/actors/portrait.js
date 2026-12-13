@@ -22,8 +22,8 @@ export function portrait(s, Builder, head, bone) {
   const beard = king ? 0 : s.beard;
   const scholar = s.id === 'zhangliang';
   const face = C(s.skin), rosy = C('#ba5f49'), crease = shade(face,.48);
-  const black = C('#100f1a'), locks = C(s.hair ?? '#17131a').lerp(C('#22253e'), s.id === 'fanzeng' ? .12 : .73);
-  const shine = C(s.id === 'fanzeng' ? '#fff1d1' : '#484960');
+  const black = C('#100f1a'), locks = C(s.hair ?? '#17131a').lerp(C('#151923'), s.id === 'fanzeng' ? .12 : .73);
+  const shine = C(s.id === 'fanzeng' ? '#fff1d1' : '#3c3e47');
   const gold = C(s.piping ?? '#af804e'), red = C(fan ? '#d4442e' : '#812e26');
   const navy = C('#202538');
   // Sample one parametric patch into an existing draw call. Only the eye
@@ -224,11 +224,16 @@ export function portrait(s, Builder, head, bone) {
       const t=2*PI*u, r=sin(PI*v)**.6;
       return [.026*r*sin(t),.014+.046*v,-.112+.015*r*cos(t),shade(red,.8+.27*cos(4*t))];
     });
-    if (fan) for (const d of [-1,1]) patch(hat,6,10,(u,v,i)=>{
-      const x=d*(.012+.064*v)+(u-.5)*.033*(1-.33*v);
-      const y=.048-(d===1 ? .185 : .142)*v+.014*u*v;
-      const z=-.107-.012*sin(2*PI*v)-.058*v**4+.004*sin(2*PI*u);
-      return [x,y,z,i===1 ? gold : shade(red,.78+.27*sin(2*PI*u)), -.062*v*v, .025*v*v];
+    // Both tails stream to the left under the same wind as the camp pennants.
+    if (fan) for (const d of [-1,1]) patch(hat,8,20,(u,v,i)=>{
+      const wave = 2.4*PI*v + d*.58;
+      const width = (.039 + d*.006) * (1 - .42*v*v);
+      const x = d*.009 + (.16 + d*.028)*v + .036*sin(wave)*v + (u-.5)*width;
+      const y = .041 - (.17 - d*.047)*v + .032*sin(2*PI*v)*v + (u-.5)*v*width;
+      const z = -.106 - .076*v - .043*v*v + .018*sin(wave) + .006*sin(2*PI*u);
+      const edge = i===0||i===8;
+      const c = edge ? shade(red,.37) : shade(red,.84+.3*sin(2*PI*u)+.15*cos(wave));
+      return [x,y,z,c, (.17-.022*d)*v*v, (.117+.08*cos(wave))*v*v];
     });
   }
   if (s.hat==='ze') {

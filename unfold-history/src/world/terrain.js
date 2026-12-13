@@ -218,7 +218,7 @@ export function createGround() {
 // Lit by the same sky and fog, so they melt into the haze.
 export function createRanges() {
   const group = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: 0x5b5148, roughness: 1 });
+  const mat = new THREE.MeshStandardMaterial({ color: 0x24404a, roughness: 1 });
   const ring = (radius, height, rough, seed, arc0, arc1, seg = 220) => {
     const pts = [];
     const geo = new THREE.BufferGeometry();
@@ -246,6 +246,10 @@ export function createRanges() {
   // Lishan: a long, high ridge in the south (+z)
   ring(1500, 420, 1.3, 2.0, Math.PI * 0.18, Math.PI * 0.86);
   ring(2300, 520, 0.9, 5.0, Math.PI * 0.1, Math.PI * 0.95);
+  // Stagger the western silhouettes like successive washes. The same height
+  // fog fills the valleys, so the ridges move naturally as the camera turns.
+  ring(2100, 535, 1.15, 3.7, Math.PI * 0.55, Math.PI * 1.57, 540);
+  ring(1200, 205, 1.6, 11.2, Math.PI * 0.6, Math.PI * 1.46, 410);
   // low ridges elsewhere
   ring(1900, 90, 2.0, 9.0, Math.PI * 0.86, Math.PI * 2.18);
   return group;
