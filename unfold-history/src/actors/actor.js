@@ -8,7 +8,9 @@ import { G } from '../render/hooks.js';
 const D = THREE.MathUtils.degToRad;
 const clamp = THREE.MathUtils.clamp;
 const lerp = THREE.MathUtils.lerp;
+const damp = THREE.MathUtils.damp;
 const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const pulse = (t, start, peak, end) => ss(start, peak, t) * (1 - ss(peak, end, t));
 
 // ---------------------------------------------------------------- props held in the hands
 const propMats = {};
@@ -307,8 +309,13 @@ export class Actor {
     this.lookAt = null;     // Vector3 or null
     this.lookW = 0;
     this.headYaw = 0; this.headPitch = 0;
+    this.neckYaw = 0; this.torsoYaw = 0;
+    this.lastYaw = 0;
     this.talking = 0;
+    this.wasTalking = false;
     this.speech = 0;
+    this.lineTime = 0;
+    this.mouth = 0;
     this.blinkIn = 1 + Math.random() * 3;
     this.radius = 0.32;
     this.path = null;       // NPC waypoints
@@ -344,6 +351,8 @@ export class Actor {
     this.pos.set(x, this.groundY(x, z), z);
     this.prevPos.copy(this.pos);
     this.yaw = yaw;
+    this.lastYaw = yaw;
+    this.lean = 0;
     this.path = null;
     this.speed = 0;
     this.sync();
@@ -442,6 +451,14 @@ export class Actor {
     blendInto(acc, P.sit, this.sitW);
     blendInto(acc, P.crouch, this.crouchW * (1 - this.sitW));
 
+    // A turn starts in the gaze. The chest catches up as the body settles.
+    // Unwrap the measured rotation without altering the actor's world motion.
+    const delta = this.yaw - this.lastYaw;
+    this.lastYaw = this.yaw;
+    const turn = dt > 0 ? Math.atan2(Math.sin(delta), Math.cos(delta)) / dt : 0;
+    this.lean = damp(this.lean, clamp(turn / 4, -1, 1), 9, dt);
+    const free = (1 - this.actionW) * (1 - this.fall);
+    const turning = this.lean * free * standW;
     // gait
     const sp = this.speed;
     const planted = a && ['bash', 'thrust', 'sweep', 'stagger', 'hit'].includes(a.name) ? this.actionW : 0;
@@ -468,22 +485,37 @@ export class Actor {
       const legDrop = drop - acc.root.y;
       stridePose(acc, 'L', step, stride, legDrop, run, moveW);
       stridePose(acc, 'R', step + 0.5, stride, legDrop, run, moveW);
+      const lead = Math.cos(ph + .32), trail = Math.cos(ph - .52);
       const g = {
         root: { y: -drop * moveW, rz: Math.sin(ph) * 0.023 * moveW },
-        spine: [run * 0.2 * moveW, s * 0.085 * moveW, 0], chest: [0, s * 0.05 * moveW, 0],
-        neck: [-run * 0.15 * moveW, -s * 0.10 * moveW, 0],
-        skirt: [0, s * 0.05 * moveW, 0],
+        spine: [run * .16 * moveW, s * .066 * moveW, 0],
+        chest: [(run * .045 + .012 * Math.sin(2*ph-.4)) * moveW, lead * .065 * moveW, -.017*Math.sin(ph-.4)*moveW],
+        neck: [-run * .16 * moveW, -.087 * s * moveW, 0],
+        head: [-.009 * Math.sin(2*ph-1) * moveW, -.032 * lead * moveW, 0],
+        skirt: [0, trail * .05 * moveW, 0],
       };
       // arms swing opposite the legs unless busy
       const armFree = 1 - this.actionW;
       const armBusy = ['holdJi', 'torch', 'behind', 'gong', 'guard', 'levelJi'].includes(this.base) ? 0.25 : 1;
-      const armA = lerp(0.32, 0.7, run) * moveW * armFree;
-      g.upperArmL = [s * armA * armBusy, 0, run * 0.1];
-      g.upperArmR = [-s * armA * armBusy, 0, -run * 0.1];
-      g.foreArmL = [-(0.25 + run * 0.9) * moveW * armFree * armBusy, 0, 0];
-      g.foreArmR = [-(0.25 + run * 0.9) * moveW * armFree * armBusy, 0, 0];
+      // The shoulder leads the swing. Elbow and wrist follow after the
+      // upper arm has changed direction, especially on a running stride.
+      const arms = moveW * armFree * armBusy;
+      const swing = lerp(.32, .68, run) * arms * Math.cos(ph - .13);
+      const bend = (.13 + .71 * run) * arms;
+      const release = trail * (.11 + .12 * run) * arms;
+      g.shoulderL = [0, .055 * lead * arms, 0];
+      g.shoulderR = [0, .055 * lead * arms, 0];
+      g.upperArmL = [swing, 0, run * .085 * arms];
+      g.upperArmR = [-swing, 0, -run * .085 * arms];
+      g.foreArmL = [-bend + release, 0, 0];
+      g.foreArmR = [-bend - release, 0, 0];
+      g.handL = [-.4 * release, 0, 0];
+      g.handR = [.4 * release, 0, 0];
       blendInto(acc, g, 1);
     }
+    acc.spine[2] -= turning * (.018 + .08 * moveW);
+    acc.chest[1] += .072 * turning;
+    acc.head[2] += .035 * turning;
 
     // action overlay
     if (a && this.actionW > 0) {
@@ -511,43 +543,72 @@ export class Actor {
       blendInto(acc, fallPose, this.fall);
     }
 
-    // breathing, idle sway, talk gestures
-    this.breath += dt * (1.6 + sp * 0.6);
-    const br = Math.sin(this.breath) * 0.018;
-    acc.chest[0] -= br; acc.neck[0] += br * 0.6;
-    acc.upperArmL[2] += br * 0.15; acc.upperArmR[2] -= br * 0.15;
-    const rest = (1 - moveW) * (1 - this.fall) * (1 - this.actionW);
-    const shift = Math.sin(t * 0.91 + this.idleSeed) * rest;
-    acc.spine[2] += shift * 0.027;
-    acc.chest[1] += Math.sin(t * 1.23 + this.idleSeed) * 0.035 * rest;
-    acc.head[2] -= shift * 0.022;
-    this.speech = THREE.MathUtils.damp(this.speech, this.talking, 14, dt);
+    // A short intake followed by a longer release. The shoulders settle
+    // after the ribcage, and the head stays comparatively level.
+    const rest = (1 - moveW) * free;
+    const idle = t + this.idleSeed;
+    this.breath += dt * (1.48 + sp * .47 + .13 * Math.sin(idle * .72));
+    const breath = this.breath + .26 * Math.sin(this.breath);
+    const inhale = Math.sin(breath) * free;
+    const settle = Math.sin(breath - .42) * free;
+    acc.chest[0] -= .017 * inhale;
+    acc.neck[0] += .009 * settle;
+    acc.shoulderL[2] += .012 * settle;
+    acc.shoulderR[2] -= .011 * Math.sin(breath - .58) * free;
+
+    // Transfer a small amount of weight between planted feet. Correct at
+    // the hips and ankles to avoid dragging the feet along with the pelvis.
+    const balance = Math.tanh(1.6 * Math.sin(idle * .61) + .38 * Math.sin(idle * 1.42));
+    const shift = balance * rest * standW * (this.base === 'stand' ? .019 : .008);
+    const angle = shift / .835;
+    acc.thighL[2] -= angle; acc.thighR[2] -= angle;
+    acc.footL[2] += angle; acc.footR[2] += angle;
+    acc.spine[2] += angle * .78;
+    acc.chest[1] += Math.sin(idle * .76 + 1.2) * .021 * rest;
+    acc.head[2] -= angle * .55;
+    if (this.base === 'stand') {
+      const slack = rest * standW;
+      acc.upperArmL[2] += .041 * slack;
+      acc.upperArmR[2] -= .052 * slack;
+      acc.foreArmL[0] += (.06 + .028 * Math.sin(idle * .93)) * slack;
+      acc.foreArmR[0] -= (.05 + .036 * Math.sin(idle * .84 + .7)) * slack;
+      acc.handL[2] -= .075 * slack;
+      acc.handR[2] += .094 * slack;
+    }
+
+    // Unvoiced dialogue uses small, separated phrases relative to the
+    // start of the line. The listener gets a quiet beat between phrases.
+    if (this.talking && !this.wasTalking) this.lineTime = 0;
+    this.wasTalking = !!this.talking;
+    if (this.talking || this.speech > .001) this.lineTime += dt;
+    this.speech = damp(this.speech, this.talking, 8, dt);
     this.blinkIn -= dt;
     if (this.blinkIn < -0.17) this.blinkIn = 2 + Math.random() * 3.2;
     const blink = ss(0, 0.065, -this.blinkIn) * (1 - ss(0.07, 0.165, -this.blinkIn));
-    const syllable = Math.max(0, Math.sin(t * 22 + 1.2 * Math.sin(t * 6)) * 0.52 + 0.38);
-    this.body.setExpression(blink, this.speech * syllable);
+    const line = this.lineTime;
+    const phrase = (line * (1 + .1 * Math.sin(this.idleSeed))) % 3.8;
+    const voice = pulse(phrase, .03, .34, 1.34) + pulse(phrase, 1.46, 1.85, 2.52) + pulse(phrase, 2.62, 2.84, 3.4);
+    const articulation = .24 + .11 * Math.sin(14 * line + Math.sin(line * 5)) + .07 * Math.sin(21 * line);
+    this.mouth = damp(this.mouth, this.talking ? voice * this.speech * articulation : 0, 17, dt);
+    this.body.setExpression(blink, this.mouth);
     if (this.body.ribbon) {
       const gust = 0.5 + 0.22 * Math.sin(3.5*t) + 0.15 * Math.sin(6.6*t + 1.4);
       this.body.ribbon[0] = Math.min(1, gust * (1 - 0.78 * G.uInterior.value) + moveW * 0.26);
     }
-    if (this.speech > 0.01) {
-      const k = this.speech;
-      const s1 = Math.sin(t * 2.1 + this.idleSeed), s2 = Math.sin(t * 3.7 + this.idleSeed * 2);
-      acc.neck[0] += 0.04 * s2 * k; acc.head[1] += 0.05 * s1 * k; acc.head[0] += 0.03 * Math.sin(t * 5.3) * k;
-      // the right hand speaks (if it is free and standing or sitting)
-      if (!a && this.base === 'stand') {
-        acc.upperArmR[0] += (-0.35 + 0.15 * s1) * k * (1 - this.crouchW);
-        acc.foreArmR[0] += (-0.6 + 0.25 * s2) * k;
-        acc.foreArmR[1] += 0.3 * k;
-        acc.handR[0] += 0.3 * k;
-      }
+    const nod = (pulse(line, .08, .4, 1.02) - .38 * pulse(line, 1.1, 1.7, 2.36)) * rest * this.speech;
+    acc.neck[0] += .019 * nod;
+    acc.head[0] += .032 * nod;
+    if (this.base === 'stand') {
+      const gesture = rest * standW * this.speech;
+      acc.upperArmR[0] -= .11 * pulse(line, .2, .64, 1.65) * gesture;
+      acc.foreArmR[0] -= .24 * pulse(line, .32, .82, 1.88) * gesture;
+      acc.handR[0] += .09 * pulse(line, .45, .93, 1.99) * gesture;
     }
 
     // look at
-    let wantYaw = 0, wantPitch = 0;
+    let wantYaw = .18 * turning, wantPitch = 0;
     if (this.lookAt) {
-      const hp = _v.copy(this.pos).add(_w.set(0, 1.6 * this.body.scale + acc.root.y, 0));
+      const hp = _v.copy(this.pos).add(_w.set(0, (1.65 + acc.root.y) * this.body.scale, 0));
       const dx = this.lookAt.x - hp.x, dz = this.lookAt.z - hp.z, dy = this.lookAt.y - hp.y;
       let rel = Math.atan2(dx, dz) - this.yaw;
       while (rel > Math.PI) rel -= Math.PI * 2;
@@ -556,13 +617,19 @@ export class Actor {
       wantYaw = clamp(rel - acc.spine[1] - acc.chest[1], -1.1, 1.1);
       wantPitch = clamp(-Math.atan2(dy, Math.hypot(dx, dz)), -0.5, 0.6);
       wantPitch -= acc.spine[0] + acc.chest[0];
-      if (Math.abs(rel) > 2.2) wantYaw = 0;
+      wantYaw *= 1 - ss(1.85, 2.25, Math.abs(rel));
+    } else {
+      const glance = idle % 8.3;
+      wantYaw += rest * (.067 * pulse(glance, .2, .76, 2.63) - .048 * pulse(glance, 4.7, 5.46, 6.5));
+      wantPitch += rest * .025 * pulse(glance, 4.86, 5.31, 6.12);
     }
-    this.headYaw += (wantYaw - this.headYaw) * Math.min(1, dt * 5);
-    this.headPitch += (wantPitch - this.headPitch) * Math.min(1, dt * 5);
-    acc.neck[1] += this.headYaw * 0.35; acc.head[1] += this.headYaw * 0.5;
+    this.headYaw = damp(this.headYaw, wantYaw, 8, dt);
+    this.headPitch = damp(this.headPitch, wantPitch, 6, dt);
+    this.neckYaw = damp(this.neckYaw, this.headYaw, 10, dt);
+    this.torsoYaw = damp(this.torsoYaw, this.neckYaw, 4.5, dt);
+    acc.neck[1] += this.neckYaw * .33; acc.head[1] += this.headYaw * .52;
     acc.neck[0] += this.headPitch * 0.4; acc.head[0] += this.headPitch * 0.6;
-    acc.chest[1] += this.headYaw * 0.15;
+    acc.chest[1] += this.torsoYaw * .15;
 
     // apply
     const bones = this.bones;
@@ -573,6 +640,7 @@ export class Actor {
     }
     const hips = bones.hips;
     hips.position.copy(this.restPos.hips);
+    hips.position.x += shift;
     hips.position.y += acc.root.y;
     _e.set(acc.root.rx + acc.hips[0], acc.hips[1], acc.root.rz + acc.hips[2], 'XYZ');
     hips.quaternion.setFromEuler(_e);

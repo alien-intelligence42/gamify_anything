@@ -12,24 +12,31 @@ export function inkCharacter(material, kind) {
   vec3 V = normalize(vViewPosition);
   // A soft fill on the camera side keeps the face legible on reverse shots.
   float light = dot(N, vec3(0.61,0.66,0.44));
-  float edge = clamp(fwidth(light), ${kind === 'skin' ? '0.09' : '0.025'}, 0.16);
+  float edge = clamp(fwidth(light), ${kind === 'skin' ? '0.075' : '0.015'}, 0.13);
   float halfTone = smoothstep(-0.12-edge, -0.12+edge, light);
   float lit = smoothstep(0.53-edge, 0.53+edge, light);
-  vec3 shadow = ${kind === 'skin' ? 'vec3(0.44,0.27,0.32)' : 'vec3(0.21,0.34,0.50)'};
-  vec3 wash = mix(shadow, vec3(0.88,0.78,0.69), halfTone);
-  wash = mix(wash, vec3(1.42,1.17,0.85), lit);
+  vec3 shadow = ${kind === 'skin' ? 'vec3(0.46,0.26,0.23)' : 'vec3(0.12,0.17,0.26)'};
+  vec3 wash = mix(shadow, vec3(0.71,0.62,0.54), halfTone);
+  wash = mix(wash, vec3(1.31,1.11,0.91), lit);
   vec3 pigment = diffuseColor.rgb * wash;
   ${kind === 'eye' ? `
   outgoingLight = diffuseColor.rgb * 0.85 + min(vec3(0.14), totalSpecular);
   ` : `
   // Compress sharp highlights on skin and cloth. Leave small bright glints on lacquer.
-  float gloss = ${['metal','armour'].includes(kind) ? '0.82' : '0.20'};
+  float gloss = ${['metal','armour'].includes(kind) ? '0.29' : '0.11'};
   vec3 localLight = min(outgoingLight, totalDiffuse + vec3(gloss));
-  outgoingLight = pigment * ${kind === 'skin' ? '0.74' : '0.64'} + localLight * 0.52;
-  float grazing = 1.0 - smoothstep(0.12, 0.36, abs(dot(N,V)));
-  float warm = smoothstep(0.14, 0.82, dot(N, vec3(-0.83,0.55,0.0)));
-  float cold = smoothstep(0.48, 0.90, dot(N, vec3(0.96,0.28,0.0)));
-  outgoingLight += grazing * (warm * vec3(0.54,0.22,0.046) + cold * vec3(0.09,0.19,0.25));
+  // Dry strokes live in the undeformed cloth so they follow folds while walking.
+  vec3 p = vCharacterPos;
+  float stroke = chrNoise(vec3(p.xz * 95.0, p.y * 12.0 + p.x * 9.0));
+  float tooth = chrNoise(p * 185.0);
+  float grain = (stroke - 0.5) * 0.48 + (tooth - 0.5) * 0.37;
+  outgoingLight = (pigment * ${kind === 'skin' ? '0.91' : '0.77'} + localLight * 0.31)
+    * (1.0 + grain * ${kind === 'skin' ? '0.25' : '1.0'});
+  float grazing = abs(dot(N,V));
+  float brush = (1.0-smoothstep(0.08,0.21,grazing - 0.14*grain)) * smoothstep(0.28,0.59,tooth);
+  float warm = smoothstep(0.45, 0.89, dot(N, vec3(-0.71,0.69,0.0)));
+  float cold = smoothstep(0.56, 0.96, dot(N, vec3(0.89,0.46,0.0)));
+  outgoingLight += brush * (warm * vec3(1.14,0.54,0.14) + cold * vec3(0.22,0.30,0.34));
   `}
 }
 #include <opaque_fragment>`);

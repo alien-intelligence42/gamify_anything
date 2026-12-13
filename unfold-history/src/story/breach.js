@@ -60,7 +60,7 @@ export function prepareBreach(game) {
   game.systems.add(game.breachGrounding);
   game.setLight(0.57, true);
   G.uRain.value = 0.85;
-  game.stage.pipeline.params.grain = 0.016;
+  game.stage.pipeline.params.grain = 0.026;
   game.stage.pipeline.params.bloom = 0.052;
   game.stage.pipeline.params.vol = 0.085;
   // Local lighting keeps the shield, faces and doorway readable against the storm.
@@ -109,7 +109,7 @@ export async function runBreach(game) {
   fk.lookAt = head(c.zhangliang);
   c.zhangliang.lookAt = head(fk);
   c.zhangliang.talking = 1;
-  ui.caption('张良', '甚急！今者项庄拔剑舞，其意常在沛公也。');
+  ui.caption('张良', '甚急！今者项庄拔剑舞，其意常在沛公也。', 'zhangliang');
   await game.wait(3.6);
   c.zhangliang.talking = 0;
   // Stay on the same side of the line between the speakers for the reverse angle.
@@ -118,7 +118,7 @@ export async function runBreach(game) {
     portrait: { pos: V(-8.08, 1.68, -1.91), look: V(-7.53, 1.56, 0.65), fov: 32 },
   });
   fk.talking = 1;
-  ui.caption('樊哙', '此迫矣！臣请入，与之同命。');
+  ui.caption('樊哙', '此迫矣！臣请入，与之同命。', 'fankuai');
   audio.breath?.(0.35);
   await game.wait(2.8);
   fk.talking = 0;
@@ -236,7 +236,7 @@ export async function runBreach(game) {
   });
   await game.wait(1.5);
   c.xiangyu.talking = 1;
-  ui.caption('项羽', '客何为者？');
+  ui.caption('项羽', '客何为者？', 'xiangyu');
   await game.wait(2.8);
   c.xiangyu.talking = 0;
   ui.hideComms();

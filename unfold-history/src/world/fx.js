@@ -191,7 +191,7 @@ function rainMesh(count) {
       ${SHELTER}
       void main() {
         vUv = uv;
-        vec3 vel = vec3( 1.6, -9.0 - aRnd.w * 2.0, -2.5 );
+        vec3 vel = vec3( 1.6, -9.0 - aRnd.w * 2.0, 3.35 );
         vec3 p0 = aRnd.xyz * uBox;
         vec3 p = p0 + vel * uTime;
         // wrap round the camera

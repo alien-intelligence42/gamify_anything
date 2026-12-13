@@ -424,9 +424,9 @@ async function gate(game) {
   game.shot([-4, 1.6, 4.5], [-9, 1.5, 0.2], { fov: 38, dur: 6, to: V(-4.6, 1.55, 3.8) });
   c.zhangliang.lookAt = head(game, 'fankuai'); fk.lookAt = head(game, 'zhangliang');
   await game.say('fankuai', '今日之事何如？');
-  await game.say('zhangliang', '甚急！今者项庄拔剑舞，其意常在沛公也。');
+  await game.say('zhangliang', '甚急！今者项庄拔剑舞，其意常在沛公也。', { panel: 'zhangliang' });
   game.ots('zhangliang', 'fankuai', { side: 1, dist: 1.6 });
-  await game.say('fankuai', '此迫矣！臣请入，与之同命。');
+  await game.say('fankuai', '此迫矣！臣请入，与之同命。', { panel: 'fankuai' });
   c.zhangliang.lookAt = fk.lookAt = null;
   game.shot([-12, 1.2, 5.2], [-15, 1.6, 0], { fov: 40, dur: 3 });
   game.gateGuards.slice(0, 2).forEach((g) => g.play('levelJi', { hold: true }));
@@ -502,7 +502,7 @@ async function fankuai(game) {
   c.xiangyu.play('hilt', { hold: true });
   c.xiangyu.lookAt = head(game, 'fankuai');
   game.shot([GT.x - 6.6, 1.0, 0.9], [GT.x - 10.5, 1.0, -1.4], { fov: 30 });
-  await game.say('xiangyu', '（按剑而跽）客何为者？');
+  await game.say('xiangyu', '（按剑而跽）客何为者？', { panel: 'xiangyu' });
   game.ots('fankuai', 'zhangliang', { side: 1 });
   await game.say('zhangliang', '沛公之参乘樊哙者也。');
   game.shot([GT.x - 6.6, 1.0, 0.9], [GT.x - 10.5, 1.0, -1.4], { fov: 30 });

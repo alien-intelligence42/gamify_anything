@@ -10,19 +10,19 @@ export const CAST = {
   },
   zhangliang: {
     id: 'zhangliang', name: '张良', title: '子房',
-    height: 1.72, robe: '#366176', trim: '#152638', belt: '#253141', skin: '#dca98c', hair: '#15111e',
+    height: 1.72, robe: '#38889a', trim: '#122642', belt: '#173554', skin: '#dca98c', hair: '#15111e',
     hat: 'jinxian', beard: 0, nose: 0.9, jaw: 0.3, age: 0.15, sleeve: 1.6, silk: true, browDark: 0.7, geoKey: 'zhangliang',
   },
   fankuai: {
     id: 'fankuai', name: '樊哙', title: '参乘',
-    height: 1.86, girth: 1.18, belly: 0.03, robe: '#64362c', trim: '#211b17', belt: '#34261c', skin: '#b58669', hair: '#211b16',
+    height: 1.86, girth: 1.18, belly: 0.03, robe: '#912f22', trim: '#182332', belt: '#281b1d', skin: '#b58669', hair: '#211b16',
     hat: 'ze', beard: 0.08, nose: 1.15, jaw: 0.85, age: 0.35, sleeve: 1.0, hem: 0.5, armour: true, stubble: true, geoKey: 'fankuai',
-    trousers: '#33302b', puttee: '#79684f', plate: '#536068', cord: '#93422c', piping: '#d69958',
+    trousers: '#232633', puttee: '#71513b', plate: '#21394e', cord: '#c43b21', piping: '#d69958',
   },
   xiangyu: {
     id: 'xiangyu', name: '项羽', title: '项王',
-    height: 1.92, girth: 1.12, robe: '#562a25', trim: '#191713', belt: '#806644', skin: '#c39a7c', hair: '#181715',
-    hat: 'wuguan', plume: true, beard: 0.03, nose: 1.1, jaw: 0.8, age: 0.2, sleeve: 1.2, armour: true, plate: '#31393e', cord: '#ad7740', piping: '#e2bb70', geoKey: 'xiangyu',
+    height: 1.92, girth: 1.12, robe: '#721f21', trim: '#1a151e', belt: '#41241c', skin: '#c39a7c', hair: '#181715',
+    hat: 'wuguan', plume: true, beard: 0.03, nose: 1.1, jaw: 0.8, age: 0.2, sleeve: 1.2, armour: true, plate: '#171b26', cord: '#8b3025', piping: '#e2bb70', geoKey: 'xiangyu',
   },
   xiangbo: {
     id: 'xiangbo', name: '项伯', title: '左尹',
