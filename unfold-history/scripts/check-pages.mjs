@@ -1,7 +1,7 @@
 // Exercise the final static artifact under a non-root path, like a project
 // site or a fork. No network, model, or application server is required.
 import assert from 'node:assert/strict';
-import { readFile, stat, mkdir } from 'node:fs/promises';
+import { readFile, readdir, stat, mkdir } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { project, listGames } from './packs.mjs';
 import { validatePack, sceneFor } from '../src/history/runtime.js';
@@ -20,6 +20,12 @@ const catalog = JSON.parse(await readFile(join(site, 'catalog.json'), 'utf8'));
 assert.deepEqual(catalog, (await listGames()).map(g => g.meta));
 const home = await readFile(disk(base), 'utf8');
 const direct = id => base + 'games/' + id + '/';
+// Check the published files too. Removing a card must also retire its direct URL.
+assert.deepEqual((await readdir(join(site, 'games'))).sort(), catalog.map(g => g.id).sort());
+assert.ok(!catalog.some(g => ['hongmen', 'tide'].includes(g.id)));
+assert.doesNotMatch(home, /鸿门宴|退潮之前|三维探索|games\/(hongmen|tide)\//);
+const studio = await readFile(disk(base + 'studio/'), 'utf8');
+assert.doesNotMatch(studio, /data-do="classic"|\?scene=(hongmen|trials|breach)|WebGLRenderer/);
 for (const { id, type } of catalog) {
   assert.ok(home.includes('href="./games/' + id + '/"'), id);
   const page = await readFile(disk(direct(id)), 'utf8');
@@ -48,30 +54,6 @@ await mkdir(dir, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const errors = [];
 
-async function checkCloseups(page) {
-  await page.goto(direct('hongmen') + '?act=gate&q=fast');
-  const panel = key => page.locator(`.story-panels[data-speaker="${key}"]`);
-  const click = key => page.locator(`[data-a="${key}"]`).click();
-  await panel('zhangliang').waitFor();
-  await page.keyboard.press('KeyP');
-  await click('set');
-  await page.locator('[data-k=closeup][data-v=scene]').click();
-  await panel('zhangliang').waitFor({ state: 'detached' });
-  await page.locator('[data-k=closeup][data-v=paint]').click();
-  // The full line normally ends in less than four seconds. Pause must hold it.
-  await page.waitForTimeout(4000);
-  assert.equal(await page.locator('.comms.on .comms-who').textContent(), '张良');
-  await click('back');
-  await click('resume');
-  await panel('zhangliang').waitFor();
-  await page.waitForTimeout(450);
-  await page.keyboard.press('Space');
-  await panel('fankuai').waitFor();
-  await page.waitForTimeout(450);
-  await page.keyboard.press('Space');
-  await page.locator('.story-panels[data-speaker]').waitFor({ state: 'detached' });
-  console.log('Passed illustrated dialogue, settings, pause and skip');
-}
 try {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 500 });
@@ -135,6 +117,7 @@ try {
     }
     await page.click('[href="./studio/"]');
     await page.locator('.generate').waitFor();
+    assert.doesNotMatch(await page.locator('body').innerText(), /鸿门宴|退潮之前|经典游戏/);
     await snap('studio');
     await page.fill('#source', '刘备三顾茅庐');
     await page.click('.generate');
@@ -150,30 +133,6 @@ try {
     await page.click('[data-do="home"]:visible');
     await page.click('nav a[href="../"]');
     assert.equal(page.url(), base);
-    if (process.argv.includes('--legacy') && width === 1440) {
-      // Headless Chromium may need several seconds per software WebGL frame.
-      page.setDefaultTimeout(90000);
-      for (const [id, selector] of [['hongmen', '[data-a="hall"]'], ['tide', '[data-leave]']]) {
-        await page.click('[data-game="' + id + '"]');
-        await page.locator(selector).waitFor({ timeout: 90000 });
-        assert.equal(await page.locator('#fatal').count(), 0);
-        const fonts = await page.evaluate(async id => {
-          const samples = id === 'hongmen'
-            ? ['.breach-title h1', '.comms-t']
-            : ['.escape-start h1', '.escape-radio p'];
-          return Promise.all(samples.map(async selector => {
-            const family = getComputedStyle(document.querySelector(selector)).fontFamily.split(',')[0];
-            const loaded = await document.fonts.load(`24px ${family}`, id === 'hongmen' ? '鸿门宴' : '退潮之前');
-            return loaded[0]?.family;
-          }));
-        }, id);
-        assert.deepEqual(fonts, ['KaijuanXing', 'KaijuanSong'], id + ' title and dialogue fonts');
-        await page.click(selector);
-        await page.waitForURL(base);
-        console.log('Returned from', id);
-      }
-      await checkCloseups(page);
-    }
     console.log('Passed', width, '×', height);
     await page.close();
   }

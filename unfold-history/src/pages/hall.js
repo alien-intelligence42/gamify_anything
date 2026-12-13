@@ -38,6 +38,6 @@ export function renderHall(games) {
       <p>选一段故事，<span>走出自己的结局。</span></p>
     </header>
     ${shelf(games, 'story', '画境冒险', 'scroll')}
-    ${shelf(games, 'custom', '三维探索', 'book')}
+    ${shelf(games, 'custom', '更多游戏', 'book')}
   </main>`;
 }

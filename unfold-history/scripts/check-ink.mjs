@@ -58,6 +58,7 @@ try {
     page.on('request', req => { if (req.url().startsWith('http')) errors.push(req.url()); });
     await page.goto(url);
     await get('.generate').waitFor();
+    assert.doesNotMatch(await get('body').innerText(), /鸿门宴|退潮之前|经典游戏/);
     await page.evaluate(() => document.fonts.ready);
     await fits();
     await snap('home');
@@ -151,7 +152,7 @@ try {
   await model.click('[data-do="download"]');
   const file = resolve(dir, 'edition.html');
   await (await download).saveAs(file);
-  assert.doesNotMatch(await readFile(file, 'utf8'), /桃花源测试原文|这段文字不可以进入导出的文件/);
+  assert.doesNotMatch(await readFile(file, 'utf8'), /桃花源测试原文|这段文字不可以进入导出的文件|WebGLRenderer|\?scene=(hongmen|trials|breach)/);
   await model.close();
   const edition = await browser.newPage({viewport:{width:390,height:844}});
   edition.setDefaultTimeout(5000);
@@ -171,24 +172,15 @@ try {
   assert.match(await edition.locator('.narrative h2').innerText(), /第一幕/);
   await edition.close();
   console.log('Model opt-in, offline export and replay passed');
-  if (process.argv.includes('--legacy')) {
-    const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
-    await page.route('https://**/*', route => route.abort());
-    page.on('pageerror', e => errors.push(e.message));
-    await page.goto(url);
-    await page.click('[data-do="classic"]');
-    await page.click('a[href="?scene=hongmen"]');
-    await page.locator('[data-a="breach"]').waitFor({timeout:90000});
-    await page.click('[data-a="studio"]');
-    await page.locator('.generate').waitFor();
-    await page.click('[data-do="classic"]');
-    await page.click('a[href="?scene=trials"]');
-    await page.locator('[data-begin]').waitFor({timeout:90000});
-    await page.click('[data-begin]');
-    await page.locator('.escape-hud').waitFor();
-    assert.equal(await page.locator('#fatal').count(),0);
-    console.log('3D game links passed');
-    await page.close();
+  const workshop = await browser.newPage();
+  workshop.setDefaultTimeout(5000);
+  workshop.on('pageerror', e => errors.push(e.message));
+  for (const query of ['scene=hongmen', 'scene=trials', 'scene=breach&play=1', 'act=gate', 'q=fast', 'auto=1']) {
+    await workshop.goto(url + '?' + query);
+    await workshop.locator('.generate').waitFor();
+    assert.equal(await workshop.locator('[data-do="classic"], #view, #fatal').count(), 0);
   }
+  await workshop.close();
+  console.log('Old bookmarks open the offline workshop');
   assert.deepEqual(errors, []);
 } finally { await browser.close(); }

@@ -1,4 +1,3 @@
-/* The workshop is independent of the dark 3D menu and uses local assets. */
 .stage[data-place=radio] .rain { clip-path: inset(0 15% 42% 25%); }
 .studio {
   --ink: #29271f;
@@ -188,7 +187,7 @@
 .sampler h2 i { width: 8px; height: 8px; margin-left: 3px; background: var(--red); transform: rotate(45deg); outline: 1px solid #a438226b; outline-offset: 2px; }
 .sampler h2::after { content: ""; flex: 1; background: linear-gradient(90deg,#ac844b63, transparent); height: 1px; }
 .samples { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(12px, 1vw, 18px); }
-.studio .sample, .classic, .thumb { isolation: isolate; position: relative; overflow: hidden; border-radius: 5px; }
+.studio .sample, .thumb { isolation: isolate; position: relative; overflow: hidden; border-radius: 5px; }
 .studio .sample {
   padding: 14px 0 14px clamp(14px, 1.15vw, 20px);
   min-height: clamp(78px, 6.4vw, 105px);
@@ -211,7 +210,7 @@
   transition: transform .65s cubic-bezier(.2,.65,.3,1);
 }
 .sample .picture, .thumb .picture { background-size: auto 304%; }
-.sample::before, .classic::before {
+.sample::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -220,9 +219,9 @@
 }
 .sample-name { display: grid; gap: 6px; font: 700 clamp(17px, 1.3vw, 22px)/1.35 var(--serif); letter-spacing: .05em; }
 .sample-name small { color: #785537; font: 500 11px/1.4 var(--sans); letter-spacing: .1em; }
-.studio .sample:hover, .sample[aria-pressed="true"], .classic:hover { box-shadow: 0 4px 15px #80310d23, 0 0 0 1px #ac4739; color: var(--red); }
-.studio :is(.sample,.classic):hover .picture { transform: scale(1.06); }
-.studio :is(.sample,.classic):hover { transform: translateY(-2px); }
+.studio .sample:hover, .sample[aria-pressed="true"] { box-shadow: 0 4px 15px #80310d23, 0 0 0 1px #ac4739; color: var(--red); }
+.studio .sample:hover .picture { transform: scale(1.06); }
+.studio .sample:hover { transform: translateY(-2px); }
 
 /* Overlays */
 .studio .original { font: 500 18px/2 var(--serif); white-space: pre-line; letter-spacing: .045em; }
@@ -242,9 +241,6 @@
 .studio .original { font-size: 17px; white-space: pre-wrap; margin: 0 0 20px; }
 .guide summary { cursor: pointer; }
 .guide pre { white-space: pre-wrap; font-size: 12px; }
-.studio .classic { width: 100%; height: 134px; padding: 20px; flex-direction: column; align-items: flex-start; font: 600 14px/1.5 var(--serif); }
-.classic b { font-size: 27px; letter-spacing: .1em; }
-.classic + .classic { margin-top: 16px; }
 .empty { display: grid; place-items: center; gap: 22px; padding: 25px 0 10px; color: var(--muted); }
 .empty > .icon { font-size: 32px; }
 .book-row { display: flex; align-items: center; gap: 15px; padding: 14px 0; border-top: 1px solid var(--line); }
