@@ -37,12 +37,12 @@ ${NOISE}
 
 vec3 skyColor( vec3 d ) {
   vec3 s = uSunDir;
-  float mu = dot( d, s );
+  float mu = clamp(dot( d, s ), -1.0, 1.0);
   float h = d.y;
 
   // clear air seen through the gap: pale gold at the horizon, cooling to green-teal higher up
   float hh = max( h, 0.0 );
-  vec3 clear = mix( vec3( 1.25, 0.72, 0.36 ), vec3( 0.32, 0.42, 0.50 ), smoothstep( 0.0, 0.32, hh ) );
+  vec3 clear = mix( vec3( 1.25, 0.72, 0.36 ), vec3( 0.17, 0.37, 0.57 ), smoothstep( 0.0, 0.28, hh ) );
   float az = dot( normalize( d.xz + 1e-5 ), normalize( s.xz ) );
   clear *= 0.55 + 0.45 * smoothstep( -0.2, 1.0, az );
   // aureole: mie glow round the sun
@@ -84,7 +84,7 @@ vec3 skyColor( vec3 d ) {
     // warm light raking the underside from the gap, strongest near the sun and near the deck edge
     float edgeProx = exp( -max( h - gapEdge, 0.0 ) * 9.0 );
     float rake = pow( max( mu * 0.5 + 0.5, 0.0 ), 5.0 ) * edgeProx;
-    deck += uSunCol * 0.018 * rake * ( 0.4 + 0.6 * relief ) * ( 1.2 - thick );
+    deck += uSunCol * 0.009 * rake * ( 0.4 + 0.6 * relief ) * ( 1.2 - thick );
     // burning rim where the cloud thins at the edge of the gap
     float rim = smoothstep( 0.0, 0.03, h - gapEdge + 0.03 ) * ( 1.0 - smoothstep( 0.0, 0.05, h - gapEdge ) );
     deck += uSunCol * 0.05 * rim * pow( max( mu * 0.5 + 0.5, 0.0 ), 10.0 ) * ( 1.0 - thick * 0.6 );

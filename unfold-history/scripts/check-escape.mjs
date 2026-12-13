@@ -97,10 +97,13 @@ try {
   await shot(page, 'intro'); await page.locator('[data-begin]').click();
   for (let run = 0; run < Number(process.env.ESCAPE_RUNS || 3); run++) {
     await phase(page, 'power');
+    await page.locator('.escape-waypoint[data-id="fuse"]').waitFor();
     await walk(page, -1.4, 7.4); await clickObject(page, 'fuse');
     assert.equal((await snapshot(page)).fuse, 'held');
-    await walk(page, 0, 3.1); await walkAxis(page, 'x', -1.4); await clickObject(page, 'socket'); await phase(page, 'ballast');
+    await page.locator('.escape-waypoint[data-id="socket"]').waitFor();
+    await walk(page, 0, 3.1); await walkAxis(page, 'x', -1.75); await clickObject(page, 'socket'); await phase(page, 'ballast');
     await walk(page, 1.4, 3.4); await focusObject(page, 'wheel-tens');
+    assert.ok(await page.locator('.escape-waypoint').isHidden());
     await page.locator('[data-fold]').click();
     await clickObject(page, 'launch'); assert.equal((await snapshot(page)).bridge, false);
     const digits = math[run].answer.padStart(2, '0').split('').map(Number);
@@ -135,6 +138,8 @@ try {
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const phone = await mobile.newPage(); await phone.goto(`${baseURL}/?scene=trials&q=fast`); await phone.locator('[data-begin]').tap();
   await phone.locator('.escape-hud').waitFor({ state: 'visible' });
+  await phone.locator('.escape-waypoint[data-id="fuse"][data-dir="left"]').waitFor();
+  assert.ok(await phone.locator('.escape-controls').isHidden(), 'Touch HUD showed keyboard controls');
   const up = await phone.locator('[data-move="up"]').boundingBox();
   await phone.mouse.move(up.x + up.width / 2, up.y + up.height / 2); await phone.mouse.down(); await phone.waitForTimeout(500); await phone.mouse.up();
   assert.ok((await position(phone)).z < 7.8, 'Mobile movement pad did not move');

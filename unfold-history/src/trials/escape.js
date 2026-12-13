@@ -1,3 +1,4 @@
+import '../ui/fonts.js';
 import css from './escape.css';
 import desktopCss from './desktop.css';
 import mathData from './data/gsm8k.json';
@@ -13,6 +14,10 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;
 const SAVE = 'gamify-escape-v1';
 const COLORS = ['黑', '蓝', '红', '绿', '黄', '灰', '品红', '橙', '青', '栗红'];
 const OBJECTIVES = { power: '找到保险芯，恢复岸侧供电', ballast: '配平吊桥，接通撤离通道', signal: '穿过栈桥，修复信号阵列', terminal: '接管终端，恢复撤离权限', escape: '门已开启，走向海侧出口', won: '你离开了中继站' };
+const LANDMARKS = {
+  power: ['fuse', '保险芯'], install: ['socket', '配电箱'], ballast: ['ledger', '吊运记录'],
+  signal: ['arc-4', '信号阵列'], terminal: ['terminal', '值班终端'], escape: ['exit', '撤离门'],
+};
 const CLUES = [
   { title: '吊运清单', lines: ['第一批：48 个配重块。', '第二批：第一批的一半。', '设定两批的总吊运量，然后拉下吊桥手柄。'], unit: '配重块' },
   { title: '备用电量记录', lines: ['额定消耗：每小时 12 单位。', '中断前已运转 50 分钟。', '设定需要补回的电量，然后拉下吊桥手柄。'], unit: '电量单位' },
@@ -37,6 +42,7 @@ export class Escape {
     this.host = document.createElement('section'); this.host.className = 'escape'; this.host.setAttribute('aria-label', '退潮之前 · 海上中继站');
     this.host.innerHTML = `<canvas class="escape-world" tabindex="0" aria-label="海上中继站。WASD 移动，拖动视角，E 操作。"></canvas><div class="escape-vignette"></div><div class="escape-wave-wash"></div><div class="escape-hud" hidden>
       <div class="escape-top"><div><div class="escape-location">NORTH RELAY / 海上中继站</div><div class="escape-objective" role="status" aria-live="polite"></div></div><div class="escape-top-actions"><span class="escape-pocket"></span><button data-dossier>档案</button><button data-pause>暂停</button></div></div>
+      <div class="escape-waypoint" hidden aria-hidden="true"><span></span></div>
       <div class="escape-crosshair"></div><button class="escape-interact" hidden><kbd>E</kbd><span></span></button>
       <div class="escape-hazard" hidden><span></span><strong></strong></div>
       <div class="escape-radio" hidden role="status" aria-live="polite"><small>值班频道 / 03</small><p></p></div>
@@ -45,6 +51,8 @@ export class Escape {
     </div><div class="escape-overlay"></div><div class="escape-note" hidden></div><div class="escape-terminal" hidden></div>`;
     root.append(this.host);
     this.canvas = this.host.querySelector('canvas'); this.hud = this.host.querySelector('.escape-hud'); this.overlay = this.host.querySelector('.escape-overlay');
+    this.marker = this.hud.querySelector('.escape-waypoint');
+    this.touch = matchMedia('(pointer: coarse)').matches;
     try { this.world = createEscapeWorld(this.canvas, { quality, onInteract: id => this.interact(id) }); }
     catch (error) { this.overlay.innerHTML = `<div class="escape-canvas-error">场景未能启动。${esc(error.message)}<p><button data-leave>返回</button></p></div>`; this.overlay.querySelector('[data-leave]').onclick = () => this.onExit(); return; }
     this.installInput(); this.reset(this.run); this.intro();
@@ -60,6 +68,7 @@ export class Escape {
   }
   worldState() { return { ...this.state, clue: CLUES[this.run], arcTrain: arcData.levels[this.run].train, arcInput: arcData.levels[this.run].test[0].input, ink: this.ink, alarm: this.alarmUntil > this.elapsed ? 1 : 0, ending: this.state.won }; }
   intro() {
+    this.world.setPreview(true);
     this.started = false; this.world.setActive(false); this.hud.hidden = true;
     this.overlay.innerHTML = `<div class="escape-start"><div class="escape-start-copy"><div class="escape-eyebrow">海上中继站 · 03:17</div><h1>退潮之前</h1><div class="escape-english">BEFORE THE SURGE</div><p>风暴切断了最后一条撤离通道。<br>海侧还有一艘船，桥却悬在黑水上。<br><strong>找到电源，把路接回来。</strong></p><button class="escape-primary" data-begin>进入值班室</button><div class="escape-start-meta"><span>第一人称 · 短篇逃生</span><button class="escape-link" data-about>值班档案</button><button class="escape-link" data-leave>返回</button></div></div></div>`;
     this.overlay.querySelector('[data-begin]').onclick = () => this.begin();
@@ -67,17 +76,40 @@ export class Escape {
     this.overlay.querySelector('[data-leave]').onclick = () => this.onExit();
   }
   begin() {
+    this.world.setPreview(false);
     this.started = true; this.overlay.innerHTML = ''; this.hud.hidden = false; this.modal = null;
     this.world.setActive(true); this.canvas.focus({ preventScroll: true }); this.startAudio(); this.setAudioActive(true);
     this.radio('左前方工作台有备用保险芯。先让桥头的配电箱通电。', 8); this.updateHUD();
   }
   updateHUD() {
     this.host.dataset.phase = this.state.phase;
-    this.host.querySelector('.escape-objective').textContent = OBJECTIVES[this.state.phase] || OBJECTIVES.power;
+    const install = this.state.fuse === 'held';
+    this.host.querySelector('.escape-objective').textContent = install ? '将保险芯装入配电箱' : OBJECTIVES[this.state.phase];
+    this.landmark = LANDMARKS[install ? 'install' : this.state.phase];
+    this.host.querySelector('[data-unfocus]').textContent = this.touch ? '离开设备' : '离开设备 · Esc';
+    this.host.querySelector('[data-focus]').textContent = this.touch ? '靠近查看' : '靠近查看 · F';
     this.host.querySelector('.escape-pocket').textContent = this.state.fuse === 'held' ? '携带：保险芯' : '';
     this.host.querySelector('.escape-controls').innerHTML = this.focused ? '点击实物操作 · 滚轮反转<br><strong>Esc 离开设备</strong>' : 'WASD 移动 · 拖动视角<br><strong>E 操作 · F 查看设备 · Esc 暂停</strong>';
     this.host.querySelector('[data-unfocus]').hidden = !this.focused;
     this.host.classList.toggle('escape-focused', this.focused);
+  }
+  guide(target) {
+    const node = this.marker;
+    const [id, name] = this.landmark || [];
+    const p = !this.focused && !this.noteOpen && id && target?.id !== id && this.world.project(id);
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) { node.hidden = true; return; }
+    // A projection behind the camera is mirrored. Point around the edge
+    // instead of painting a false target over the room in front of us.
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
+    const edge = p.behind || p.x < 50 || p.x > w - 50;
+    const left = p.behind ? p.x > w / 2 : p.x < w / 2;
+    const dir = edge ? (left ? 'left' : 'right') : p.y < 85 ? 'up' : p.y > h - 50 ? 'down' : '';
+    const x = edge ? (left ? 62 : w - 62) : p.x;
+    const y = edge ? h * 0.47 : Math.min(h - 60, Math.max(115, p.y - 52));
+    if (node.dataset.dir !== dir) node.dataset.dir = dir;
+    if (node.dataset.id !== id) { node.dataset.id = id; node.firstElementChild.textContent = name; }
+    node.style.transform = `translate3d(${Math.round(x)}px,${Math.round(y)}px,0) translate(-50%,-50%)`;
+    node.hidden = false;
   }
   installInput() {
     const moveCodes = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
@@ -277,13 +309,15 @@ export class Escape {
       this.host.classList.toggle('hit', this.elapsed < (this.hitUntil || 0));
     } else this.world.setMove(0, 0);
     this.world.render(dt);
-    if (!active) { this.host.querySelector('.escape-interact').hidden = true; return; }
+    if (!active) { this.host.querySelector('.escape-interact').hidden = true; this.marker.hidden = true; return; }
     const t = this.target();
+    this.guide(t);
     const button = this.host.querySelector('.escape-interact'); button.hidden = !t;
     if (t) {
       let label = t.label;
       if (t.id.startsWith('arc-') && /^arc-\d+$/.test(t.id) && this.ink !== null) label = `装入${COLORS[this.ink]}色片 · ${this.ink}`;
-      button.querySelector('span').textContent = label;
+      const caption = button.querySelector('span');
+      if (caption.textContent !== label) caption.textContent = label;
     }
     this.host.querySelector('.escape-crosshair').classList.toggle('ready', !!t);
     this.host.querySelector('[data-focus]').hidden = this.focused || !['arc','ballast'].includes(this.targetFamily(t?.id));

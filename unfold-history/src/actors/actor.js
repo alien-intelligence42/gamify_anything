@@ -140,7 +140,9 @@ export function makeProp(kind) {
 // bone → [rx, ry, rz] (radians); 'root' → { y, rx, rz } offsets
 export const P = {
   stand: {
-    upperArmL: [0.05, 0, 0.08], upperArmR: [0.05, 0, -0.08], foreArmL: [-0.15, 0, 0], foreArmR: [-0.15, 0, 0],
+    upperArmL: [0.08, 0, 0.055], upperArmR: [0.12, 0, -0.062], foreArmL: [-0.3, 0, 0], foreArmR: [-0.38, 0, 0],
+    thighL: [-0.1, 0, 0.045], thighR: [0.015, 0, -0.05], shinL: [0.125, 0, 0], shinR: [0.09, 0, 0],
+    footL: [-0.025, 0.09, 0], footR: [-0.105, -0.12, 0],
   },
   // 跽坐: kneeling, sitting back on the heels
   sit: {
@@ -233,6 +235,27 @@ const DANCE = [
 ];
 
 const BONE_NAMES = Object.keys(B);
+
+// One foot rolls from heel to toe while the other passes it. The stance foot
+// moves back by the distance travelled, independent of frame rate and height.
+// Solve the two links in the skeleton's rest space (metres before actor scale).
+function stridePose(acc, side, phase, stride, drop, run, weight) {
+  const cycle = phase - Math.floor(phase);
+  const stance = 0.5 - 0.15 * run;
+  const planted = cycle < stance;
+  const u = planted ? cycle / stance : (cycle - stance) / (1 - stance);
+  const reach = stride * stance;
+  const z = reach * (planted ? 0.5 - u : ss(0, 1, u) - 0.5);
+  const lift = planted ? 0 : Math.sin(u * Math.PI) * (0.118 + run * 0.19);
+  const y = 0.835 - drop - lift;
+  const knee = Math.acos(clamp((y*y + z*z - 0.42**2 - 0.415**2) / (2 * 0.42 * 0.415), -1, 1));
+  const hip = -Math.atan2(z, y) - Math.atan2(0.415 * Math.sin(knee), 0.42 + 0.415 * Math.cos(knee));
+  const toe = planted ? 0 : Math.sin(Math.PI * u) * (0.34 - 0.54 * u + run * 0.28);
+  const thigh = acc['thigh' + side], shin = acc['shin' + side], foot = acc['foot' + side];
+  thigh[0] = lerp(thigh[0], hip, weight);
+  shin[0] = lerp(shin[0], knee, weight);
+  foot[0] = lerp(foot[0], toe - hip - knee, weight);
+}
 const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0), _v = new THREE.Vector3(), _w = new THREE.Vector3();
 
 function blendInto(acc, pose, w) {
@@ -285,6 +308,8 @@ export class Actor {
     this.lookW = 0;
     this.headYaw = 0; this.headPitch = 0;
     this.talking = 0;
+    this.speech = 0;
+    this.blinkIn = 1 + Math.random() * 3;
     this.radius = 0.32;
     this.path = null;       // NPC waypoints
     this.moveSpeed = 1.4;
@@ -421,31 +446,41 @@ export class Actor {
     const sp = this.speed;
     const planted = a && ['bash', 'thrust', 'sweep', 'stagger', 'hit'].includes(a.name) ? this.actionW : 0;
     const moveW = ss(0.15, 0.6, sp) * (1 - this.sitW) * (1 - planted) * (1 - this.fall);
+    // An off-centre stance lets the character rest on one leg. Ease it out
+    // before stepping so the planted foot follows the travel cycle.
+    const brace = (this.base === 'guard' || a?.name === 'levelJi') ? standW * (1 - moveW) * (1 - planted) : 0;
+    if (brace > 0) {
+      blendInto(acc, {
+        root: { y: -0.034 }, thighL: [-0.27, 0, 0.13], thighR: [0.03, 0, -0.14],
+        shinL: [0.27, 0, 0], shinR: [0.22, 0, 0],
+        footL: [0, 0.1, -0.13], footR: [-0.25, -0.26, 0.14],
+      }, brace);
+    }
     if (moveW > 0) {
       const run = ss(2.0, 3.8, sp);
-      const stride = lerp(1.3, 2.4, run) * (this.body.scale);
-      this.phase += (this.travelled / stride) * Math.PI * 2 * (this.backward ? -1 : 1);
+      const stride = lerp(1.32, 2.04, run);
+      this.phase += (this.travelled / (stride * this.body.scale)) * Math.PI * 2 * (this.backward ? -1 : 1);
       const ph = this.phase;
-      const s = Math.sin(ph), c = Math.cos(ph);
-      const A = lerp(0.42, 0.75, run) * moveW;
-      const knee = (x) => Math.max(0, x);
+      const s = Math.cos(ph);
+      const drop = 0.021 + 0.053 * s * s + run * 0.022;
+      const step = ph / (2 * Math.PI);
+      // The crouch pose has already lowered the hips. Keep stepping from that height.
+      const legDrop = drop - acc.root.y;
+      stridePose(acc, 'L', step, stride, legDrop, run, moveW);
+      stridePose(acc, 'R', step + 0.5, stride, legDrop, run, moveW);
       const g = {
-        root: { y: (-Math.abs(c) * 0.035 - 0.015) * moveW - run * 0.05 * moveW, rx: run * 0.12 * moveW, rz: s * 0.03 * moveW },
-        thighL: [-s * A, 0, 0.02], thighR: [s * A, 0, -0.02],
-        shinL: [knee(Math.sin(ph + 1.2)) * (0.75 + run * 0.7) * moveW + 0.1 * moveW, 0, 0],
-        shinR: [knee(Math.sin(ph + 1.2 + Math.PI)) * (0.75 + run * 0.7) * moveW + 0.1 * moveW, 0, 0],
-        footL: [Math.max(0, -Math.sin(ph + 0.4)) * 0.35 * moveW - 0.1 * moveW, 0, 0],
-        footR: [Math.max(0, -Math.sin(ph + 0.4 + Math.PI)) * 0.35 * moveW - 0.1 * moveW, 0, 0],
-        spine: [run * 0.18 * moveW, s * 0.08 * moveW, 0], chest: [0, -s * 0.1 * moveW, 0],
+        root: { y: -drop * moveW, rz: Math.sin(ph) * 0.023 * moveW },
+        spine: [run * 0.2 * moveW, s * 0.085 * moveW, 0], chest: [0, s * 0.05 * moveW, 0],
+        neck: [-run * 0.15 * moveW, -s * 0.10 * moveW, 0],
         skirt: [0, s * 0.05 * moveW, 0],
       };
       // arms swing opposite the legs unless busy
       const armFree = 1 - this.actionW;
       const armBusy = ['holdJi', 'torch', 'behind', 'gong', 'guard', 'levelJi'].includes(this.base) ? 0.25 : 1;
       const armA = lerp(0.32, 0.7, run) * moveW * armFree;
-      g.upperArmL = [s * armA, 0, run * 0.1];
+      g.upperArmL = [s * armA * armBusy, 0, run * 0.1];
       g.upperArmR = [-s * armA * armBusy, 0, -run * 0.1];
-      g.foreArmL = [-(0.25 + run * 0.9) * moveW * armFree, 0, 0];
+      g.foreArmL = [-(0.25 + run * 0.9) * moveW * armFree * armBusy, 0, 0];
       g.foreArmR = [-(0.25 + run * 0.9) * moveW * armFree * armBusy, 0, 0];
       blendInto(acc, g, 1);
     }
@@ -481,12 +516,27 @@ export class Actor {
     const br = Math.sin(this.breath) * 0.018;
     acc.chest[0] -= br; acc.neck[0] += br * 0.6;
     acc.upperArmL[2] += br * 0.15; acc.upperArmR[2] -= br * 0.15;
-    if (this.talking > 0) {
-      const k = this.talking;
+    const rest = (1 - moveW) * (1 - this.fall) * (1 - this.actionW);
+    const shift = Math.sin(t * 0.91 + this.idleSeed) * rest;
+    acc.spine[2] += shift * 0.027;
+    acc.chest[1] += Math.sin(t * 1.23 + this.idleSeed) * 0.035 * rest;
+    acc.head[2] -= shift * 0.022;
+    this.speech = THREE.MathUtils.damp(this.speech, this.talking, 14, dt);
+    this.blinkIn -= dt;
+    if (this.blinkIn < -0.17) this.blinkIn = 2 + Math.random() * 3.2;
+    const blink = ss(0, 0.065, -this.blinkIn) * (1 - ss(0.07, 0.165, -this.blinkIn));
+    const syllable = Math.max(0, Math.sin(t * 22 + 1.2 * Math.sin(t * 6)) * 0.52 + 0.38);
+    this.body.setExpression(blink, this.speech * syllable);
+    if (this.body.ribbon) {
+      const gust = 0.5 + 0.22 * Math.sin(3.5*t) + 0.15 * Math.sin(6.6*t + 1.4);
+      this.body.ribbon[0] = Math.min(1, gust * (1 - 0.78 * G.uInterior.value) + moveW * 0.26);
+    }
+    if (this.speech > 0.01) {
+      const k = this.speech;
       const s1 = Math.sin(t * 2.1 + this.idleSeed), s2 = Math.sin(t * 3.7 + this.idleSeed * 2);
       acc.neck[0] += 0.04 * s2 * k; acc.head[1] += 0.05 * s1 * k; acc.head[0] += 0.03 * Math.sin(t * 5.3) * k;
       // the right hand speaks (if it is free and standing or sitting)
-      if (!a && this.base !== 'holdJi') {
+      if (!a && this.base === 'stand') {
         acc.upperArmR[0] += (-0.35 + 0.15 * s1) * k * (1 - this.crouchW);
         acc.foreArmR[0] += (-0.6 + 0.25 * s2) * k;
         acc.foreArmR[1] += 0.3 * k;
@@ -502,13 +552,15 @@ export class Actor {
       let rel = Math.atan2(dx, dz) - this.yaw;
       while (rel > Math.PI) rel -= Math.PI * 2;
       while (rel < -Math.PI) rel += Math.PI * 2;
-      wantYaw = clamp(rel, -1.2, 1.2);
+      // The torso can already be rotated by the current stance.
+      wantYaw = clamp(rel - acc.spine[1] - acc.chest[1], -1.1, 1.1);
       wantPitch = clamp(-Math.atan2(dy, Math.hypot(dx, dz)), -0.5, 0.6);
+      wantPitch -= acc.spine[0] + acc.chest[0];
       if (Math.abs(rel) > 2.2) wantYaw = 0;
     }
     this.headYaw += (wantYaw - this.headYaw) * Math.min(1, dt * 5);
     this.headPitch += (wantPitch - this.headPitch) * Math.min(1, dt * 5);
-    acc.neck[1] += this.headYaw * 0.4; acc.head[1] += this.headYaw * 0.6;
+    acc.neck[1] += this.headYaw * 0.35; acc.head[1] += this.headYaw * 0.5;
     acc.neck[0] += this.headPitch * 0.4; acc.head[0] += this.headPitch * 0.6;
     acc.chest[1] += this.headYaw * 0.15;
 

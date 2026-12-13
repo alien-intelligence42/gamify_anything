@@ -5,6 +5,7 @@ import { rod, rope, box, merge, instanced, rng, sheet } from './geo.js';
 import { CAMP, EAST_GATE, POSTERN, INNER, TENTS, BRAZIERS, GREAT_TENT } from './layout.js';
 import { heightAt } from './terrain.js';
 import { G, patchWet } from '../render/hooks.js';
+import { motif, standard } from './brocade.js';
 
 export function buildCamp(M) {
   const root = new THREE.Group();
@@ -114,14 +115,7 @@ export function buildCamp(M) {
   const fenceMesh = new THREE.Mesh(merge(fence), M.timber);
   fenceMesh.castShadow = fenceMesh.receiveShadow = true;
   root.add(fenceMesh);
-  // gate frame: two lacquered posts with a beam and a hanging board
-  const gate = [];
-  for (const s of [-1, 1]) gate.push(rod([INNER.x1, 0, s * (gz + 0.2)], [INNER.x1, 4.4, s * (gz + 0.2)], 0.17, 0.15, 10));
-  gate.push(box(0.35, 0.35, INNER.gateW + 1.6, INNER.x1, 4.3, 0));
-  gate.push(box(0.3, 0.25, INNER.gateW + 2.4, INNER.x1, 4.65, 0));
-  const gateMesh = new THREE.Mesh(merge(gate), M.lacquerRedOut);
-  gateMesh.castShadow = gateMesh.receiveShadow = true;
-  root.add(gateMesh);
+  root.add(militaryGate(M));
   for (const s of [-1, 1]) colliders.push({ type: 'circle', x: INNER.x1, z: s * (gz + 0.2), r: 0.3 });
 
   // ---------------------------------------------------------------- braziers: bronze basins on tripods
@@ -246,6 +240,67 @@ export function buildCamp(M) {
   for (const t of TENTS) colliders.push({ type: 'box', x: t.x, z: t.z, hw: t.w / 2 + 0.2, hd: t.d / 2 + 0.2, rot: t.rot });
 
   return { root, colliders, fires, banners };
+}
+
+// The gateway is framed in local coordinates, looking towards -x. The crown
+// and cloth are supported off the existing fence line and paired gateposts.
+function militaryGate(M) {
+  const group = new THREE.Group();
+  group.name = 'military-gate';
+  group.position.x = INNER.x1;
+  const red = [], dark = [], gold = [], silk = [];
+  const post = INNER.gateW / 2 + 0.2;
+  red.push(box(0.45, 0.42, 7.5, 0, 3.91, 0));
+  dark.push(box(0.5, 0.21, 7.95, 0, 4.19, 0), box(0.42, 0.11, 7.2, 0, 3.62, 0));
+  silk.push(motif(sheet((u, v, p) => p.set(0.233, 3.73 + v * 0.37, (0.5 - u) * 7.45), 1, 1), 'band'));
+  for (const s of [-1, 1]) {
+    const z = post * s;
+    red.push(rod([0, -0.04, z], [0, 4.24, z], 0.232, 0.215, 12));
+    dark.push(box(0.56, 0.38, 0.56, 0, 0.19, z));
+    for (const [y, h] of [[0.48, 0.26], [1.71, 0.16], [3.09, 0.22]]) {
+      dark.push(rod([0, y - h / 2, z], [0, y + h / 2, z], 0.25, 0.25, 12));
+      for (const dy of [-h / 2, h / 2]) gold.push(rod([0, y + dy - 0.019, z], [0, y + dy + 0.019, z], 0.26, 0.26, 12, true));
+    }
+    for (const arm of [-1, 1]) {
+      dark.push(rod([0, 2.88, z], [0, 3.66, z + arm * 0.95], 0.11, 0.12, 4));
+      red.push(rod([0, 3.08, z], [0, 3.66, z + arm * 0.95], 0.095, 0.1, 4));
+    }
+    for (let i = 0; i < 3; i++) {
+      const y = 3.31 + i * 0.15, size = 0.55 + 0.32 * i;
+      (i === 1 ? dark : red).push(box(size, 0.16, size, 0, y, z));
+      gold.push(box(size + 0.02, 0.035, size + 0.02, 0, y - 0.065, z));
+    }
+    // Hanging standards are separated from the doorway to leave the two fires visible.
+    const edge = s * 5.32;
+    dark.push(rod([0, 0, edge], [0, 4.41, edge], 0.085, 0.074, 8));
+    red.push(rod([0, 4.05, edge - 1], [0, 4.05, edge + 1], 0.061, 0.061, 8));
+    gold.push(rod([0, 4.27, edge], [0, 4.57, edge], 0.128, 0.04, 8, true));
+    silk.push(standard(0.12, 4.05, edge, 1.5, 3.45, s));
+    for (const y of [0.36, 1.89]) dark.push(box(0.22, 0.13, 10, 0, y, s * (post + 5)));
+    for (let i = 0; i < 8; i++) {
+      const az = s * (post + 0.63 + i * 1.19);
+      for (const dir of [-1, 1]) dark.push(rod([0.09, 0.37, az - 0.55 * dir], [0.09, 1.81, az + 0.55 * dir], 0.043, 0.043, 4));
+    }
+    // Twin roof slopes curve upwards at their ends.
+    const rise = u => 0.43 * (2 * u - 1) ** 6;
+    dark.push(sheet((u, v, p) => p.set(s * (1 - v), 4.25 + 0.69 * v ** 1.55 + rise(u) * (1 - v), (u - 0.5) * 8.77), 24, 5));
+    red.push(sheet((u, v, p) => p.set(s * 0.99, 4.1 + 0.15 * v + rise(u), (u - 0.5) * 8.77), 24, 1));
+    gold.push(sheet((u, v, p) => p.set(s, 4.23 + 0.036 * v + rise(u), (0.5 - u) * 8.77 * s), 24, 1));
+    const end = s * 4.52;
+    red.push(rod([0, 4.96, end - 0.32 * s], [0, 5.29, end + 0.19 * s], 0.087, 0.13, 5, true));
+    gold.push(rod([0, 5.26, end + 0.16 * s], [0, 5.34, end + 0.25 * s], 0.145, 0.132, 5, true));
+  }
+  dark.push(box(0.22, 0.16, 9.2, 0, 4.98, 0));
+  dark.push(rod([0.24, 3.65, 0], [0.43, 3.65, 0], 0.61, 0.57, 32, true));
+  const seal = new THREE.CircleGeometry(0.565, 32);
+  seal.rotateY(Math.PI / 2); seal.translate(0.435, 3.65, 0);
+  silk.push(motif(seal, 'seal'));
+  for (const [parts, mat] of [[red, M.vermilion], [dark, M.blueBlack], [gold, M.gilt], [silk, M.brocade]]) {
+    const mesh = new THREE.Mesh(merge(parts), mat);
+    mesh.castShadow = parts !== gold; mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  return group;
 }
 
 function buildCartGeo() {
