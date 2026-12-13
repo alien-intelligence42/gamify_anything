@@ -53,7 +53,7 @@ async function publishGame({ meta, pack, main }, shell, reader) {
     await emit(dir + '/index.html', shell
       .replace(/<title>.*?<\/title>/, () => `<title>${escape(title)} · 开卷</title>`)
       .replace(/<meta name="description".*?>/, () => `<meta name="description" content="${escape(description)}">`)
-      .replace('<div class="boot-mark">鸿门</div>', () => `<div class="boot-mark">${escape(title)}</div>`)
+      .replace(/<div class="boot-mark">.*?<\/div>/, () => `<div class="boot-mark">${escape(title)}</div>`)
       .replace('<!--APP-->', `<script src="./${filename}"></script>`));
   }
 }

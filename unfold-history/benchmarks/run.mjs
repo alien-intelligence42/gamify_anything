@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
-import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
-import { resolve, join, dirname, sep } from 'node:path';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -40,7 +40,7 @@ const outDir = resolve(root, value('--out') || `benchmark-results/${runId}`);
 await mkdir(outDir, { recursive: true });
 const git = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return 'unavailable'; } };
 let bundle = null;
-try { bundle = await readFile(join(root, 'dist/index.html')); } catch { /* mechanics-only needs no bundle */ }
+try { bundle = await readFile(join(root, 'benchmark-results/archive.html')); } catch { /* mechanics-only needs no bundle */ }
 const report = {
   schema: 1, runId, startedAt: new Date().toISOString(),
   source: { commit: git('rev-parse', 'HEAD'), dirty: git('status', '--porcelain').length > 0, bundleSha256: bundle ? createHash('sha256').update(bundle).digest('hex') : null },
@@ -73,16 +73,12 @@ try {
     for (const c of mechanics.cases) { report.cases.push(c); console.log(`${c.status.toUpperCase().padEnd(12)} ${c.id}`); }
   }
   if (groups.some((g) => g !== 'mechanics')) {
-    if (!bundle) throw new Error('Missing dist/index.html. Run npm run build first.');
-    const dist = join(root, 'dist');
-    server = createServer(async (req, res) => {
-      try {
-        const url = new URL(req.url, 'http://localhost');
-        const path = resolve(dist, '.' + decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname));
-        if (!path.startsWith(dist + sep) || !(await stat(path)).isFile()) { res.writeHead(404).end(); return; }
-        res.writeHead(200, { 'content-type': path.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream', 'cache-control': 'no-store' });
-        res.end(await readFile(path));
-      } catch { res.writeHead(404).end(); }
+    if (!bundle) throw new Error('Missing benchmark-results/archive.html. Run npm run build:archive first.');
+    server = createServer((req, res) => {
+      const { pathname } = new URL(req.url, 'http://localhost');
+      if (pathname !== '/' && pathname !== '/index.html') return res.writeHead(404).end();
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(bundle);
     });
     await new Promise((ok, no) => { server.once('error', no); server.listen(0, '127.0.0.1', ok); });
     const baseURL = `http://127.0.0.1:${server.address().port}`;

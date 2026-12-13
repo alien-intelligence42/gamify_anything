@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const baseURL = process.env.TRIALS_URL || 'http://localhost:4173';
+const baseURL = process.env.TRIALS_URL || new URL('../benchmark-results/archive.html', import.meta.url).href;
 const outDir = resolve(root, 'benchmark-results', `playable-trials-${new Date().toISOString().replace(/[:.]/g, '-')}`);
 await mkdir(outDir, { recursive: true });
 const read = async name => JSON.parse(await readFile(resolve(root, `src/trials/data/${name}.json`), 'utf8'));
@@ -23,7 +23,7 @@ try {
   await context.route(/fonts\.(googleapis|gstatic)\.com/, route => route.abort());
   const page = await context.newPage(), errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto(`${baseURL}/?q=fast`);
+  await page.goto(`${baseURL}?q=fast`);
   await page.locator('[data-a="trials"]').waitFor();
   await page.evaluate(() => localStorage.setItem('hongmen-v2', 'existing-story-save-sentinel'));
   await click(page, '[data-a="trials"]');
@@ -118,7 +118,7 @@ try {
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   await mobile.route(/fonts\.(googleapis|gstatic)\.com/, route => route.abort());
   const phone = await mobile.newPage();
-  await phone.goto(`${baseURL}/?scene=trials&q=fast`); await phone.locator('[data-family="gsm8k"]').waitFor();
+  await phone.goto(`${baseURL}?scene=trials&q=fast`); await phone.locator('[data-family="gsm8k"]').waitFor();
   const noOverflow = async () => assert.ok(await phone.locator('.trial-content').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Horizontal overflow');
   await noOverflow(); await shot(phone, 'mobile-lobby');
   await phone.locator('[data-family="gsm8k"]').tap();

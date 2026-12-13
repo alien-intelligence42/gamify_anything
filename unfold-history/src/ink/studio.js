@@ -37,7 +37,7 @@ app.innerHTML = `<header class="mast">
   <button class="brand" data-do="home" aria-label="开卷，返回创作页">${seal}开卷</button>
   <nav aria-label="主菜单">
     <button data-do="library">${icon('shelf')}我的书架</button>
-    ${hosted ? `<a href="../">${icon('scroll')}游戏大厅</a>` : `<button data-do="classic">${icon('scroll')}经典游戏</button>`}
+    ${hosted ? `<a href="../">${icon('scroll')}游戏大厅</a>` : ''}
     <i></i>${button('sound', '关闭音效', 'sound')}${button('help', '玩法说明', 'help')}
   </nav>
 </header>
@@ -241,11 +241,6 @@ app.addEventListener('click', e => {
     case 'revise': dialog.close(); fill(book.source); home(); editor.focus(); break;
     case 'file': $('#upload').click(); break;
     case 'library': library(); break;
-    case 'classic':
-      modal('经典游戏', `<p class="hint">两部独立制作的三维游戏，需浏览器支持 WebGL 2。</p>
-        <a class="classic art-0" href="?scene=hongmen"><span class="picture"></span><b>鸿门宴</b><span>闯帐短篇 · 四幕完整故事</span></a>
-        <a class="classic art-2" href="?scene=trials"><span class="picture"></span><b>退潮之前</b><span>第一人称 · 海上站逃生</span></a>`);
-      break;
     case 'help':
       if (edition) {
         modal('玩法说明', `<div class="guide"><p>点地面或按 A、D 移动，点人物与物件可走近。点击行动或按 E 确认。带加号的道具可以拾取。用「足迹」回到之前的抉择，尝试不同结局。本篇包含虚构情节。</p>

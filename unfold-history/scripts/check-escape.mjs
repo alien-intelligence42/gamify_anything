@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const baseURL = process.env.TRIALS_URL || 'http://localhost:4173';
+const baseURL = process.env.TRIALS_URL || new URL('../benchmark-results/archive.html', import.meta.url).href;
 const outDir = resolve(root, 'benchmark-results', `escape-${new Date().toISOString().replace(/[:.]/g, '-')}`);
 await mkdir(outDir, { recursive: true });
 const math = JSON.parse(await readFile(resolve(root, 'src/trials/data/gsm8k.json'), 'utf8')).levels;
@@ -92,7 +92,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   const page = await context.newPage(), errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(`${baseURL}/?scene=trials&q=fast`); await page.locator('[data-begin]').waitFor();
+  await page.goto(`${baseURL}?scene=trials&q=fast`); await page.locator('[data-begin]').waitFor();
   await page.evaluate(() => localStorage.setItem('hongmen-v2', 'escape-isolation-sentinel'));
   await shot(page, 'intro'); await page.locator('[data-begin]').click();
   for (let run = 0; run < Number(process.env.ESCAPE_RUNS || 3); run++) {
@@ -136,7 +136,7 @@ try {
   assert.deepEqual(errors, []); result.cases.push({ id: 'no-runtime-errors-or-story-save-changes', status: 'pass' });
   await context.close();
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
-  const phone = await mobile.newPage(); await phone.goto(`${baseURL}/?scene=trials&q=fast`); await phone.locator('[data-begin]').tap();
+  const phone = await mobile.newPage(); await phone.goto(`${baseURL}?scene=trials&q=fast`); await phone.locator('[data-begin]').tap();
   await phone.locator('.escape-hud').waitFor({ state: 'visible' });
   await phone.locator('.escape-waypoint[data-id="fuse"][data-dir="left"]').waitFor();
   assert.ok(await phone.locator('.escape-controls').isHidden(), 'Touch HUD showed keyboard controls');
